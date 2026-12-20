@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { validarIndice } from './indice';
+import { finMasReciente, validarIndice, type Entrada } from './indice';
 
 const base = { issue: 1, tipo: 'tarea', rol: 'implementador', modelo: 'm', fin: 'f', estadoResultante: 'ok' };
 
@@ -25,6 +25,24 @@ test('ignora entradas inválidas y conserva las válidas en orden', () => {
     ok: true,
     entradas: [base, { ...base, issue: 2, tipo: 'especificacion' }],
   });
+});
+
+const conFin = (fin: string | null): Entrada => ({ ...base, tipo: 'tarea', fin });
+
+test('finMasReciente devuelve el instante mayor aunque no sea el último', () => {
+  const r = finMasReciente([
+    conFin('2026-03-02T10:00:00Z'),
+    conFin('2026-03-05T10:00:00Z'),
+    conFin('2026-03-01T10:00:00Z'),
+  ]);
+  expect(r?.toISOString()).toBe('2026-03-05T10:00:00.000Z');
+});
+
+test('finMasReciente ignora fines no válidos y devuelve null sin ninguno', () => {
+  const r = finMasReciente([conFin('basura'), conFin('2026-03-01T00:00:00Z'), conFin(null)]);
+  expect(r?.toISOString()).toBe('2026-03-01T00:00:00.000Z');
+  expect(finMasReciente([conFin('basura')])).toBeNull();
+  expect(finMasReciente([])).toBeNull();
 });
 
 test('convierte en null modelo y fin que no son texto', () => {
