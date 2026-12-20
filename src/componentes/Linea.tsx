@@ -3,14 +3,21 @@ import { COLORES, COLOR_PISTA, COLOR_PLACA, COLOR_RAMA } from '../logica/colores
 import { disposicionDeLinea, type Placa } from '../logica/disposicion';
 import { ESTACIONES, RAMAS, repartirIssues } from '../logica/estaciones';
 import type { Entrada } from '../logica/indice';
+import { cortarFichas } from '../logica/fichas';
+import { EspecificacionesEnCurso } from './EspecificacionesEnCurso';
+import { ALTO_FICHA, ANCHO_FICHA, Ficha } from './Ficha';
 import { NucleoAgente } from './NucleoAgente';
 import './Linea.css';
 
-type Props = { entradas: Entrada[] };
+type Props = { entradas: Entrada[]; repo: string };
 
-export function Linea({ entradas }: Props) {
+const COLUMNAS = 3;
+const PASO_X = ANCHO_FICHA + 4;
+const PASO_Y = ALTO_FICHA + 4;
+
+export function Linea({ entradas, repo }: Props) {
   const d = disposicionDeLinea('horizontal');
-  const { porEstacion } = repartirIssues(entradas);
+  const { porEstacion, especificacionesEnCurso } = repartirIssues(entradas);
   const modelos = modelosDeAgentes(entradas);
   const nombreDe = (id: string) => [...ESTACIONES, ...RAMAS].find((g) => g.id === id)?.nombre ?? id;
 
@@ -18,6 +25,8 @@ export function Linea({ entradas }: Props) {
     const n = porEstacion[p.id].length;
     const nombre = nombreDe(p.id);
     const color = esRama ? COLOR_RAMA : COLORES[p.id];
+    const { visibles, resto } = cortarFichas(porEstacion[p.id]);
+    const y0 = p.y + p.alto + 8;
     return (
       <g key={p.id} role="group" aria-label={`${esRama ? 'Rama' : 'Estación'} ${nombre}: ${n} issues`}>
         <rect
@@ -37,11 +46,28 @@ export function Linea({ entradas }: Props) {
         <text x={p.x + 16} y={p.y + p.alto - 12} className="contador">
           {n}
         </text>
+        {visibles.map((issue, i) => (
+          <Ficha
+            key={issue.numero}
+            x={p.x + (i % COLUMNAS) * PASO_X}
+            y={y0 + Math.floor(i / COLUMNAS) * PASO_Y}
+            issue={issue}
+            repo={repo}
+            color={color}
+          />
+        ))}
+        {resto > 0 && (
+          <text x={p.x + 2} y={y0 + 5 * PASO_Y + 14} className="resto">
+            +{resto}
+          </text>
+        )}
       </g>
     );
   };
 
   return (
+    <>
+    <EspecificacionesEnCurso issues={especificacionesEnCurso} repo={repo} />
     <svg className="linea" viewBox={`0 0 ${d.ancho} ${d.alto}`} role="group" aria-label="Línea de la factory">
       <defs>
         <linearGradient id="gradiente-pista" x1="0" y1="0" x2="1" y2="0">
@@ -88,5 +114,6 @@ export function Linea({ entradas }: Props) {
         );
       })}
     </svg>
+    </>
   );
 }

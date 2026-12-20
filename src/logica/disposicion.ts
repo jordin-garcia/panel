@@ -20,7 +20,7 @@ const SEPARACION = 28;
 const MARGEN = 10;
 const Y_PLACAS = 130;
 const ALTO_PLACA = 70;
-const Y_RAMAS = 250;
+const Y_RAMAS = 390;
 const ALTO_RAMA = ALTO_PLACA;
 const RADIO_NUCLEO = 22;
 const Y_NUCLEO = 40;
@@ -49,7 +49,7 @@ export function disposicionDeLinea(orientacion: Orientacion): Disposicion {
   const ultima = estaciones[estaciones.length - 1]!;
   return {
     ancho: ultima.x + ultima.ancho + MARGEN,
-    alto: Y_RAMAS + ALTO_RAMA + MARGEN,
+    alto: Y_RAMAS + ALTO_RAMA + 140 + MARGEN,
     estaciones,
     ramas,
     nucleos,

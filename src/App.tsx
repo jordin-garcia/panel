@@ -98,8 +98,10 @@ export function App() {
         <>
           <h2>Línea de {proyecto.nombre}</h2>
           <section aria-label={`Línea de ${proyecto.nombre}`}>
-            {indice.resultado?.tipo === 'ok' && <Linea entradas={indice.resultado.entradas} />}
-            {indice.resultado?.tipo === 'sin-ejecuciones' && <Linea entradas={[]} />}
+            {indice.resultado?.tipo === 'ok' && (
+              <Linea entradas={indice.resultado.entradas} repo={proyecto.repo} />
+            )}
+            {indice.resultado?.tipo === 'sin-ejecuciones' && <Linea entradas={[]} repo={proyecto.repo} />}
           </section>
         </>
       )}

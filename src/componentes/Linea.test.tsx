@@ -8,6 +8,7 @@ afterEach(cleanup);
 const e = (issue: number, rol: string, estadoResultante: string, modelo: string | null = 'm'): Entrada => ({
   issue, tipo: 'tarea', rol, modelo, fin: null, estadoResultante,
 });
+const REPO = 'dueno/proyecto';
 const ENTRADAS = [
   e(1, 'implementador', 'factory:en-revision'),
   e(2, 'revisor', 'factory:en-revision', 'opus'),
@@ -20,7 +21,7 @@ function contador(nombre: RegExp) {
 }
 
 test('muestra las siete estaciones en orden y las dos ramas', () => {
-  render(<Linea entradas={ENTRADAS} />);
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
   const nombres = screen.getAllByRole('group', { name: /^Estación / }).map((g) => g.getAttribute('aria-label'));
   expect(nombres.map((n) => n!.split(':')[0])).toEqual([
     'Estación Plan', 'Estación En cola', 'Estación Implementar', 'Estación Revisar',
@@ -31,21 +32,21 @@ test('muestra las siete estaciones en orden y las dos ramas', () => {
 });
 
 test('los contadores salen del reparto', () => {
-  render(<Linea entradas={ENTRADAS} />);
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
   expect(contador(/^Estación Revisar/)).toBe('2');
   expect(contador(/^Rama Bloqueada/)).toBe('1');
   expect(contador(/^Estación Hecha/)).toBe('0');
 });
 
 test('los núcleos muestran el modelo de la última ejecución', () => {
-  render(<Linea entradas={ENTRADAS} />);
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
   expect(screen.getByRole('group', { name: 'Agente Revisor: sonnet' })).toBeTruthy();
   expect(screen.getByRole('group', { name: 'Agente Puerta: sin modelo' })).toBeTruthy();
   expect(screen.getByRole('group', { name: 'Agente Verificador: sin ejecuciones' })).toBeTruthy();
 });
 
 test('sin entradas todo está a 0 y sin ejecuciones', () => {
-  render(<Linea entradas={[]} />);
+  render(<Linea entradas={[]} repo={REPO} />);
   const contadores = screen.getAllByRole('group', { name: /^(Estación|Rama) / });
   expect(contadores).toHaveLength(9);
   for (const g of contadores) expect(within(g).getByText(/^\d+$/).textContent).toBe('0');
@@ -53,11 +54,54 @@ test('sin entradas todo está a 0 y sin ejecuciones', () => {
 });
 
 test('la pista usa un degradado con los colores en orden y cada estación tiene borde y punto', () => {
-  const { container } = render(<Linea entradas={[]} />);
+  const { container } = render(<Linea entradas={[]} repo={REPO} />);
   const stops = [...container.querySelectorAll('linearGradient stop')].map((s) => s.getAttribute('stop-color'));
   expect(stops).toEqual(['#8b7cff', '#93a3c4', '#38bdf8', '#fbbf24', '#e879f9', '#2dd4bf', '#4ade80']);
   expect(screen.getByTestId('pista').getAttribute('stroke')).toMatch(/^url\(#/);
   const grupo = screen.getByRole('group', { name: /^Estación Revisar/ });
   expect(grupo.querySelector('rect')!.getAttribute('stroke')).toBe('#fbbf24');
   expect(grupo.querySelector('circle')!.getAttribute('fill')).toBe('#fbbf24');
+});
+
+test('cada estación muestra una ficha enlazada por issue, igual que su contador', () => {
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  const revisar = screen.getByRole('group', { name: /^Estación Revisar/ });
+  expect(within(revisar).getAllByRole('link')).toHaveLength(2);
+  const ficha = within(revisar).getByRole('link', { name: 'Tarea #1' });
+  expect(ficha.getAttribute('href')).toBe('https://github.com/dueno/proyecto/issues/1');
+});
+
+test('las especificaciones tienen borde punteado y las tareas no', () => {
+  const entradas: Entrada[] = [
+    { ...e(1, 'x', 'factory:pendiente'), tipo: 'especificacion' },
+    e(2, 'x', 'factory:pendiente'),
+  ];
+  render(<Linea entradas={entradas} repo={REPO} />);
+  const rect = (n: string) => screen.getByRole('link', { name: n }).querySelector('rect')!;
+  expect(rect('Especificación #1').getAttribute('stroke-dasharray')).toBeTruthy();
+  expect(rect('Tarea #2').getAttribute('stroke-dasharray')).toBeNull();
+});
+
+test('con 18 issues se ven 15 fichas, +3 y el contador 18', () => {
+  const entradas = Array.from({ length: 18 }, (_, i) => e(i + 1, 'x', 'factory:implementar'));
+  render(<Linea entradas={entradas} repo={REPO} />);
+  const g = screen.getByRole('group', { name: /^Estación Implementar/ });
+  expect(within(g).getAllByRole('link')).toHaveLength(15);
+  expect(within(g).getByText('+3')).toBeTruthy();
+  expect(contador(/^Estación Implementar/)).toBe('18');
+});
+
+test('una especificación en curso va en su fila y no en una estación', () => {
+  const entradas: Entrada[] = [{ ...e(9, 'x', 'factory:en-curso'), tipo: 'especificacion' }];
+  render(<Linea entradas={entradas} repo={REPO} />);
+  expect(screen.getByText('Especificaciones en curso')).toBeTruthy();
+  expect(screen.getAllByRole('link', { name: 'Especificación #9' })).toHaveLength(1);
+  for (const g of screen.getAllByRole('group', { name: /^(Estación|Rama) / })) {
+    expect(within(g).queryAllByRole('link')).toHaveLength(0);
+  }
+});
+
+test('sin especificaciones en curso no hay fila', () => {
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  expect(screen.queryByText('Especificaciones en curso')).toBeNull();
 });
