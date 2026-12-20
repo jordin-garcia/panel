@@ -34,3 +34,14 @@ export function validarIndice(
   }
   return { ok: true, entradas };
 }
+
+export function finMasReciente(entradas: Entrada[]): Date | null {
+  let mejor: Date | null = null;
+  for (const e of entradas) {
+    if (e.fin === null) continue;
+    const fecha = new Date(e.fin);
+    if (Number.isNaN(fecha.getTime())) continue;
+    if (mejor === null || fecha.getTime() > mejor.getTime()) mejor = fecha;
+  }
+  return mejor;
+}
