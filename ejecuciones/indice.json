@@ -812,5 +812,27 @@
       "cambiosPedidosPor": null,
       "cupo": null
     }
+  },
+  {
+    "proyecto": "jordin-garcia/panel",
+    "issue": 7,
+    "tipo": "tarea",
+    "rol": "verificador",
+    "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/50600678321/attempts/1",
+    "modelo": null,
+    "inicio": "2026-12-20T08:15:03.139Z",
+    "fin": "2026-12-20T08:15:03.139Z",
+    "duracionSeg": 0,
+    "resultado": "termino",
+    "estadoResultante": "factory:hecha",
+    "turnos": 0,
+    "costoEstimadoUsd": null,
+    "herramientas": {},
+    "permisosDenegados": [],
+    "datos": {
+      "sana": true,
+      "motivos": [],
+      "cupo": null
+    }
   }
 ]
