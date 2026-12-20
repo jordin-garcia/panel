@@ -4,6 +4,7 @@ import { App } from './App';
 
 afterEach(() => {
   cleanup();
+  location.hash = '';
   vi.unstubAllGlobals();
 });
 
@@ -88,6 +89,26 @@ test('indice.json que no es lista da error', async () => {
   simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, '{}') });
   render(<App />);
   expect(await screen.findByText('No se pudieron leer los datos de Alfa.')).toBeTruthy();
+});
+
+test('el selector cambia de proyecto y escribe el hash', async () => {
+  simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE), 'o/beta': r(404, '') });
+  render(<App />);
+  await screen.findByRole('heading', { level: 2, name: 'Línea de Alfa' });
+  fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+  expect(location.hash).toBe('#Beta');
+  expect(await screen.findByRole('heading', { level: 2, name: 'Línea de Beta' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Beta' }).getAttribute('aria-pressed')).toBe('true');
+});
+
+test('el hash inicial elige proyecto y un hashchange lo cambia', async () => {
+  location.hash = '#Beta';
+  simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE), 'o/beta': r(404, '') });
+  render(<App />);
+  expect(await screen.findByRole('heading', { level: 2, name: 'Línea de Beta' })).toBeTruthy();
+  location.hash = '#Alfa';
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  expect(await screen.findByRole('heading', { level: 2, name: 'Línea de Alfa' })).toBeTruthy();
 });
 
 test('lista vacía de proyectos', async () => {
