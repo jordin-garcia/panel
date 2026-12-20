@@ -19,7 +19,14 @@ body {
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
+h1,
+h2,
+p {
+  overflow-wrap: anywhere;
+}
+
 main {
+  min-width: 0;
   max-width: 72rem;
   margin: 0 auto;
   padding: 1rem;

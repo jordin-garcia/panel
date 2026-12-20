@@ -19,7 +19,31 @@ test('las ramas miden lo mismo que las estaciones, para que número y nombre no 
 test('las ramas van debajo de la pista y los núcleos encima', () => {
   const d = disposicionDeLinea('horizontal');
   expect(d.ramas.map((r) => r.id)).toEqual(['bloqueada', 'pausa']);
-  for (const r of d.ramas) expect(r.y).toBeGreaterThan(d.pista.y);
+  for (const r of d.ramas) expect(r.y).toBeGreaterThan(d.pista.y1);
   expect(d.nucleos.map((n) => n.rol)).toEqual(['planificador', 'implementador', 'revisor', 'puerta', 'verificador']);
   for (const n of d.nucleos) expect(n.y).toBeLessThan(d.estaciones[0]!.y);
+});
+
+test('en vertical las siete estaciones comparten x y su y crece', () => {
+  const { estaciones } = disposicionDeLinea('vertical');
+  expect(estaciones).toHaveLength(7);
+  for (let i = 1; i < estaciones.length; i++) {
+    expect(estaciones[i]!.x).toBe(estaciones[0]!.x);
+    expect(estaciones[i]!.y).toBeGreaterThanOrEqual(estaciones[i - 1]!.y + estaciones[i - 1]!.alto);
+  }
+});
+
+test('en vertical las ramas van al final, la pista es vertical y los núcleos junto a su estación', () => {
+  const d = disposicionDeLinea('vertical', { plan: 15 });
+  const ultima = d.estaciones[6]!;
+  expect(d.ramas.map((r) => r.id)).toEqual(['bloqueada', 'pausa']);
+  for (const r of d.ramas) expect(r.y).toBeGreaterThan(ultima.y);
+  expect(d.pista.x1).toBe(d.pista.x2);
+  expect(d.pista.y2).toBeGreaterThan(d.pista.y1);
+  const plan = d.estaciones[0]!;
+  expect(plan.alto).toBeGreaterThan(d.estaciones[1]!.alto);
+  const nucleo = d.nucleos.find((n) => n.rol === 'planificador')!;
+  expect(nucleo.y).toBeGreaterThanOrEqual(plan.y);
+  expect(nucleo.y).toBeLessThan(plan.y + plan.alto);
+  expect(nucleo.x).toBeLessThan(plan.x);
 });

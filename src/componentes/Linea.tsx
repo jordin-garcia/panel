@@ -1,6 +1,13 @@
+import { useEffect, useState } from 'react';
 import { AGENTES, modelosDeAgentes } from '../logica/agentes';
 import { COLORES, COLOR_PISTA, COLOR_PLACA, COLOR_RAMA } from '../logica/colores';
-import { disposicionDeLinea, type Placa } from '../logica/disposicion';
+import {
+  COLUMNAS_VERTICAL,
+  PASO_X_FICHA,
+  PASO_Y_FICHA,
+  disposicionDeLinea,
+  type Placa,
+} from '../logica/disposicion';
 import { ESTACIONES, RAMAS, repartirIssues } from '../logica/estaciones';
 import type { Entrada } from '../logica/indice';
 import { cortarFichas } from '../logica/fichas';
@@ -14,10 +21,30 @@ type Props = { entradas: Entrada[]; repo: string };
 const COLUMNAS = 3;
 const PASO_X = ANCHO_FICHA + 4;
 const PASO_Y = ALTO_FICHA + 4;
+const CONSULTA_MOVIL = '(max-width: 719.98px)';
+
+function useEsVertical(): boolean {
+  const [vertical, setVertical] = useState(() =>
+    typeof window.matchMedia === 'function' ? window.matchMedia(CONSULTA_MOVIL).matches : false,
+  );
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const consulta = window.matchMedia(CONSULTA_MOVIL);
+    const alCambiar = () => setVertical(consulta.matches);
+    alCambiar();
+    consulta.addEventListener('change', alCambiar);
+    return () => consulta.removeEventListener('change', alCambiar);
+  }, []);
+  return vertical;
+}
 
 export function Linea({ entradas, repo }: Props) {
-  const d = disposicionDeLinea('horizontal');
+  const vertical = useEsVertical();
   const { porEstacion, especificacionesEnCurso } = repartirIssues(entradas);
+  const cuentas = Object.fromEntries(
+    Object.entries(porEstacion).map(([id, issues]) => [id, issues.length]),
+  );
+  const d = disposicionDeLinea(vertical ? 'vertical' : 'horizontal', cuentas);
   const modelos = modelosDeAgentes(entradas);
   const nombreDe = (id: string) => [...ESTACIONES, ...RAMAS].find((g) => g.id === id)?.nombre ?? id;
 
@@ -26,7 +53,12 @@ export function Linea({ entradas, repo }: Props) {
     const nombre = nombreDe(p.id);
     const color = esRama ? COLOR_RAMA : COLORES[p.id];
     const { visibles, resto } = cortarFichas(porEstacion[p.id]);
-    const y0 = p.y + p.alto + 8;
+    const y0 = vertical ? p.y + 70 : p.y + p.alto + 8;
+    const x0 = vertical ? p.x + 16 : p.x;
+    const columnas = vertical ? COLUMNAS_VERTICAL : COLUMNAS;
+    const pasoX = vertical ? PASO_X_FICHA : PASO_X;
+    const pasoY = vertical ? PASO_Y_FICHA : PASO_Y;
+    const filasResto = vertical ? Math.ceil(visibles.length / columnas) : 5;
     return (
       <g key={p.id} role="group" aria-label={`${esRama ? 'Rama' : 'Estación'} ${nombre}: ${n} issues`}>
         <rect
@@ -43,21 +75,21 @@ export function Linea({ entradas, repo }: Props) {
         <text x={p.x + 28} y={p.y + 25} className="placa-nombre">
           {nombre}
         </text>
-        <text x={p.x + 16} y={p.y + p.alto - 12} className="contador">
+        <text x={p.x + 16} y={vertical ? p.y + 58 : p.y + p.alto - 12} className="contador">
           {n}
         </text>
         {visibles.map((issue, i) => (
           <Ficha
             key={issue.numero}
-            x={p.x + (i % COLUMNAS) * PASO_X}
-            y={y0 + Math.floor(i / COLUMNAS) * PASO_Y}
+            x={x0 + (i % columnas) * pasoX}
+            y={y0 + Math.floor(i / columnas) * pasoY}
             issue={issue}
             repo={repo}
             color={color}
           />
         ))}
         {resto > 0 && (
-          <text x={p.x + 2} y={y0 + 5 * PASO_Y + 14} className="resto">
+          <text x={x0 + 2} y={y0 + filasResto * pasoY + 14} className="resto">
             +{resto}
           </text>
         )}
@@ -70,33 +102,62 @@ export function Linea({ entradas, repo }: Props) {
     <EspecificacionesEnCurso issues={especificacionesEnCurso} repo={repo} />
     <svg className="linea" viewBox={`0 0 ${d.ancho} ${d.alto}`} role="group" aria-label="Línea de la factory">
       <defs>
-        <linearGradient id="gradiente-pista" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient
+          id="gradiente-pista"
+          gradientUnits="userSpaceOnUse"
+          x1={d.pista.x1}
+          y1={d.pista.y1}
+          x2={d.pista.x2}
+          y2={d.pista.y2}
+        >
           {ESTACIONES.map((e, i) => (
             <stop key={e.id} offset={i / (ESTACIONES.length - 1)} stopColor={COLORES[e.id]} />
           ))}
         </linearGradient>
       </defs>
-      <line x1={d.pista.x1} x2={d.pista.x2} y1={d.pista.y} y2={d.pista.y} stroke={COLOR_PISTA} strokeWidth={8} />
+      <line x1={d.pista.x1} x2={d.pista.x2} y1={d.pista.y1} y2={d.pista.y2} stroke={COLOR_PISTA} strokeWidth={8} />
       <line
         x1={d.pista.x1}
         x2={d.pista.x2}
-        y1={d.pista.y}
-        y2={d.pista.y}
+        y1={d.pista.y1}
+        y2={d.pista.y2}
         stroke="url(#gradiente-pista)"
         strokeWidth={3}
         data-testid="pista"
       />
-      {d.ramas.map((r) => (
+      {d.ramas.map((r) =>
+        vertical ? (
+          <line
+            key={`enlace-${r.id}`}
+            x1={d.pista.x1}
+            x2={r.x}
+            y1={r.y + 35}
+            y2={r.y + 35}
+            stroke={COLOR_RAMA}
+            strokeWidth={2}
+          />
+        ) : (
+          <line
+            key={`enlace-${r.id}`}
+            x1={r.x + r.ancho / 2}
+            x2={r.x + r.ancho / 2}
+            y1={d.pista.y1}
+            y2={r.y}
+            stroke={COLOR_RAMA}
+            strokeWidth={2}
+          />
+        ),
+      )}
+      {vertical && (
         <line
-          key={`enlace-${r.id}`}
-          x1={r.x + r.ancho / 2}
-          x2={r.x + r.ancho / 2}
-          y1={d.pista.y}
-          y2={r.y}
+          x1={d.pista.x1}
+          x2={d.pista.x1}
+          y1={d.pista.y2}
+          y2={d.ramas[d.ramas.length - 1]!.y + 35}
           stroke={COLOR_RAMA}
           strokeWidth={2}
         />
-      ))}
+      )}
       {d.estaciones.map((p) => placa(p, false))}
       {d.ramas.map((p) => placa(p, true))}
       {d.nucleos.map((n) => {

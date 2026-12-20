@@ -1,9 +1,35 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, expect, test } from 'vitest';
+import { act } from 'react';
+import { afterEach, expect, test, vi } from 'vitest';
 import type { Entrada } from '../logica/indice';
 import { Linea } from './Linea';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+function falsoMatchMedia(inicial: boolean) {
+  const oyentes = new Set<() => void>();
+  const consulta = {
+    matches: inicial,
+    addEventListener: vi.fn((_: string, f: () => void) => oyentes.add(f)),
+    removeEventListener: vi.fn((_: string, f: () => void) => oyentes.delete(f)),
+  };
+  const matchMedia = vi.fn(() => consulta);
+  vi.stubGlobal('matchMedia', matchMedia);
+  return {
+    consulta,
+    matchMedia,
+    cambiar(valor: boolean) {
+      consulta.matches = valor;
+      act(() => oyentes.forEach((f) => f()));
+    },
+  };
+}
+
+const atributoDeRect = (nombre: RegExp, atributo: string) =>
+  Number(screen.getByRole('group', { name: nombre }).querySelector('rect')!.getAttribute(atributo));
 
 const e = (issue: number, rol: string, estadoResultante: string, modelo: string | null = 'm'): Entrada => ({
   issue, tipo: 'tarea', rol, modelo, fin: null, estadoResultante,
@@ -104,4 +130,33 @@ test('una especificación en curso va en su fila y no en una estación', () => {
 test('sin especificaciones en curso no hay fila', () => {
   render(<Linea entradas={ENTRADAS} repo={REPO} />);
   expect(screen.queryByText('Especificaciones en curso')).toBeNull();
+});
+
+test('por debajo de 720 px se dibuja en vertical y cambia al variar la consulta', () => {
+  const m = falsoMatchMedia(true);
+  const { unmount } = render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  expect(m.matchMedia).toHaveBeenCalledWith('(max-width: 719.98px)');
+  expect(atributoDeRect(/^Estación Plan:/, 'y')).toBeLessThan(atributoDeRect(/^Estación Hecha/, 'y'));
+  expect(atributoDeRect(/^Estación Plan:/, 'x')).toBe(atributoDeRect(/^Estación Hecha/, 'x'));
+  m.cambiar(false);
+  expect(atributoDeRect(/^Estación Hecha/, 'x')).toBeGreaterThan(atributoDeRect(/^Estación Plan:/, 'x'));
+  unmount();
+  expect(m.consulta.removeEventListener).toHaveBeenCalled();
+});
+
+test('en vertical el contador queda por encima de las fichas', () => {
+  falsoMatchMedia(true);
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  const g = screen.getByRole('group', { name: /^Estación Revisar/ });
+  const yContador = Number(within(g).getByText('2').getAttribute('y'));
+  const yFichas = within(g).getAllByRole('link').map((l) => Number(l.querySelector('rect')!.getAttribute('y')));
+  expect(yFichas.length).toBe(2);
+  for (const y of yFichas) expect(yContador).toBeLessThanOrEqual(y);
+});
+
+test('un modelo largo se recorta en el núcleo pero se conserva en la etiqueta', () => {
+  const entradas = [e(1, 'implementador', 'factory:implementar', 'claude-opus-5-5-muy-largo')];
+  render(<Linea entradas={entradas} repo={REPO} />);
+  expect(screen.getByRole('group', { name: 'Agente Implementador: claude-opus-5-5-muy-largo' })).toBeTruthy();
+  expect(screen.getByText('claude-opus-5-5…')).toBeTruthy();
 });
