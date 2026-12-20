@@ -11,6 +11,11 @@ test('las siete estaciones tienen una x creciente', () => {
   }
 });
 
+test('las ramas miden lo mismo que las estaciones, para que número y nombre no se solapen', () => {
+  const d = disposicionDeLinea('horizontal');
+  for (const r of d.ramas) expect(r.alto).toBe(d.estaciones[0]!.alto);
+});
+
 test('las ramas van debajo de la pista y los núcleos encima', () => {
   const d = disposicionDeLinea('horizontal');
   expect(d.ramas.map((r) => r.id)).toEqual(['bloqueada', 'pausa']);
