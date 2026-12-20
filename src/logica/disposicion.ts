@@ -31,10 +31,10 @@ export const PASO_X_FICHA = 40;
 export const PASO_Y_FICHA = 24;
 export const COLUMNAS_VERTICAL = 4;
 const MAX_FICHAS = 15;
-const ANCHO_PLACA_V = 200;
-const X_NUCLEO_V = 50;
-const X_PISTA_V = 112;
-const X_PLACA_V = 130;
+const ANCHO_PLACA_V = 180;
+const X_NUCLEO_V = 64;
+const X_PISTA_V = 134;
+const X_PLACA_V = 150;
 const SEPARACION_V = 16;
 
 function filasDeFichas(n: number): number {

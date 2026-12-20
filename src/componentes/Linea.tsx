@@ -75,7 +75,7 @@ export function Linea({ entradas, repo }: Props) {
         <text x={p.x + 28} y={p.y + 25} className="placa-nombre">
           {nombre}
         </text>
-        <text x={p.x + 16} y={p.y + p.alto - 12} className="contador">
+        <text x={p.x + 16} y={vertical ? p.y + 58 : p.y + p.alto - 12} className="contador">
           {n}
         </text>
         {visibles.map((issue, i) => (
