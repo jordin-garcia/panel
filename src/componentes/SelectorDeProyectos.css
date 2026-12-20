@@ -5,6 +5,11 @@
   margin: 1rem 0;
 }
 
+.selector-de-proyectos button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .selector-de-proyectos button[aria-pressed='true'] {
   background: var(--borde);
   border-color: #8cc4ff;

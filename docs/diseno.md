@@ -6,3 +6,38 @@
 - **Ligero.** Sin fuentes, imágenes ni scripts de otros dominios. Todo se sirve desde GitHub Pages.
 - **Estados completos.** Cada vista contempla el estado vacío, el de carga y el de error, no solo el caso feliz.
 - **Textos claros.** Frases cortas, en español, que dicen qué pasa y qué puede hacer la persona.
+
+## Paleta
+
+| Uso | Color |
+| --- | --- |
+| Fondo | `#0b1224` |
+| Placa | `#111a31` |
+| Placa elevada | `#16213d` |
+| Pista | `#1f2c4b` |
+| Borde | `#26365b` |
+| Texto | `#e6edf9` |
+| Texto tenue | `#93a3c4` |
+
+## Color y significado
+
+| Color | Estación y agente |
+| --- | --- |
+| `#8b7cff` | Planificador y Plan |
+| `#38bdf8` | Implementador e Implementar |
+| `#fbbf24` | Revisor y Revisar |
+| `#e879f9` | Puerta y Aprobar |
+| `#2dd4bf` | Verificador y Verificar |
+| `#4ade80` | Hecha |
+| `#f87171` | Bloqueada y En pausa |
+| `#93a3c4` | En cola |
+
+## Tipografía
+
+- **Cifras:** `Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif`.
+- **Texto:** `"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif`.
+
+## Línea y adaptación
+
+- Las especificaciones llevan el borde punteado; las tareas, el borde continuo.
+- El punto de corte está en 720 px: por debajo, la línea se apila en vertical; desde 720 px, va en horizontal.
