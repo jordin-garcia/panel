@@ -1,17 +1,17 @@
 {
   "metricas": {
-    "tareasHechas": 0,
+    "tareasHechas": 1,
     "tareasBloqueadas": 0,
-    "rondasPorTarea": 0,
-    "costoEstimadoPorTareaUsd": 0,
-    "turnosPorTarea": 0,
+    "rondasPorTarea": 1,
+    "costoEstimadoPorTareaUsd": 0.4262,
+    "turnosPorTarea": 17,
     "pausasPorCupo": 0,
     "problemasTrasMerge": 0
   },
   "criterio": {
-    "tareasRiesgoBajo": 0,
-    "aprobadasSinCambios": 0,
-    "porcentaje": 0,
+    "tareasRiesgoBajo": 1,
+    "aprobadasSinCambios": 1,
+    "porcentaje": 100,
     "problemasTrasMerge": 0,
     "cumple": false,
     "minimoTareas": 20,
