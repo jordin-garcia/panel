@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
 import { formatearActualizado } from './logica/fechas';
+import { proyectoElegido } from './logica/fragmento';
 import { finMasReciente } from './logica/indice';
 import {
   leerIndice,
@@ -33,10 +35,16 @@ function useLectura<T>(clave: string | null, leer: () => Promise<T>): { cargando
 export function App() {
   const [intentoProyectos, setIntentoProyectos] = useState(0);
   const [intentoIndice, setIntentoIndice] = useState(0);
+  const [hash, setHash] = useState(() => location.hash);
+  useEffect(() => {
+    const alCambiar = () => setHash(location.hash);
+    window.addEventListener('hashchange', alCambiar);
+    return () => window.removeEventListener('hashchange', alCambiar);
+  }, []);
 
   const proyectos = useLectura<ResultadoProyectos>(`p${intentoProyectos}`, () => leerProyectos(pedir));
   const lista = proyectos.resultado?.tipo === 'ok' ? proyectos.resultado.proyectos : null;
-  const proyecto = lista?.[0] ?? null;
+  const proyecto = lista ? proyectoElegido(lista, hash) : null;
   const indice = useLectura<ResultadoIndice>(
     proyecto ? `${proyecto.repo}#${intentoIndice}` : null,
     () => leerIndice(proyecto?.repo ?? '', pedir),
@@ -75,6 +83,15 @@ export function App() {
     <main>
       <h1>Planta de la factory</h1>
       {fecha && <p className="tenue cifras">{formatearActualizado(fecha)}</p>}
+      {lista && proyecto && (
+        <SelectorDeProyectos
+          nombres={lista.map((p) => p.nombre)}
+          elegido={proyecto.nombre}
+          alElegir={(nombre) => {
+            location.hash = encodeURIComponent(nombre);
+          }}
+        />
+      )}
       {estado}
       {proyecto && (
         <>

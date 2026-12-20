@@ -1,0 +1,16 @@
+.selector-de-proyectos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.selector-de-proyectos button[aria-pressed='true'] {
+  background: var(--borde);
+  border-color: #8cc4ff;
+}
+
+.selector-de-proyectos button:focus-visible {
+  outline: 3px solid #8cc4ff;
+  outline-offset: 2px;
+}
