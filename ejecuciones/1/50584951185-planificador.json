@@ -1,0 +1,30 @@
+{
+  "proyecto": "jordin-garcia/panel",
+  "issue": 1,
+  "tipo": "especificacion",
+  "rol": "planificador",
+  "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/50584951185/attempts/1",
+  "modelo": "opus",
+  "inicio": "2026-12-20T05:16:04.669Z",
+  "fin": "2026-12-20T05:17:33.139Z",
+  "duracionSeg": 88,
+  "resultado": "termino",
+  "estadoResultante": "factory:plan-propuesto",
+  "turnos": 4,
+  "costoEstimadoUsd": 0.44312779999999996,
+  "herramientas": {
+    "Read": 1,
+    "Glob": 1,
+    "StructuredOutput": 1
+  },
+  "permisosDenegados": [],
+  "datos": {
+    "cupo": {
+      "cincoHoras": 0.02,
+      "sieteDias": 0.05,
+      "reiniciaCincoHoras": "2026-12-20T10:10:00.000Z",
+      "reiniciaSieteDias": "2026-12-24T10:00:00.000Z",
+      "rechazado": false
+    }
+  }
+}
