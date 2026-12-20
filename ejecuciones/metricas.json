@@ -1,7 +1,7 @@
 {
   "metricas": {
     "tareasHechas": 6,
-    "tareasBloqueadas": 1,
+    "tareasBloqueadas": 0,
     "rondasPorTarea": 1.17,
     "costoEstimadoPorTareaUsd": 0.6799,
     "turnosPorTarea": 32.67,
