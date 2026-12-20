@@ -1,0 +1,24 @@
+.linea {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.linea text {
+  fill: #e6edf9;
+}
+.linea .nucleo-modelo,
+.linea .placa-nombre,
+.linea .nucleo-nombre {
+  font-size: 13px;
+}
+.linea .nucleo-modelo {
+  fill: #93a3c4;
+}
+.linea .nucleo-nombre {
+  font-weight: 600;
+}
+.linea .contador {
+  font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+}

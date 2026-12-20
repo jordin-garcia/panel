@@ -85,6 +85,14 @@ test('indice.json falla y Reintentar lo vuelve a pedir', async () => {
   expect(f.mock.calls.length).toBeGreaterThan(antes);
 });
 
+test('indice.json con error 500: no se dibuja la línea y sí el mensaje', async () => {
+  simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(500, '') });
+  const { container } = render(<App />);
+  expect(await screen.findByText('No se pudieron leer los datos de Alfa.')).toBeTruthy();
+  expect(container.querySelector('svg.linea')).toBeNull();
+  expect(screen.queryByRole('group', { name: 'Línea de la factory' })).toBeNull();
+});
+
 test('indice.json que no es lista da error', async () => {
   simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, '{}') });
   render(<App />);
