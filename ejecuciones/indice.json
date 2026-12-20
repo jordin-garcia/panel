@@ -521,5 +521,39 @@
       "motivos": [],
       "cupo": null
     }
+  },
+  {
+    "proyecto": "jordin-garcia/panel",
+    "issue": 6,
+    "tipo": "tarea",
+    "rol": "implementador",
+    "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/50597551048/attempts/1",
+    "modelo": "sonnet",
+    "inicio": "2026-12-20T07:41:20.820Z",
+    "fin": "2026-12-20T07:43:01.539Z",
+    "duracionSeg": 101,
+    "resultado": "termino",
+    "estadoResultante": "factory:en-revision",
+    "turnos": 19,
+    "costoEstimadoUsd": 0.3296482000000001,
+    "herramientas": {
+      "Read": 1,
+      "Bash": 5,
+      "Write": 8,
+      "Edit": 2,
+      "StructuredOutput": 1
+    },
+    "permisosDenegados": [
+      "Bash"
+    ],
+    "datos": {
+      "cupo": {
+        "cincoHoras": 0.25,
+        "sieteDias": 0.07,
+        "reiniciaCincoHoras": "2026-12-20T10:10:00.000Z",
+        "reiniciaSieteDias": "2026-12-24T10:00:00.000Z",
+        "rechazado": false
+      }
+    }
   }
 ]
