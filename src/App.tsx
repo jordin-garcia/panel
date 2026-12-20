@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Linea } from './componentes/Linea';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
 import { formatearActualizado } from './logica/fechas';
 import { proyectoElegido } from './logica/fragmento';
@@ -96,7 +97,11 @@ export function App() {
       {proyecto && (
         <>
           <h2>Línea de {proyecto.nombre}</h2>
-          <section aria-label={`Línea de ${proyecto.nombre}`}></section>
+          <section aria-label={`Línea de ${proyecto.nombre}`}>
+            {!indice.cargando && (
+              <Linea entradas={indice.resultado?.tipo === 'ok' ? indice.resultado.entradas : []} />
+            )}
+          </section>
         </>
       )}
     </main>
