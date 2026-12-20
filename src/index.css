@@ -1,0 +1,61 @@
+:root {
+  --fondo: #0b1224;
+  --texto: #e6edf9;
+  --tenue: #93a3c4;
+  --placa: #111a31;
+  --borde: #26365b;
+  --fuente-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --fuente-cifras: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #0b1224;
+  color: #e6edf9;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+
+main {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+.tenue {
+  color: var(--tenue);
+}
+
+.cifras {
+  font-family: var(--fuente-cifras);
+}
+
+section {
+  background: var(--placa);
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+button {
+  background: var(--placa);
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 0.375rem;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #8cc4ff;
+  outline-offset: 2px;
+}

@@ -1,7 +1,31 @@
 import { expect, test } from '@playwright/test';
+import { simularRed } from './red';
 
-test('la página de inicio muestra el nombre del proyecto', async ({ page }) => {
+const PROYECTOS = 'https://raw.githubusercontent.com/jordin-garcia/software-factory/main/proyectos.json';
+const INDICE = 'https://raw.githubusercontent.com/o/alfa/factory-datos/ejecuciones/indice.json';
+
+test('la página de inicio muestra la planta', async ({ page }) => {
+  await simularRed(page, {
+    [PROYECTOS]: { estado: 200, cuerpo: JSON.stringify([{ nombre: 'Alfa', repo: 'o/alfa' }]) },
+    [INDICE]: {
+      estado: 200,
+      cuerpo: JSON.stringify([
+        { issue: 1, tipo: 'tarea', rol: 'x', estadoResultante: 'ok', fin: '2026-03-05T07:04:00Z' },
+      ]),
+    },
+  });
   await page.goto('./');
-  await expect(page).toHaveTitle('panel');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('panel');
+  await expect(page).toHaveTitle('Planta de la factory');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planta de la factory');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+  await expect(page.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 18, 36)');
+});
+
+test('un índice ausente muestra el estado vacío', async ({ page }) => {
+  await simularRed(page, {
+    [PROYECTOS]: { estado: 200, cuerpo: JSON.stringify([{ nombre: 'Alfa', repo: 'o/alfa' }]) },
+  });
+  await page.goto('./');
+  await expect(page.getByText('Este proyecto todavía no tiene ejecuciones.')).toBeVisible();
 });
