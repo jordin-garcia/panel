@@ -17,6 +17,37 @@
 .linea .nucleo-nombre {
   font-weight: 600;
 }
+.linea .ficha-numero {
+  font-size: 11px;
+}
+.linea .resto {
+  font-size: 13px;
+  fill: #93a3c4;
+}
+.linea a {
+  outline: none;
+}
+.linea a:focus-visible rect {
+  stroke: #ffffff;
+  stroke-width: 3px;
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+.especificaciones-en-curso h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.especificaciones-en-curso .ficha-numero {
+  font-size: 11px;
+  fill: #e6edf9;
+}
+.especificaciones-en-curso a {
+  outline: none;
+}
+.especificaciones-en-curso a:focus-visible rect {
+  stroke: #ffffff;
+  stroke-width: 3px;
+}
 .linea .contador {
   font-family: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
   font-size: 28px;
