@@ -8,7 +8,8 @@ import {
   disposicionDeLinea,
   type Placa,
 } from '../logica/disposicion';
-import { ESTACIONES, RAMAS, repartirIssues } from '../logica/estaciones';
+import { ESTACIONES, RAMAS, repartirEstados } from '../logica/estaciones';
+import { combinarConIndice, type EstadoDeIssue } from '../logica/issues';
 import type { Entrada } from '../logica/indice';
 import { cortarFichas } from '../logica/fichas';
 import { EspecificacionesEnCurso } from './EspecificacionesEnCurso';
@@ -16,7 +17,7 @@ import { ALTO_FICHA, ANCHO_FICHA, Ficha } from './Ficha';
 import { NucleoAgente } from './NucleoAgente';
 import './Linea.css';
 
-type Props = { entradas: Entrada[]; repo: string };
+type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[] };
 
 const COLUMNAS = 3;
 const PASO_X = ANCHO_FICHA + 4;
@@ -38,9 +39,9 @@ function useEsVertical(): boolean {
   return vertical;
 }
 
-export function Linea({ entradas, repo }: Props) {
+export function Linea({ entradas, repo, estados }: Props) {
   const vertical = useEsVertical();
-  const { porEstacion, especificacionesEnCurso } = repartirIssues(entradas);
+  const { porEstacion, especificacionesEnCurso } = repartirEstados(estados ?? combinarConIndice(null, entradas));
   const cuentas = Object.fromEntries(
     Object.entries(porEstacion).map(([id, issues]) => [id, issues.length]),
   );

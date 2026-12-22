@@ -1,4 +1,5 @@
 import { validarIndice, type Entrada } from './indice';
+import { validarIssues, type IssueDeApi } from './issues';
 import { validarProyectos, type Proyecto } from './proyectos';
 
 export const URL_PROYECTOS =
@@ -22,6 +23,41 @@ export async function leerProyectos(pedir: Pedir): Promise<ResultadoProyectos> {
     if (!respuesta.ok) return { tipo: 'error' };
     const validado = validarProyectos(await respuesta.json());
     return validado.ok ? { tipo: 'ok', proyectos: validado.proyectos } : { tipo: 'error' };
+  } catch {
+    return { tipo: 'error' };
+  }
+}
+
+export type Cupo = { restantes: number | null; reinicio: Date | null };
+export type ResultadoIssues =
+  | { tipo: 'ok'; issues: IssueDeApi[]; leidoEn: Date; cupo: Cupo }
+  | { tipo: 'cupo-agotado'; reinicio: Date }
+  | { tipo: 'error' };
+
+export function urlIssues(repo: string): string {
+  return `https://api.github.com/repos/${repo}/issues?state=all&sort=updated&direction=desc&per_page=100`;
+}
+
+function numeroDeCabecera(respuesta: Response, nombre: string): number | null {
+  const valor = respuesta.headers.get(nombre);
+  if (valor === null || valor.trim() === '') return null;
+  const n = Number(valor);
+  return Number.isFinite(n) ? n : null;
+}
+
+export async function leerIssues(repo: string, pedir: Pedir, ahora: () => Date): Promise<ResultadoIssues> {
+  try {
+    const respuesta = await pedir(urlIssues(repo));
+    const restantes = numeroDeCabecera(respuesta, 'X-RateLimit-Remaining');
+    const segundos = numeroDeCabecera(respuesta, 'X-RateLimit-Reset');
+    const reinicio = segundos === null ? null : new Date(segundos * 1000);
+    if (respuesta.status === 403 || respuesta.status === 429) {
+      return restantes === 0 && reinicio ? { tipo: 'cupo-agotado', reinicio } : { tipo: 'error' };
+    }
+    if (!respuesta.ok) return { tipo: 'error' };
+    const validado = validarIssues(await respuesta.json());
+    if (!validado.ok) return { tipo: 'error' };
+    return { tipo: 'ok', issues: validado.issues, leidoEn: ahora(), cupo: { restantes, reinicio } };
   } catch {
     return { tipo: 'error' };
   }
