@@ -19,3 +19,19 @@ test('la fecha sale en UTC con otra zona horaria del navegador', async ({ page }
   await page.goto('./');
   await expect(page.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeVisible();
 });
+
+test('la hora de lectura en vivo sale en UTC con otra zona horaria', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-03-05T07:04:00Z') });
+  await simularRed(page, {
+    'https://raw.githubusercontent.com/jordin-garcia/software-factory/main/proyectos.json': {
+      estado: 200,
+      cuerpo: JSON.stringify([{ nombre: 'Alfa', repo: 'o/alfa' }]),
+    },
+    'https://api.github.com/repos/o/alfa/issues?state=all&sort=updated&direction=desc&per_page=100': {
+      estado: 200,
+      cuerpo: '[]',
+    },
+  });
+  await page.goto('./');
+  await expect(page.getByText('En vivo · leído a las 07:04 UTC')).toBeVisible();
+});

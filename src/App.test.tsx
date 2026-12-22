@@ -19,7 +19,8 @@ const INDICE = JSON.stringify([
 type Rutas = Record<string, () => Response>;
 function simular(rutas: Rutas) {
   const f = vi.fn((url: string) => {
-    const clave = Object.keys(rutas).find((k) => url.includes(k));
+    const api = url.includes('api.github.com');
+    const clave = Object.keys(rutas).find((k) => k.includes('api.github.com') === api && url.includes(k));
     const hacer = clave ? rutas[clave] : undefined;
     return Promise.resolve(hacer ? hacer() : new Response('', { status: 404 }));
   });
@@ -47,7 +48,7 @@ test('indice 404: sin ejecuciones, sin error ni fecha', async () => {
   simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(404, '') });
   render(<App />);
   expect(await screen.findByText('Este proyecto todavía no tiene ejecuciones.')).toBeTruthy();
-  expect(screen.queryByText(/No se pudo/)).toBeNull();
+  expect(screen.queryByText(/No se pudieron leer los datos/)).toBeNull();
   expect(screen.queryByText(/Actualizado/)).toBeNull();
 });
 
@@ -117,6 +118,95 @@ test('el hash inicial elige proyecto y un hashchange lo cambia', async () => {
   location.hash = '#Alfa';
   window.dispatchEvent(new HashChangeEvent('hashchange'));
   expect(await screen.findByRole('heading', { level: 2, name: 'Línea de Alfa' })).toBeTruthy();
+});
+
+const API_ALFA = 'api.github.com/repos/o/alfa';
+const INDICE_EN_CURSO = JSON.stringify([
+  { issue: 5, tipo: 'especificacion', rol: 'x', estadoResultante: 'factory:en-curso', fin: '2026-03-05T07:04:00Z' },
+]);
+const api = (issues: object[]) => JSON.stringify(issues);
+const conCupo = (estado: number, cuerpo: string, h: Record<string, string>) => () =>
+  new Response(cuerpo, { status: estado, headers: h });
+
+test('la línea se ve con el índice mientras la API no responde', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      url.includes('api.github.com')
+        ? new Promise(() => {})
+        : Promise.resolve(new Response(url.includes('software-factory') ? PROYECTOS : INDICE_EN_CURSO)),
+    ),
+  );
+  render(<App />);
+  expect(await screen.findByText('Especificaciones en curso')).toBeTruthy();
+  expect(screen.queryByText(/En vivo/)).toBeNull();
+});
+
+test('el estado de la API sustituye al del índice y la cabecera dice En vivo', async () => {
+  simular({
+    'software-factory': r(200, PROYECTOS),
+    'o/alfa': r(200, INDICE_EN_CURSO),
+    [API_ALFA]: r(200, api([{ number: 5, title: 'secreto', state: 'closed', labels: [{ name: 'factory:hecha' }] }])),
+  });
+  render(<App />);
+  expect(await screen.findByText(/^En vivo · leído a las \d\d:\d\d UTC$/)).toBeTruthy();
+  expect(screen.queryByText('Especificaciones en curso')).toBeNull();
+  expect(screen.getByRole('group', { name: 'Estación Hecha: 1 issues' })).toBeTruthy();
+  expect(screen.queryByText('secreto')).toBeNull();
+});
+
+test('con índice 404 las fichas salen de la API', async () => {
+  simular({
+    'software-factory': r(200, PROYECTOS),
+    'o/alfa': r(404, ''),
+    [API_ALFA]: r(200, api([{ number: 7, title: 't', state: 'open', labels: [{ name: 'factory:pendiente' }] }])),
+  });
+  render(<App />);
+  expect(await screen.findByRole('link', { name: 'Tarea #7' })).toBeTruthy();
+  expect(screen.queryByText('Este proyecto todavía no tiene ejecuciones.')).toBeNull();
+});
+
+test('API 500: aviso y línea con el índice', async () => {
+  simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE), [API_ALFA]: r(500, '') });
+  render(<App />);
+  expect(
+    await screen.findByText('No se pudo leer el estado en vivo. Se volverá a intentar en 3 minutos.'),
+  ).toBeTruthy();
+  expect(screen.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Línea de la factory' })).toBeTruthy();
+});
+
+test('API 403 sin cupo: aviso con la hora de reinicio en UTC', async () => {
+  simular({
+    'software-factory': r(200, PROYECTOS),
+    'o/alfa': r(200, INDICE),
+    [API_ALFA]: conCupo(403, '{}', { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' }),
+  });
+  render(<App />);
+  expect(
+    await screen.findByText('Sin datos en vivo hasta las 07:00 UTC: se agotó el cupo de la API de GitHub.'),
+  ).toBeTruthy();
+});
+
+test('una respuesta tardía del proyecto anterior se descarta', async () => {
+  let soltar: (r: Response) => void = () => {};
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => {
+      if (url.includes('api.github.com/repos/o/alfa')) return new Promise<Response>((res) => (soltar = res));
+      if (url.includes('api.github.com')) return Promise.resolve(new Response('', { status: 500 }));
+      if (url.includes('software-factory')) return Promise.resolve(new Response(PROYECTOS));
+      return Promise.resolve(new Response(INDICE));
+    }),
+  );
+  render(<App />);
+  await screen.findByRole('heading', { level: 2, name: 'Línea de Alfa' });
+  fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+  expect(await screen.findByText(/No se pudo leer el estado en vivo/)).toBeTruthy();
+  soltar(new Response(api([]), { status: 200 }));
+  await new Promise((res) => setTimeout(res, 20));
+  expect(screen.queryByText(/En vivo/)).toBeNull();
+  expect(screen.getByText(/No se pudo leer el estado en vivo/)).toBeTruthy();
 });
 
 test('lista vacía de proyectos', async () => {

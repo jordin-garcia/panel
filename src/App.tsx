@@ -1,13 +1,16 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linea } from './componentes/Linea';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
-import { formatearActualizado } from './logica/fechas';
+import { formatearActualizado, formatearCupoAgotado, formatearEnVivo } from './logica/fechas';
+import { combinarConIndice } from './logica/issues';
 import { proyectoElegido } from './logica/fragmento';
 import { finMasReciente } from './logica/indice';
 import {
   leerIndice,
+  leerIssues,
   leerProyectos,
   type ResultadoIndice,
+  type ResultadoIssues,
   type ResultadoProyectos,
 } from './logica/lectura';
 
@@ -51,6 +54,14 @@ export function App() {
     () => leerIndice(proyecto?.repo ?? '', pedir),
   );
 
+  const issues = useLectura<ResultadoIssues>(
+    proyecto ? `${proyecto.repo}#${intentoIndice}` : null,
+    () => leerIssues(proyecto?.repo ?? '', pedir, () => new Date()),
+  );
+  const issuesOk = issues.resultado?.tipo === 'ok' ? issues.resultado : null;
+  const entradas = indice.resultado?.tipo === 'ok' ? indice.resultado.entradas : [];
+  const estados = combinarConIndice(issuesOk ? issuesOk.issues : null, entradas);
+
   const fecha = indice.resultado?.tipo === 'ok' ? finMasReciente(indice.resultado.entradas) : null;
 
   let estado: ReactNode = null;
@@ -67,7 +78,7 @@ export function App() {
     );
   } else if (lista !== null && proyecto === null) {
     estado = <p>Todavía no hay proyectos.</p>;
-  } else if (proyecto && indice.resultado?.tipo === 'sin-ejecuciones') {
+  } else if (proyecto && indice.resultado?.tipo === 'sin-ejecuciones' && estados.length === 0) {
     estado = <p>Este proyecto todavía no tiene ejecuciones.</p>;
   } else if (proyecto && indice.resultado?.tipo === 'error') {
     estado = (
@@ -83,7 +94,17 @@ export function App() {
   return (
     <main>
       <h1>Planta de la factory</h1>
-      {fecha && <p className="tenue cifras">{formatearActualizado(fecha)}</p>}
+      {issuesOk ? (
+        <p className="tenue cifras">{formatearEnVivo(issuesOk.leidoEn)}</p>
+      ) : (
+        fecha && <p className="tenue cifras">{formatearActualizado(fecha)}</p>
+      )}
+      {issues.resultado?.tipo === 'cupo-agotado' && (
+        <p className="tenue">{formatearCupoAgotado(issues.resultado.reinicio)}</p>
+      )}
+      {issues.resultado?.tipo === 'error' && (
+        <p className="tenue">No se pudo leer el estado en vivo. Se volverá a intentar en 3 minutos.</p>
+      )}
       {lista && proyecto && (
         <SelectorDeProyectos
           nombres={lista.map((p) => p.nombre)}
@@ -99,9 +120,9 @@ export function App() {
           <h2>Línea de {proyecto.nombre}</h2>
           <section aria-label={`Línea de ${proyecto.nombre}`}>
             {indice.resultado?.tipo === 'ok' && (
-              <Linea entradas={indice.resultado.entradas} repo={proyecto.repo} />
+              <Linea entradas={indice.resultado.entradas} estados={estados} repo={proyecto.repo} />
             )}
-            {indice.resultado?.tipo === 'sin-ejecuciones' && <Linea entradas={[]} repo={proyecto.repo} />}
+            {indice.resultado?.tipo === 'sin-ejecuciones' && <Linea entradas={[]} estados={estados} repo={proyecto.repo} />}
           </section>
         </>
       )}

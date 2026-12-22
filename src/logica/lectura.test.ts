@@ -1,5 +1,52 @@
 import { expect, test, vi } from 'vitest';
-import { leerIndice, leerProyectos, urlIndice, URL_PROYECTOS } from './lectura';
+import { leerIndice, leerIssues, leerProyectos, urlIndice, urlIssues, URL_PROYECTOS } from './lectura';
+
+const ISSUES = JSON.stringify([
+  { number: 1, title: 't', state: 'open', labels: [{ name: 'factory:pendiente' }] },
+]);
+const cab = (estado: number, cuerpo: string, h: Record<string, string>) => () =>
+  Promise.resolve(new Response(cuerpo, { status: estado, headers: h }));
+const AHORA = new Date('2026-03-05T07:04:00Z');
+
+test('urlIssues construye la URL', () => {
+  expect(urlIssues('o/a')).toBe(
+    'https://api.github.com/repos/o/a/issues?state=all&sort=updated&direction=desc&per_page=100',
+  );
+});
+
+test('leerIssues ok con el cupo de las cabeceras', async () => {
+  const pedir = vi.fn(cab(200, ISSUES, { 'X-RateLimit-Remaining': '59', 'X-RateLimit-Reset': '1772694000' }));
+  const r = await leerIssues('o/a', pedir, () => AHORA);
+  expect(pedir).toHaveBeenCalledWith(urlIssues('o/a'));
+  expect(r).toEqual({
+    tipo: 'ok',
+    issues: [{ numero: 1, titulo: 't', abierto: true, etiquetas: ['factory:pendiente'] }],
+    leidoEn: AHORA,
+    cupo: { restantes: 59, reinicio: new Date(1772694000 * 1000) },
+  });
+});
+
+test('leerIssues ok sin cabeceras de cupo', async () => {
+  const r = await leerIssues('o/a', cab(200, '[]', {}), () => AHORA);
+  expect(r).toMatchObject({ tipo: 'ok', cupo: { restantes: null, reinicio: null } });
+});
+
+test.each([403, 429])('leerIssues con %i y cupo 0 da cupo-agotado', async (estado) => {
+  const pedir = cab(estado, '{}', { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' });
+  expect(await leerIssues('o/a', pedir, () => AHORA)).toEqual({
+    tipo: 'cupo-agotado',
+    reinicio: new Date(1772694000 * 1000),
+  });
+});
+
+test.each([
+  ['500', cab(500, '[]', {})],
+  ['403 con cupo', cab(403, '{}', { 'X-RateLimit-Remaining': '5', 'X-RateLimit-Reset': '1' })],
+  ['no es lista', cab(200, '{}', {})],
+  ['red', () => Promise.reject(new Error('red'))],
+])('leerIssues devuelve error: %s', async (_n, pedir) => {
+  expect(await leerIssues('o/a', pedir, () => AHORA)).toEqual({ tipo: 'error' });
+});
 
 const resp = (estado: number, cuerpo: string) => () => Promise.resolve(new Response(cuerpo, { status: estado }));
 const PROYECTOS = JSON.stringify([{ nombre: 'A', repo: 'o/a' }]);
