@@ -86,6 +86,21 @@
   stroke-linecap: round;
   animation: recorrido 3s linear infinite;
 }
+.linea .ficha-desplaza {
+  animation: desplazar-ficha 600ms ease-out;
+}
+.linea .ficha-fundido,
+.especificaciones-en-curso .ficha-fundido {
+  animation: fundido-ficha 600ms ease-out;
+}
+@keyframes desplazar-ficha {
+  from { transform: translate(var(--dx), var(--dy)); }
+  to { transform: none; }
+}
+@keyframes fundido-ficha {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes latido {
   0%, 100% { transform: scale(1); opacity: 0.2; }
   50% { transform: scale(1.25); opacity: 0.55; }
@@ -101,5 +116,10 @@
   }
   .linea .luz-pista {
     display: none;
+  }
+  .linea .ficha-desplaza,
+  .linea .ficha-fundido,
+  .especificaciones-en-curso .ficha-fundido {
+    animation: none;
   }
 }
