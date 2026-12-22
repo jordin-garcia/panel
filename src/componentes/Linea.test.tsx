@@ -57,6 +57,16 @@ test('muestra las siete estaciones en orden y las dos ramas', () => {
   expect(screen.getByRole('group', { name: /^Rama En pausa/ })).toBeTruthy();
 });
 
+test('la pista lleva la luz solo cuando algún agente trabaja', () => {
+  const { rerender } = render(<Linea entradas={ENTRADAS} repo={REPO} trabajando={new Set()} />);
+  expect(screen.queryByTestId('luz-pista')).toBeNull();
+  rerender(<Linea entradas={ENTRADAS} repo={REPO} trabajando={new Set(['revisor'])} />);
+  expect(screen.getByTestId('luz-pista')).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Agente Revisor: sonnet, trabajando' })).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Agente Puerta: sin modelo' })).toBeTruthy();
+  expect(screen.getAllByText('trabajando')).toHaveLength(1);
+});
+
 test('los contadores salen del reparto', () => {
   render(<Linea entradas={ENTRADAS} repo={REPO} />);
   expect(contador(/^Estación Revisar/)).toBe('2');

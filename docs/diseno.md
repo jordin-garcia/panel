@@ -41,3 +41,10 @@
 
 - Las especificaciones llevan el borde punteado; las tareas, el borde continuo.
 - El punto de corte está en 720 px: por debajo, la línea se apila en vertical; desde 720 px, va en horizontal.
+
+## Animaciones
+
+- **Halo del agente (2 s):** un núcleo que trabaja lleva un halo de su color que late alrededor, en ciclos de 2 s. Anima `transform` y `opacity`.
+- **Luz de la pista (3 s):** mientras trabaja algún agente, una luz recorre la pista en el sentido de la línea (izquierda a derecha en horizontal, arriba abajo en vertical), en ciclos de 3 s. Anima solo `stroke-dashoffset`.
+- Todo va en CSS y solo se animan `transform`, `opacity` y `stroke-dashoffset`.
+- **`prefers-reduced-motion: reduce`:** no se mueve nada. El halo queda fijo y visible, la pista no lleva luz y el texto «trabajando» se sigue leyendo.

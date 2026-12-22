@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { leerIndice, leerIssues, leerProyectos, urlIndice, urlIssues, URL_PROYECTOS } from './lectura';
+import { leerEjecuciones, leerIndice, leerIssues, leerProyectos, urlIndice, urlIssues, URL_PROYECTOS } from './lectura';
 
 const ISSUES = JSON.stringify([
   { number: 1, title: 't', state: 'open', labels: [{ name: 'factory:pendiente' }] },
@@ -87,4 +87,27 @@ test('leerIndice distingue 404 de otros fallos', async () => {
   expect(await leerIndice('o/a', resp(200, '{no'))).toEqual({ tipo: 'error' });
   expect(await leerIndice('o/a', resp(200, '{}'))).toEqual({ tipo: 'error' });
   expect(await leerIndice('o/a', () => Promise.reject(new Error('red')))).toEqual({ tipo: 'error' });
+});
+
+test('leerEjecuciones pide las ejecuciones en marcha y devuelve el cupo', async () => {
+  const cuerpo = JSON.stringify({ workflow_runs: [{ name: 'factory', event: 'issues', display_title: 't' }] });
+  const pedir = vi.fn(cab(200, cuerpo, { 'X-RateLimit-Remaining': '5', 'X-RateLimit-Reset': '1772694000' }));
+  const r = await leerEjecuciones('o/a', pedir);
+  expect(pedir).toHaveBeenCalledWith(
+    'https://api.github.com/repos/o/a/actions/runs?status=in_progress&per_page=100',
+  );
+  expect(r).toEqual({
+    tipo: 'ok',
+    ejecuciones: [{ nombre: 'factory', evento: 'issues', titulo: 't', rama: null }],
+    cupo: { restantes: 5, reinicio: new Date(1772694000 * 1000) },
+  });
+});
+
+test('leerEjecuciones: 500 es error y 403 sin cupo es cupo-agotado', async () => {
+  expect(await leerEjecuciones('o/a', cab(500, '', {}))).toEqual({ tipo: 'error' });
+  const h = { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' };
+  expect(await leerEjecuciones('o/a', cab(403, '{}', h))).toEqual({
+    tipo: 'cupo-agotado',
+    reinicio: new Date(1772694000 * 1000),
+  });
 });

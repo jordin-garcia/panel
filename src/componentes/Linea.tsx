@@ -17,7 +17,7 @@ import { ALTO_FICHA, ANCHO_FICHA, Ficha } from './Ficha';
 import { NucleoAgente } from './NucleoAgente';
 import './Linea.css';
 
-type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[] };
+type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[]; trabajando?: ReadonlySet<string> };
 
 const COLUMNAS = 3;
 const PASO_X = ANCHO_FICHA + 4;
@@ -39,7 +39,8 @@ function useEsVertical(): boolean {
   return vertical;
 }
 
-export function Linea({ entradas, repo, estados }: Props) {
+export function Linea({ entradas, repo, estados, trabajando }: Props) {
+  const hayTrabajo = (trabajando?.size ?? 0) > 0;
   const vertical = useEsVertical();
   const { porEstacion, especificacionesEnCurso } = repartirEstados(estados ?? combinarConIndice(null, entradas));
   const cuentas = Object.fromEntries(
@@ -126,6 +127,19 @@ export function Linea({ entradas, repo, estados }: Props) {
         strokeWidth={3}
         data-testid="pista"
       />
+      {hayTrabajo && (
+        <line
+          x1={d.pista.x1}
+          x2={d.pista.x2}
+          y1={d.pista.y1}
+          y2={d.pista.y2}
+          stroke="#ffffff"
+          strokeWidth={3}
+          pathLength={100}
+          className="luz-pista"
+          data-testid="luz-pista"
+        />
+      )}
       {d.ramas.map((r) =>
         vertical ? (
           <line
@@ -172,6 +186,7 @@ export function Linea({ entradas, repo, estados }: Props) {
             color={COLORES[agente.estacion]}
             nombre={agente.nombre}
             modelo={modelos[n.rol]!}
+            trabajando={trabajando?.has(n.rol) ?? false}
           />
         );
       })}

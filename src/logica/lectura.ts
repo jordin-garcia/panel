@@ -1,3 +1,4 @@
+import { validarEjecuciones, type Ejecucion } from './ejecuciones';
 import { validarIndice, type Entrada } from './indice';
 import { validarIssues, type IssueDeApi } from './issues';
 import { validarProyectos, type Proyecto } from './proyectos';
@@ -57,6 +58,32 @@ export async function leerIssues(repo: string, pedir: Pedir, ahora: () => Date):
     const validado = validarIssues(await respuesta.json().catch(() => null));
     if (!validado.ok) return agotado ?? { tipo: 'error' };
     return { tipo: 'ok', issues: validado.issues, leidoEn: ahora(), cupo: { restantes, reinicio } };
+  } catch {
+    return { tipo: 'error' };
+  }
+}
+
+export type ResultadoEjecuciones =
+  | { tipo: 'ok'; ejecuciones: Ejecucion[]; cupo: Cupo }
+  | { tipo: 'cupo-agotado'; reinicio: Date }
+  | { tipo: 'error' };
+
+export function urlEjecuciones(repo: string): string {
+  return `https://api.github.com/repos/${repo}/actions/runs?status=in_progress&per_page=100`;
+}
+
+export async function leerEjecuciones(repo: string, pedir: Pedir): Promise<ResultadoEjecuciones> {
+  try {
+    const respuesta = await pedir(urlEjecuciones(repo));
+    const restantes = numeroDeCabecera(respuesta, 'X-RateLimit-Remaining');
+    const segundos = numeroDeCabecera(respuesta, 'X-RateLimit-Reset');
+    const reinicio = segundos === null ? null : new Date(segundos * 1000);
+    const agotado: ResultadoEjecuciones | null =
+      restantes === 0 && reinicio ? { tipo: 'cupo-agotado', reinicio } : null;
+    if (!respuesta.ok) return agotado ?? { tipo: 'error' };
+    const validado = validarEjecuciones(await respuesta.json().catch(() => null));
+    if (!validado.ok) return agotado ?? { tipo: 'error' };
+    return { tipo: 'ok', ejecuciones: validado.ejecuciones, cupo: { restantes, reinicio } };
   } catch {
     return { tipo: 'error' };
   }
