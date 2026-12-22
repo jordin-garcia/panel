@@ -42,6 +42,7 @@ test('con movimiento reducido un refresco que mueve una ficha no deja animacione
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByRole('group', { name: 'Estación Revisar: 1 issues' })).toBeVisible();
+  await expect(page.getByText(/^En vivo · leído a las/)).toBeVisible();
   await simularRed(page, {
     ...datos,
     [ISSUES]: {

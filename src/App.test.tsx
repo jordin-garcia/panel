@@ -478,6 +478,43 @@ test('sin animación en el primer dibujo, con los primeros datos reales ni al ca
   expect(animadas()).toBe(0);
 });
 
+test.each([
+  ['los issues llegan antes que el índice', 'indice'],
+  ['los issues llegan después del índice', 'issues'],
+] as const)('al volver a un proyecto ya visitado con datos distintos no se anima: %s', async (_nombre, retenido) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  let datos = [issueApi(7, 'factory:implementar')];
+  let compuerta: Promise<void> = Promise.resolve();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      const api = url.includes('api.github.com');
+      if (url.includes('software-factory')) return new Response(PROYECTOS);
+      if (!url.includes('/o/alfa') && !url.includes('repos/o/alfa')) {
+        return new Response(api ? '[]' : INDICE);
+      }
+      if (retenido === (api ? 'issues' : 'indice')) await compuerta;
+      return new Response(api ? JSON.stringify(datos) : INDICE);
+    }),
+  );
+  render(<App />);
+  await avanzar(0);
+  expect(screen.getByRole('link', { name: 'Tarea #7' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+  await avanzar(0);
+  datos = [issueApi(7, 'factory:en-revision'), issueApi(8, 'factory:pendiente')];
+  let soltar: () => void = () => {};
+  compuerta = new Promise<void>((res) => (soltar = res));
+  fireEvent.click(screen.getByRole('button', { name: 'Alfa' }));
+  await avanzar(0);
+  expect(animadas()).toBe(0);
+  soltar();
+  await avanzar(0);
+  expect(within(screen.getByRole('group', { name: /Estación Revisar/ })).getByRole('link', { name: 'Tarea #7' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Tarea #8' })).toBeTruthy();
+  expect(animadas()).toBe(0);
+});
+
 test('tras un refresco el foco sigue en la ficha que no cambia de estación', async () => {
   let datos = [issueApi(7, 'factory:pendiente'), issueApi(8, 'factory:implementar')];
   await abrirConReloj({ [API_ALFA]: () => new Response(api(datos)) });

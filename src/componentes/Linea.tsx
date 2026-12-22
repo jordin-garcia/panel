@@ -18,7 +18,7 @@ import { ALTO_FICHA, ANCHO_FICHA, Ficha, type AnimacionFicha } from './Ficha';
 import { NucleoAgente } from './NucleoAgente';
 import './Linea.css';
 
-type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[]; trabajando?: ReadonlySet<string>; enVivo?: boolean };
+type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[]; trabajando?: ReadonlySet<string>; enVivo?: boolean; lecturas?: number };
 
 const COLUMNAS = 3;
 const PASO_X = ANCHO_FICHA + 4;
@@ -40,9 +40,9 @@ function useEsVertical(): boolean {
   return vertical;
 }
 
-type Instantanea = { repo: string; enVivo: boolean; firma: string; mapa: EstacionesPorIssue; mov: Record<number, Movimiento> };
+type Instantanea = { repo: string; enVivo: boolean; lecturas: number; firma: string; mapa: EstacionesPorIssue; mov: Record<number, Movimiento> };
 
-export function Linea({ entradas, repo, estados, trabajando, enVivo = false }: Props) {
+export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lecturas = 0 }: Props) {
   const hayTrabajo = (trabajando?.size ?? 0) > 0;
   const vertical = useEsVertical();
   const { porEstacion, especificacionesEnCurso } = repartirEstados(estados ?? combinarConIndice(null, entradas));
@@ -52,10 +52,14 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false }: P
   const firma = JSON.stringify(mapa);
   const [instantanea, setInstantanea] = useState<Instantanea | null>(null);
   let actual = instantanea;
-  if (actual === null || actual.firma !== firma || actual.repo !== repo || actual.enVivo !== enVivo) {
-    // Solo se anima entre dos lecturas reales seguidas del mismo proyecto.
-    const anteriores = actual !== null && actual.repo === repo && actual.enVivo && enVivo ? actual.mapa : null;
-    actual = { repo, enVivo, firma, mapa, mov: calcularMovimientos(anteriores, mapa) };
+  if (actual === null || actual.firma !== firma || actual.repo !== repo || actual.enVivo !== enVivo || actual.lecturas !== lecturas) {
+    // Solo se anima entre dos lecturas reales recibidas desde que se abrió el proyecto:
+    // los datos guardados de una visita anterior no cuentan como lectura.
+    const anteriores =
+      actual !== null && actual.repo === repo && actual.enVivo && enVivo && actual.lecturas >= 1 && lecturas > actual.lecturas
+        ? actual.mapa
+        : null;
+    actual = { repo, enVivo, lecturas, firma, mapa, mov: calcularMovimientos(anteriores, mapa) };
     setInstantanea(actual);
   }
   const mov = actual.mov;
