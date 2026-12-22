@@ -1,0 +1,22 @@
+{
+  "proyecto": "jordin-garcia/panel",
+  "issue": 23,
+  "tipo": "tarea",
+  "rol": "verificador",
+  "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/50992618492/attempts/1",
+  "modelo": null,
+  "inicio": "2026-12-22T06:41:18.528Z",
+  "fin": "2026-12-22T06:41:18.528Z",
+  "duracionSeg": 0,
+  "resultado": "termino",
+  "estadoResultante": "factory:hecha",
+  "turnos": 0,
+  "costoEstimadoUsd": null,
+  "herramientas": {},
+  "permisosDenegados": [],
+  "datos": {
+    "sana": true,
+    "motivos": [],
+    "cupo": null
+  }
+}
