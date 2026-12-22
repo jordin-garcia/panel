@@ -100,7 +100,7 @@ export function Linea({ entradas, repo }: Props) {
   return (
     <>
     <EspecificacionesEnCurso issues={especificacionesEnCurso} repo={repo} />
-    <svg className="linea" viewBox={`0 0 ${d.ancho} ${d.alto}`} role="group" aria-label="Línea de la factory">
+    <svg className={vertical ? 'linea linea-vertical' : 'linea'} viewBox={`0 0 ${d.ancho} ${d.alto}`} role="group" aria-label="Línea de la factory">
       <defs>
         <linearGradient
           id="gradiente-pista"

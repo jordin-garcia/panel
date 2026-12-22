@@ -32,3 +32,25 @@ test('las fichas son enlaces con foco visible y la fila de especificaciones en c
   const trazo = await espec.locator('rect').evaluate((el) => getComputedStyle(el).stroke);
   expect(trazo).toBe('rgb(255, 255, 255)');
 });
+
+test('las cifras de fichas y del resto usan la fuente de cifras', async ({ page }) => {
+  const entradas = [
+    ...Array.from({ length: 18 }, (_, i) => ({
+      issue: i + 10, tipo: 'tarea', rol: 'x', estadoResultante: 'factory:implementar', fin: null,
+    })),
+    { issue: 2, tipo: 'especificacion', rol: 'x', estadoResultante: 'factory:en-curso', fin: null },
+  ];
+  await simularRed(page, {
+    [PROYECTOS]: { estado: 200, cuerpo: JSON.stringify([{ nombre: 'Alfa', repo: 'o/alfa' }]) },
+    [INDICE]: { estado: 200, cuerpo: JSON.stringify(entradas) },
+  });
+  await page.goto('./');
+  const primera = (l: import('@playwright/test').Locator) =>
+    l.evaluate((el) => getComputedStyle(el).fontFamily.split(',')[0]!.trim());
+  const impl = page.getByRole('group', { name: 'Estación Implementar: 18 issues' });
+  await expect(impl.getByText('+3')).toBeVisible();
+  expect(await primera(impl.locator('.ficha-numero').first())).toBe('Bahnschrift');
+  expect(await primera(impl.getByText('+3'))).toBe('Bahnschrift');
+  const fila = page.getByRole('group', { name: 'Fichas de especificaciones en curso' });
+  expect(await primera(fila.locator('.ficha-numero').first())).toBe('Bahnschrift');
+});
