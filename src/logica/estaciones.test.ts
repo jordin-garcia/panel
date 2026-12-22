@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { ESTACIONES, RAMAS, estacionDeEstado, repartirIssues } from './estaciones';
+import { ESTACIONES, RAMAS, estacionDeEstado, repartirEstados, repartirIssues } from './estaciones';
+import { combinarConIndice } from './issues';
 import type { Entrada } from './indice';
 
 const e = (issue: number, estadoResultante: string, tipo: Entrada['tipo'] = 'tarea'): Entrada => ({
@@ -67,4 +68,25 @@ test('especificación en-curso va a especificacionesEnCurso', () => {
 test('ordena por número ascendente', () => {
   const r = repartirIssues([e(9, 'factory:hecha'), e(3, 'factory:hecha'), e(5, 'factory:hecha')]);
   expect(r.porEstacion.hecha.map((i) => i.numero)).toEqual([3, 5, 9]);
+});
+
+test('repartirEstados: especificación en-curso cerrada con hecha va a hecha', () => {
+  const estados = combinarConIndice(
+    [{ numero: 1, titulo: 't', abierto: false, etiquetas: ['factory:hecha'] }],
+    [e(1, 'factory:en-curso', 'especificacion')],
+  );
+  const r = repartirEstados(estados);
+  expect(r.porEstacion.hecha).toEqual([{ numero: 1, tipo: 'especificacion' }]);
+  expect(r.especificacionesEnCurso).toEqual([]);
+});
+
+test('repartirEstados: pendiente sin índice es tarea en cola; lista es especificación en plan', () => {
+  const r = repartirEstados(combinarConIndice([
+    { numero: 1, titulo: 't', abierto: true, etiquetas: ['factory:pendiente'] },
+    { numero: 2, titulo: 't', abierto: true, etiquetas: ['factory:lista'] },
+    { numero: 3, titulo: 't', abierto: true, etiquetas: ['factory:en-curso'] },
+  ], []));
+  expect(r.porEstacion.cola).toEqual([{ numero: 1, tipo: 'tarea' }]);
+  expect(r.porEstacion.plan).toEqual([{ numero: 2, tipo: 'especificacion' }]);
+  expect(r.especificacionesEnCurso).toEqual([{ numero: 3, tipo: 'especificacion' }]);
 });
