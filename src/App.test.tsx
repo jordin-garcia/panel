@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 
@@ -423,4 +423,106 @@ test('al cambiar de proyecto la cuenta empieza de nuevo y la respuesta tardía s
   soltar(new Response(api([ENTRADA])));
   await avanzar(0);
   expect(screen.queryByText(/En vivo/)).toBeNull();
+});
+
+// --- Movimiento de las fichas ---
+const issueApi = (number: number, etiqueta: string) => ({ number, title: 't', state: 'open', labels: [{ name: etiqueta }] });
+const animadas = () => document.querySelectorAll('.ficha-desplaza, .ficha-fundido').length;
+
+test('un refresco que cambia un issue de estación lo desplaza a Revisar', async () => {
+  let etiqueta = 'factory:implementar';
+  await abrirConReloj({ [API_ALFA]: () => new Response(api([issueApi(7, etiqueta)])) });
+  expect(animadas()).toBe(0);
+  etiqueta = 'factory:en-revision';
+  await avanzar(TRES_MIN);
+  const ficha = within(screen.getByRole('group', { name: /Estación Revisar/ })).getByRole('link', { name: 'Tarea #7' });
+  expect(ficha.classList.contains('ficha-desplaza')).toBe(true);
+  expect(ficha.style.getPropertyValue('--dx')).not.toBe('');
+});
+
+test('una ficha nueva en un refresco aparece con fundido', async () => {
+  let datos = [issueApi(7, 'factory:pendiente')];
+  await abrirConReloj({ [API_ALFA]: () => new Response(api(datos)) });
+  datos = [issueApi(7, 'factory:pendiente'), issueApi(8, 'factory:pendiente')];
+  await avanzar(TRES_MIN);
+  expect(screen.getByRole('link', { name: 'Tarea #8' }).classList.contains('ficha-fundido')).toBe(true);
+  expect(screen.getByRole('link', { name: 'Tarea #7' }).classList.contains('ficha-fundido')).toBe(false);
+});
+
+test('sin animación en el primer dibujo, con los primeros datos reales ni al cambiar de proyecto', async () => {
+  let soltar: (x: Response) => void = () => {};
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  const indice = JSON.stringify([
+    { issue: 7, tipo: 'tarea', rol: 'x', estadoResultante: 'factory:implementar', fin: null },
+  ]);
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => {
+      if (url.includes('api.github.com/repos/o/alfa')) return new Promise<Response>((res) => (soltar = res));
+      if (url.includes('api.github.com')) return Promise.resolve(new Response(api([issueApi(9, 'factory:cola')])));
+      return Promise.resolve(new Response(url.includes('software-factory') ? PROYECTOS : indice));
+    }),
+  );
+  render(<App />);
+  await avanzar(0);
+  expect(screen.getByRole('link', { name: 'Tarea #7' })).toBeTruthy();
+  expect(animadas()).toBe(0);
+  soltar(new Response(api([issueApi(7, 'factory:en-revision'), issueApi(8, 'factory:pendiente')])));
+  await avanzar(0);
+  expect(screen.getByText(/^En vivo/)).toBeTruthy();
+  expect(within(screen.getByRole('group', { name: /Estación Revisar/ })).getByRole('link', { name: 'Tarea #7' })).toBeTruthy();
+  expect(animadas()).toBe(0);
+  fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+  await avanzar(0);
+  expect(screen.getByText(/^En vivo/)).toBeTruthy();
+  expect(animadas()).toBe(0);
+});
+
+test.each([
+  ['los issues llegan antes que el índice', 'indice'],
+  ['los issues llegan después del índice', 'issues'],
+] as const)('al volver a un proyecto ya visitado con datos distintos no se anima: %s', async (_nombre, retenido) => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  let datos = [issueApi(7, 'factory:implementar')];
+  let compuerta: Promise<void> = Promise.resolve();
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      const api = url.includes('api.github.com');
+      if (url.includes('software-factory')) return new Response(PROYECTOS);
+      if (!url.includes('/o/alfa') && !url.includes('repos/o/alfa')) {
+        return new Response(api ? '[]' : INDICE);
+      }
+      if (retenido === (api ? 'issues' : 'indice')) await compuerta;
+      return new Response(api ? JSON.stringify(datos) : INDICE);
+    }),
+  );
+  render(<App />);
+  await avanzar(0);
+  expect(screen.getByRole('link', { name: 'Tarea #7' })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+  await avanzar(0);
+  datos = [issueApi(7, 'factory:en-revision'), issueApi(8, 'factory:pendiente')];
+  let soltar: () => void = () => {};
+  compuerta = new Promise<void>((res) => (soltar = res));
+  fireEvent.click(screen.getByRole('button', { name: 'Alfa' }));
+  await avanzar(0);
+  expect(animadas()).toBe(0);
+  soltar();
+  await avanzar(0);
+  expect(within(screen.getByRole('group', { name: /Estación Revisar/ })).getByRole('link', { name: 'Tarea #7' })).toBeTruthy();
+  expect(screen.getByRole('link', { name: 'Tarea #8' })).toBeTruthy();
+  expect(animadas()).toBe(0);
+});
+
+test('tras un refresco el foco sigue en la ficha que no cambia de estación', async () => {
+  let datos = [issueApi(7, 'factory:pendiente'), issueApi(8, 'factory:implementar')];
+  await abrirConReloj({ [API_ALFA]: () => new Response(api(datos)) });
+  const ficha = screen.getByRole('link', { name: 'Tarea #7' });
+  ficha.focus();
+  datos = [issueApi(7, 'factory:pendiente'), issueApi(8, 'factory:en-revision')];
+  await avanzar(TRES_MIN);
+  expect(screen.getByRole('link', { name: 'Tarea #8' }).classList.contains('ficha-desplaza')).toBe(true);
+  expect(document.activeElement).toBe(ficha);
+  expect(screen.getByRole('link', { name: 'Tarea #7' })).toBe(ficha);
 });

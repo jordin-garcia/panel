@@ -36,6 +36,27 @@ test('con movimiento reducido no hay animaciones y «trabajando» se lee', async
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 
+test('con movimiento reducido un refresco que mueve una ficha no deja animaciones', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.clock.install();
+  await simularRed(page, datos);
+  await page.goto('./');
+  await expect(page.getByRole('group', { name: 'Estación Revisar: 1 issues' })).toBeVisible();
+  await expect(page.getByText(/^En vivo · leído a las/)).toBeVisible();
+  await simularRed(page, {
+    ...datos,
+    [ISSUES]: {
+      estado: 200,
+      cuerpo: JSON.stringify([
+        { number: 1, title: 'Tarea uno', state: 'open', labels: [{ name: 'factory:esperando-aprobacion' }] },
+      ]),
+    },
+  });
+  await page.clock.fastForward(3 * 60 * 1000 + 1000);
+  await expect(page.getByRole('group', { name: 'Estación Aprobar: 1 issues' })).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
 test('con movimiento normal el halo y la luz de la pista se animan', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await simularRed(page, datos);

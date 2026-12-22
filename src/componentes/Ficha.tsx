@@ -1,14 +1,23 @@
+import type { CSSProperties } from 'react';
 import type { Issue } from '../logica/estaciones';
 import { enlaceDeIssue, nombreDeFicha } from '../logica/fichas';
 
 export const ANCHO_FICHA = 36;
 export const ALTO_FICHA = 20;
 
-type Props = { x: number; y: number; issue: Issue; repo: string; color: string };
+export type AnimacionFicha = { tipo: 'desplazar'; dx: number; dy: number } | { tipo: 'aparecer' };
 
-export function Ficha({ x, y, issue, repo, color }: Props) {
+type Props = { x: number; y: number; issue: Issue; repo: string; color: string; animacion?: AnimacionFicha };
+
+export function Ficha({ x, y, issue, repo, color, animacion }: Props) {
+  const clase =
+    animacion?.tipo === 'desplazar' ? 'ficha ficha-desplaza' : animacion?.tipo === 'aparecer' ? 'ficha ficha-fundido' : 'ficha';
+  const estilo =
+    animacion?.tipo === 'desplazar'
+      ? ({ '--dx': `${animacion.dx}px`, '--dy': `${animacion.dy}px` } as CSSProperties)
+      : undefined;
   return (
-    <a href={enlaceDeIssue(repo, issue.numero)} aria-label={nombreDeFicha(issue)} className="ficha">
+    <a href={enlaceDeIssue(repo, issue.numero)} aria-label={nombreDeFicha(issue)} className={clase} style={estilo}>
       <rect
         x={x}
         y={y}

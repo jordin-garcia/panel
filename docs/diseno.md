@@ -46,5 +46,8 @@
 
 - **Halo del agente (2 s):** un núcleo que trabaja lleva un halo de su color que late alrededor, en ciclos de 2 s. Anima `transform` y `opacity`.
 - **Luz de la pista (3 s):** mientras trabaja algún agente, una luz recorre la pista en el sentido de la línea (izquierda a derecha en horizontal, arriba abajo en vertical), en ciclos de 3 s. Anima solo `stroke-dashoffset`.
+- **Desplazamiento de la ficha (600 ms):** cuando un refresco cambia un issue de estación, su ficha se desplaza desde la placa de la estación anterior hasta su nuevo sitio. Anima solo `transform`.
+- **Fundido de la ficha (600 ms):** una ficha que no estaba antes aparece con un fundido. Lo mismo ocurre al entrar o salir de «Especificaciones en curso», sin desplazamiento. Anima solo `opacity`.
+- No se animan el primer dibujo de un proyecto, la sustitución de los datos del índice por los primeros datos reales ni el cambio de proyecto.
 - Todo va en CSS y solo se animan `transform`, `opacity` y `stroke-dashoffset`.
-- **`prefers-reduced-motion: reduce`:** no se mueve nada. El halo queda fijo y visible, la pista no lleva luz y el texto «trabajando» se sigue leyendo.
+- **`prefers-reduced-motion: reduce`:** no se mueve nada. El halo queda fijo y visible, la pista no lleva luz y el texto «trabajando» se sigue leyendo. Las fichas cambian de sitio al instante y no hay fundido.

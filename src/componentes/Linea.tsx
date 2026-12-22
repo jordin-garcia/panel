@@ -8,16 +8,17 @@ import {
   disposicionDeLinea,
   type Placa,
 } from '../logica/disposicion';
-import { ESTACIONES, RAMAS, repartirEstados } from '../logica/estaciones';
+import { ESTACIONES, RAMAS, repartirEstados, type IdEstacionORama } from '../logica/estaciones';
 import { combinarConIndice, type EstadoDeIssue } from '../logica/issues';
 import type { Entrada } from '../logica/indice';
 import { cortarFichas } from '../logica/fichas';
 import { EspecificacionesEnCurso } from './EspecificacionesEnCurso';
-import { ALTO_FICHA, ANCHO_FICHA, Ficha } from './Ficha';
+import { EN_CURSO, calcularMovimientos, type EstacionesPorIssue, type Movimiento } from '../logica/movimientos';
+import { ALTO_FICHA, ANCHO_FICHA, Ficha, type AnimacionFicha } from './Ficha';
 import { NucleoAgente } from './NucleoAgente';
 import './Linea.css';
 
-type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[]; trabajando?: ReadonlySet<string> };
+type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[]; trabajando?: ReadonlySet<string>; enVivo?: boolean; lecturas?: number };
 
 const COLUMNAS = 3;
 const PASO_X = ANCHO_FICHA + 4;
@@ -39,16 +40,43 @@ function useEsVertical(): boolean {
   return vertical;
 }
 
-export function Linea({ entradas, repo, estados, trabajando }: Props) {
+type Instantanea = { repo: string; enVivo: boolean; lecturas: number; firma: string; mapa: EstacionesPorIssue; mov: Record<number, Movimiento> };
+
+export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lecturas = 0 }: Props) {
   const hayTrabajo = (trabajando?.size ?? 0) > 0;
   const vertical = useEsVertical();
   const { porEstacion, especificacionesEnCurso } = repartirEstados(estados ?? combinarConIndice(null, entradas));
+  const mapa: EstacionesPorIssue = {};
+  for (const [id, issues] of Object.entries(porEstacion)) for (const i of issues) mapa[i.numero] = id as IdEstacionORama;
+  for (const i of especificacionesEnCurso) mapa[i.numero] = EN_CURSO;
+  const firma = JSON.stringify(mapa);
+  const [instantanea, setInstantanea] = useState<Instantanea | null>(null);
+  let actual = instantanea;
+  if (actual === null || actual.firma !== firma || actual.repo !== repo || actual.enVivo !== enVivo || actual.lecturas !== lecturas) {
+    // Solo se anima entre dos lecturas reales recibidas desde que se abrió el proyecto:
+    // los datos guardados de una visita anterior no cuentan como lectura.
+    const anteriores =
+      actual !== null && actual.repo === repo && actual.enVivo && enVivo && actual.lecturas >= 1 && lecturas > actual.lecturas
+        ? actual.mapa
+        : null;
+    actual = { repo, enVivo, lecturas, firma, mapa, mov: calcularMovimientos(anteriores, mapa) };
+    setInstantanea(actual);
+  }
+  const mov = actual.mov;
   const cuentas = Object.fromEntries(
     Object.entries(porEstacion).map(([id, issues]) => [id, issues.length]),
   );
   const d = disposicionDeLinea(vertical ? 'vertical' : 'horizontal', cuentas);
   const modelos = modelosDeAgentes(entradas);
   const nombreDe = (id: string) => [...ESTACIONES, ...RAMAS].find((g) => g.id === id)?.nombre ?? id;
+
+  const animacionDe = (numero: number, destino: Placa): AnimacionFicha | undefined => {
+    const m = mov[numero];
+    if (m?.tipo === 'aparecer') return { tipo: 'aparecer' };
+    if (m?.tipo !== 'desplazar') return undefined;
+    const origen = [...d.estaciones, ...d.ramas].find((q) => q.id === m.desde);
+    return origen ? { tipo: 'desplazar', dx: origen.x - destino.x, dy: origen.y - destino.y } : { tipo: 'aparecer' };
+  };
 
   const placa = (p: Placa, esRama: boolean) => {
     const n = porEstacion[p.id].length;
@@ -88,6 +116,7 @@ export function Linea({ entradas, repo, estados, trabajando }: Props) {
             issue={issue}
             repo={repo}
             color={color}
+            animacion={animacionDe(issue.numero, p)}
           />
         ))}
         {resto > 0 && (
@@ -101,7 +130,7 @@ export function Linea({ entradas, repo, estados, trabajando }: Props) {
 
   return (
     <>
-    <EspecificacionesEnCurso issues={especificacionesEnCurso} repo={repo} />
+    <EspecificacionesEnCurso issues={especificacionesEnCurso} repo={repo} movimientos={mov} />
     <svg className={vertical ? 'linea linea-vertical' : 'linea'} viewBox={`0 0 ${d.ancho} ${d.alto}`} role="group" aria-label="Línea de la factory">
       <defs>
         <linearGradient

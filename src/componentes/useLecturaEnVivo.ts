@@ -20,6 +20,8 @@ export type LecturaEnVivo = {
   errorIssues: boolean;
   bloqueoHasta: Date | null;
   trabajando: Set<string>;
+  /** Lecturas reales de issues recibidas del proyecto actual desde que se abrió (0 si solo hay datos guardados). */
+  lecturas: number;
 };
 
 const SIN_ROLES: Set<string> = new Set();
@@ -30,6 +32,8 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
   const [buenos, setBuenos] = useState<Record<string, IssuesOk>>({});
   const [bloqueoHasta, setBloqueoHasta] = useState<Date | null>(null);
   const [trabajando, setTrabajando] = useState<{ repo: string; roles: Set<string> } | null>(null);
+  const [lecturas, setLecturas] = useState<{ repo: string; n: number } | null>(null);
+  if (repo !== null && (lecturas === null || lecturas.repo !== repo)) setLecturas({ repo, n: 0 });
   const bloqueo = useRef<Date | null>(null);
 
   useEffect(() => {
@@ -59,7 +63,10 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
           setBloqueoHasta(hasta);
         }
         if (!vigente) return;
-        if (res.tipo === 'ok') setBuenos((b) => ({ ...b, [repo]: res }));
+        if (res.tipo === 'ok') {
+          setBuenos((b) => ({ ...b, [repo]: res }));
+          setLecturas((l) => ({ repo, n: l !== null && l.repo === repo ? l.n + 1 : 1 }));
+        }
         setEstado((p) => ({ ...base(p), errorIssues: res.tipo === 'error' }));
         if (res.tipo !== 'ok') return;
         if (!hayIssuesParaAgentes(res.issues) || apiBloqueada(bloqueo.current, Date.now())) {
@@ -114,6 +121,7 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
     indice: actual?.indice ?? null,
     issues: repo === null ? null : (buenos[repo] ?? null),
     errorIssues: actual?.errorIssues ?? false,
+    lecturas: lecturas !== null && lecturas.repo === repo ? lecturas.n : 0,
     bloqueoHasta,
     trabajando: trabajando !== null && trabajando.repo === repo ? trabajando.roles : SIN_ROLES,
   };
