@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 
@@ -214,4 +214,163 @@ test('lista vacía de proyectos', async () => {
   render(<App />);
   expect(await screen.findByText('Todavía no hay proyectos.')).toBeTruthy();
   expect(screen.queryByText(/Línea de/)).toBeNull();
+});
+
+// --- Refresco automático ---
+const TRES_MIN = 3 * 60 * 1000;
+const ENTRADA = { number: 5, title: 't', state: 'closed', labels: [{ name: 'factory:hecha' }] };
+const MENSAJE_ERROR = 'No se pudo leer el estado en vivo. Se volverá a intentar en 3 minutos.';
+
+function fijarVisibilidad(valor: 'visible' | 'hidden') {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => valor });
+  document.dispatchEvent(new Event('visibilitychange'));
+}
+async function avanzar(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+const llamadas = (f: { mock: { calls: unknown[][] } }, parte: string) =>
+  f.mock.calls.filter(([u]) => String(u).includes(parte)).length;
+async function abrirConReloj(rutas: Rutas) {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date('2026-03-05T06:00:00Z'));
+  const f = simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE), ...rutas });
+  render(<App />);
+  await avanzar(0);
+  return f;
+}
+afterEach(() => {
+  vi.useRealTimers();
+  fijarVisibilidad('visible');
+});
+
+test('a los 3 minutos se vuelven a pedir issues e índice sin mostrar Leyendo datos…', async () => {
+  const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])) });
+  expect(llamadas(f, 'api.github.com')).toBe(1);
+  await avanzar(TRES_MIN - 1);
+  expect(llamadas(f, 'api.github.com')).toBe(1);
+  await avanzar(1);
+  expect(llamadas(f, 'api.github.com')).toBe(2);
+  expect(llamadas(f, 'o/alfa/factory-datos')).toBe(2);
+});
+
+test('durante el refresco pendiente no aparece Leyendo datos… y la línea sigue visible', async () => {
+  let retener = false;
+  const f = await abrirConReloj({
+    'o/alfa': () => (retener ? (new Promise(() => {}) as never) : new Response(INDICE)),
+    [API_ALFA]: () => (retener ? (new Promise(() => {}) as never) : new Response(api([ENTRADA]))),
+  });
+  retener = true;
+  await avanzar(TRES_MIN);
+  expect(llamadas(f, 'api.github.com')).toBe(2);
+  expect(screen.queryByText('Leyendo datos…')).toBeNull();
+  expect(screen.getByText(/^En vivo · leído a las 06:00 UTC$/)).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Línea de la factory' })).toBeTruthy();
+});
+
+test.each([500, 200])('el aviso de cupo desaparece al pasar la hora de reinicio (%i)', async (estado) => {
+  let pedida = 0;
+  const agotada = conCupo(estado, 'no es json', { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' });
+  await abrirConReloj({ 'api.github.com': () => (pedida++ ? new Response('[]') : agotada()) });
+  expect(screen.getByText(/Sin datos en vivo hasta las 07:00 UTC/)).toBeTruthy();
+  await avanzar(60 * 60 * 1000 + 1000);
+  expect(screen.queryByText(/Sin datos en vivo hasta/)).toBeNull();
+});
+
+test('con la pestaña oculta no se pide nada y al volver se pide una sola vez', async () => {
+  const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])) });
+  fijarVisibilidad('hidden');
+  await avanzar(10 * 60 * 1000);
+  expect(f.mock.calls.length).toBe(3);
+  fijarVisibilidad('visible');
+  await avanzar(0);
+  expect(f.mock.calls.length).toBe(5);
+  await avanzar(1000);
+  expect(f.mock.calls.length).toBe(5);
+});
+
+test('al volver antes de 3 minutos no se pide hasta que se cumplen', async () => {
+  const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])) });
+  fijarVisibilidad('hidden');
+  await avanzar(60000);
+  fijarVisibilidad('visible');
+  await avanzar(0);
+  expect(llamadas(f, 'api.github.com')).toBe(1);
+  await avanzar(TRES_MIN - 60000);
+  expect(llamadas(f, 'api.github.com')).toBe(2);
+});
+
+test.each([403, 200])(
+  'cupo agotado (%i): aviso, sin pedir a la API hasta el reinicio ni al cambiar de proyecto',
+  async (estado) => {
+    const f = await abrirConReloj({
+      'api.github.com': conCupo(estado, estado === 200 ? '[]' : '{}', {
+        'X-RateLimit-Remaining': '0',
+        'X-RateLimit-Reset': '1772694000',
+      }),
+    });
+    expect(
+      screen.getByText('Sin datos en vivo hasta las 07:00 UTC: se agotó el cupo de la API de GitHub.'),
+    ).toBeTruthy();
+    await avanzar(TRES_MIN);
+    fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+    await avanzar(0);
+    expect(llamadas(f, 'o/beta/factory-datos')).toBe(1);
+    await avanzar(TRES_MIN * 10);
+    expect(Date.now()).toBeLessThan(Date.parse('2026-03-05T07:00:00Z'));
+    expect(llamadas(f, 'api.github.com')).toBe(1);
+    await avanzar(TRES_MIN * 10);
+    expect(llamadas(f, 'api.github.com')).toBeGreaterThan(1);
+    expect(Date.now()).toBeGreaterThan(Date.parse('2026-03-05T07:00:00Z'));
+  },
+);
+
+test('API 500 tras una lectura buena: aviso y estado anterior; la siguiente buena quita el aviso', async () => {
+  let fallar = false;
+  await abrirConReloj({
+    [API_ALFA]: () => (fallar ? new Response('', { status: 500 }) : new Response(api([ENTRADA]))),
+  });
+  expect(screen.getByText(/^En vivo · leído a las 06:00 UTC$/)).toBeTruthy();
+  fallar = true;
+  await avanzar(TRES_MIN);
+  expect(screen.getByText(MENSAJE_ERROR)).toBeTruthy();
+  expect(screen.getByText(/^En vivo · leído a las 06:00 UTC$/)).toBeTruthy();
+  fallar = false;
+  await avanzar(TRES_MIN);
+  expect(screen.queryByText(MENSAJE_ERROR)).toBeNull();
+  expect(screen.getByText(/^En vivo · leído a las 06:06 UTC$/)).toBeTruthy();
+});
+
+test('si el refresco del índice falla se conserva el anterior sin aviso', async () => {
+  let fallar = false;
+  await abrirConReloj({ 'o/alfa': () => (fallar ? new Response('', { status: 500 }) : new Response(INDICE)) });
+  fallar = true;
+  await avanzar(TRES_MIN);
+  expect(screen.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeTruthy();
+  expect(screen.queryByText(/No se pudieron leer los datos/)).toBeNull();
+});
+
+test('al cambiar de proyecto la cuenta empieza de nuevo y la respuesta tardía se descarta', async () => {
+  let soltar: (x: Response) => void = () => {};
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  const f = vi.fn((url: string) => {
+    if (url.includes('api.github.com/repos/o/alfa')) return new Promise<Response>((res) => (soltar = res));
+    if (url.includes('api.github.com')) return Promise.resolve(new Response('', { status: 500 }));
+    return Promise.resolve(new Response(url.includes('software-factory') ? PROYECTOS : INDICE));
+  });
+  vi.stubGlobal('fetch', f);
+  render(<App />);
+  await avanzar(0);
+  await avanzar(TRES_MIN - 1000);
+  fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+  await avanzar(0);
+  const antes = llamadas(f, 'api.github.com/repos/o/beta');
+  await avanzar(TRES_MIN - 1);
+  expect(llamadas(f, 'api.github.com/repos/o/beta')).toBe(antes);
+  await avanzar(1);
+  expect(llamadas(f, 'api.github.com/repos/o/beta')).toBe(antes + 1);
+  soltar(new Response(api([ENTRADA])));
+  await avanzar(0);
+  expect(screen.queryByText(/En vivo/)).toBeNull();
 });

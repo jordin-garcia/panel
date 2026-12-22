@@ -51,12 +51,11 @@ export async function leerIssues(repo: string, pedir: Pedir, ahora: () => Date):
     const restantes = numeroDeCabecera(respuesta, 'X-RateLimit-Remaining');
     const segundos = numeroDeCabecera(respuesta, 'X-RateLimit-Reset');
     const reinicio = segundos === null ? null : new Date(segundos * 1000);
-    if (respuesta.status === 403 || respuesta.status === 429) {
-      return restantes === 0 && reinicio ? { tipo: 'cupo-agotado', reinicio } : { tipo: 'error' };
-    }
-    if (!respuesta.ok) return { tipo: 'error' };
-    const validado = validarIssues(await respuesta.json());
-    if (!validado.ok) return { tipo: 'error' };
+    const agotado: ResultadoIssues | null =
+      restantes === 0 && reinicio ? { tipo: 'cupo-agotado', reinicio } : null;
+    if (!respuesta.ok) return agotado ?? { tipo: 'error' };
+    const validado = validarIssues(await respuesta.json().catch(() => null));
+    if (!validado.ok) return agotado ?? { tipo: 'error' };
     return { tipo: 'ok', issues: validado.issues, leidoEn: ahora(), cupo: { restantes, reinicio } };
   } catch {
     return { tipo: 'error' };

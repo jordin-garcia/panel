@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { useLecturaEnVivo } from './componentes/useLecturaEnVivo';
 import { Linea } from './componentes/Linea';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
 import { formatearActualizado, formatearCupoAgotado, formatearEnVivo } from './logica/fechas';
@@ -6,11 +7,7 @@ import { combinarConIndice } from './logica/issues';
 import { proyectoElegido } from './logica/fragmento';
 import { finMasReciente } from './logica/indice';
 import {
-  leerIndice,
-  leerIssues,
   leerProyectos,
-  type ResultadoIndice,
-  type ResultadoIssues,
   type ResultadoProyectos,
 } from './logica/lectura';
 
@@ -49,23 +46,16 @@ export function App() {
   const proyectos = useLectura<ResultadoProyectos>(`p${intentoProyectos}`, () => leerProyectos(pedir));
   const lista = proyectos.resultado?.tipo === 'ok' ? proyectos.resultado.proyectos : null;
   const proyecto = lista ? proyectoElegido(lista, hash) : null;
-  const indice = useLectura<ResultadoIndice>(
-    proyecto ? `${proyecto.repo}#${intentoIndice}` : null,
-    () => leerIndice(proyecto?.repo ?? '', pedir),
-  );
-
-  const issues = useLectura<ResultadoIssues>(
-    proyecto ? `${proyecto.repo}#${intentoIndice}` : null,
-    () => leerIssues(proyecto?.repo ?? '', pedir, () => new Date()),
-  );
-  const issuesOk = issues.resultado?.tipo === 'ok' ? issues.resultado : null;
+  const vivo = useLecturaEnVivo(proyecto ? proyecto.repo : null, intentoIndice, pedir);
+  const indice = { resultado: vivo.indice };
+  const issuesOk = vivo.issues;
   const entradas = indice.resultado?.tipo === 'ok' ? indice.resultado.entradas : [];
   const estados = combinarConIndice(issuesOk ? issuesOk.issues : null, entradas);
 
   const fecha = indice.resultado?.tipo === 'ok' ? finMasReciente(indice.resultado.entradas) : null;
 
   let estado: ReactNode = null;
-  if (proyectos.cargando || indice.cargando) {
+  if (proyectos.cargando || vivo.cargando) {
     estado = <p role="status">Leyendo datos…</p>;
   } else if (proyectos.resultado?.tipo === 'error') {
     estado = (
@@ -99,10 +89,8 @@ export function App() {
       ) : (
         fecha && <p className="tenue cifras">{formatearActualizado(fecha)}</p>
       )}
-      {issues.resultado?.tipo === 'cupo-agotado' && (
-        <p className="tenue">{formatearCupoAgotado(issues.resultado.reinicio)}</p>
-      )}
-      {issues.resultado?.tipo === 'error' && (
+      {vivo.bloqueoHasta && <p className="tenue">{formatearCupoAgotado(vivo.bloqueoHasta)}</p>}
+      {vivo.errorIssues && (
         <p className="tenue">No se pudo leer el estado en vivo. Se volverá a intentar en 3 minutos.</p>
       )}
       {lista && proyecto && (
