@@ -47,7 +47,7 @@ export function App() {
   const lista = proyectos.resultado?.tipo === 'ok' ? proyectos.resultado.proyectos : null;
   const proyecto = lista ? proyectoElegido(lista, hash) : null;
   const vivo = useLecturaEnVivo(proyecto ? proyecto.repo : null, intentoIndice, pedir);
-  const indice = { cargando: vivo.cargando, resultado: vivo.indice };
+  const indice = { resultado: vivo.indice };
   const issuesOk = vivo.issues;
   const entradas = indice.resultado?.tipo === 'ok' ? indice.resultado.entradas : [];
   const estados = combinarConIndice(issuesOk ? issuesOk.issues : null, entradas);
@@ -55,7 +55,7 @@ export function App() {
   const fecha = indice.resultado?.tipo === 'ok' ? finMasReciente(indice.resultado.entradas) : null;
 
   let estado: ReactNode = null;
-  if (proyectos.cargando || indice.cargando) {
+  if (proyectos.cargando || vivo.cargando) {
     estado = <p role="status">Leyendo datos…</p>;
   } else if (proyectos.resultado?.tipo === 'error') {
     estado = (

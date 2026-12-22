@@ -253,19 +253,41 @@ test('a los 3 minutos se vuelven a pedir issues e índice sin mostrar Leyendo da
   await avanzar(1);
   expect(llamadas(f, 'api.github.com')).toBe(2);
   expect(llamadas(f, 'o/alfa/factory-datos')).toBe(2);
+});
+
+test('durante el refresco pendiente no aparece Leyendo datos… y la línea sigue visible', async () => {
+  let retener = false;
+  const f = await abrirConReloj({
+    'o/alfa': () => (retener ? (new Promise(() => {}) as never) : new Response(INDICE)),
+    [API_ALFA]: () => (retener ? (new Promise(() => {}) as never) : new Response(api([ENTRADA]))),
+  });
+  retener = true;
+  await avanzar(TRES_MIN);
+  expect(llamadas(f, 'api.github.com')).toBe(2);
   expect(screen.queryByText('Leyendo datos…')).toBeNull();
+  expect(screen.getByText(/^En vivo · leído a las 06:00 UTC$/)).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Línea de la factory' })).toBeTruthy();
+});
+
+test.each([500, 200])('el aviso de cupo desaparece al pasar la hora de reinicio (%i)', async (estado) => {
+  let pedida = 0;
+  const agotada = conCupo(estado, 'no es json', { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' });
+  await abrirConReloj({ 'api.github.com': () => (pedida++ ? new Response('[]') : agotada()) });
+  expect(screen.getByText(/Sin datos en vivo hasta las 07:00 UTC/)).toBeTruthy();
+  await avanzar(60 * 60 * 1000 + 1000);
+  expect(screen.queryByText(/Sin datos en vivo hasta/)).toBeNull();
 });
 
 test('con la pestaña oculta no se pide nada y al volver se pide una sola vez', async () => {
   const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])) });
   fijarVisibilidad('hidden');
   await avanzar(10 * 60 * 1000);
-  expect(llamadas(f, 'api.github.com')).toBe(1);
+  expect(f.mock.calls.length).toBe(3);
   fijarVisibilidad('visible');
   await avanzar(0);
-  expect(llamadas(f, 'api.github.com')).toBe(2);
+  expect(f.mock.calls.length).toBe(5);
   await avanzar(1000);
-  expect(llamadas(f, 'api.github.com')).toBe(2);
+  expect(f.mock.calls.length).toBe(5);
 });
 
 test('al volver antes de 3 minutos no se pide hasta que se cumplen', async () => {

@@ -79,6 +79,12 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clave]);
 
+  useEffect(() => {
+    if (bloqueoHasta === null) return;
+    const t = setTimeout(() => setBloqueoHasta(null), Math.max(0, bloqueoHasta.getTime() - Date.now()));
+    return () => clearTimeout(t);
+  }, [bloqueoHasta]);
+
   const actual = estado !== null && estado.clave === clave ? estado : null;
   return {
     cargando: clave !== null && (actual === null || actual.indice === null),
