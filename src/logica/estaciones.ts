@@ -1,4 +1,6 @@
 import type { Entrada } from './indice';
+import { combinarConIndice } from './issues';
+import type { EstadoDeIssue } from './issues';
 
 export const ESTACIONES = [
   { id: 'plan', nombre: 'Plan', estados: ['factory:lista', 'factory:plan-propuesto', 'factory:plan-aprobado'] },
@@ -30,21 +32,24 @@ export function repartirIssues(entradas: Entrada[]): {
   porEstacion: Record<IdEstacionORama, Issue[]>;
   especificacionesEnCurso: Issue[];
 } {
-  const ultimas = new Map<number, Entrada>();
-  for (const e of entradas) ultimas.set(e.issue, e);
+  return repartirEstados(combinarConIndice(null, entradas));
+}
 
+export function repartirEstados(estados: EstadoDeIssue[]): {
+  porEstacion: Record<IdEstacionORama, Issue[]>;
+  especificacionesEnCurso: Issue[];
+} {
   const porEstacion = {} as Record<IdEstacionORama, Issue[]>;
   for (const g of [...ESTACIONES, ...RAMAS]) porEstacion[g.id] = [];
   const especificacionesEnCurso: Issue[] = [];
 
-  const ordenadas = [...ultimas.values()].sort((a, b) => a.issue - b.issue);
-  for (const e of ordenadas) {
-    const issue: Issue = { numero: e.issue, tipo: e.tipo };
-    if (e.tipo === 'especificacion' && e.estadoResultante === 'factory:en-curso') {
+  for (const e of [...estados].sort((a, b) => a.numero - b.numero)) {
+    const issue: Issue = { numero: e.numero, tipo: e.tipo };
+    if (e.tipo === 'especificacion' && e.estado === 'factory:en-curso') {
       especificacionesEnCurso.push(issue);
       continue;
     }
-    const id = estacionDeEstado(e.estadoResultante);
+    const id = estacionDeEstado(e.estado);
     if (id !== null) porEstacion[id].push(issue);
   }
   return { porEstacion, especificacionesEnCurso };
