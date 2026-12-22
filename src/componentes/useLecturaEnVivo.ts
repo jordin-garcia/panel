@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { agentesTrabajando, hayIssuesParaAgentes } from '../logica/ejecuciones';
 import {
+  leerEjecuciones,
   leerIndice,
   leerIssues,
   type Pedir,
@@ -17,13 +19,17 @@ export type LecturaEnVivo = {
   issues: IssuesOk | null;
   errorIssues: boolean;
   bloqueoHasta: Date | null;
+  trabajando: Set<string>;
 };
+
+const SIN_ROLES: Set<string> = new Set();
 
 export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pedir): LecturaEnVivo {
   const clave = repo === null ? null : `${repo}#${intento}`;
   const [estado, setEstado] = useState<Estado | null>(null);
   const [buenos, setBuenos] = useState<Record<string, IssuesOk>>({});
   const [bloqueoHasta, setBloqueoHasta] = useState<Date | null>(null);
+  const [trabajando, setTrabajando] = useState<{ repo: string; roles: Set<string> } | null>(null);
   const bloqueo = useRef<Date | null>(null);
 
   useEffect(() => {
@@ -55,6 +61,23 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
         if (!vigente) return;
         if (res.tipo === 'ok') setBuenos((b) => ({ ...b, [repo]: res }));
         setEstado((p) => ({ ...base(p), errorIssues: res.tipo === 'error' }));
+        if (res.tipo !== 'ok') return;
+        if (!hayIssuesParaAgentes(res.issues) || apiBloqueada(bloqueo.current, Date.now())) {
+          setTrabajando({ repo, roles: SIN_ROLES });
+          return;
+        }
+        void leerEjecuciones(repo, pedir).then((ej) => {
+          const hastaEj = reinicioDeCupo(ej);
+          if (hastaEj) {
+            bloqueo.current = hastaEj;
+            setBloqueoHasta(hastaEj);
+          }
+          if (!vigente) return;
+          setTrabajando({
+            repo,
+            roles: ej.tipo === 'ok' ? agentesTrabajando(res.issues, ej.ejecuciones) : SIN_ROLES,
+          });
+        });
       });
     };
 
@@ -92,5 +115,6 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
     issues: repo === null ? null : (buenos[repo] ?? null),
     errorIssues: actual?.errorIssues ?? false,
     bloqueoHasta,
+    trabajando: trabajando !== null && trabajando.repo === repo ? trabajando.roles : SIN_ROLES,
   };
 }

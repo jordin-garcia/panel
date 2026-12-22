@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from './App';
 
@@ -207,6 +207,56 @@ test('una respuesta tardía del proyecto anterior se descarta', async () => {
   await new Promise((res) => setTimeout(res, 20));
   expect(screen.queryByText(/En vivo/)).toBeNull();
   expect(screen.getByText(/No se pudo leer el estado en vivo/)).toBeTruthy();
+});
+
+const EJECUCIONES = 'api.github.com/repos/o/alfa/actions/runs';
+const EN_REVISION = { number: 9, title: 'Tarea nueva', state: 'open', labels: [{ name: 'factory:en-revision' }] };
+const CORRIENDO = JSON.stringify({
+  workflow_runs: [{ name: 'factory', event: 'issues', display_title: 'Tarea nueva' }],
+});
+
+test('sin issues abiertos en la tabla de agentes no se piden las ejecuciones', async () => {
+  const f = simular({
+    'software-factory': r(200, PROYECTOS),
+    'o/alfa': r(200, INDICE),
+    [EJECUCIONES]: r(200, CORRIENDO),
+    [API_ALFA]: r(200, api([ENTRADA])),
+  });
+  render(<App />);
+  await screen.findByText(/^En vivo/);
+  expect(llamadas(f, 'actions/runs')).toBe(0);
+});
+
+test('con un issue en revisión se piden las ejecuciones y el revisor trabaja', async () => {
+  const f = simular({
+    'software-factory': r(200, PROYECTOS),
+    'o/alfa': r(200, INDICE),
+    [EJECUCIONES]: r(200, CORRIENDO),
+    [API_ALFA]: r(200, api([EN_REVISION])),
+  });
+  render(<App />);
+  expect(await screen.findByRole('group', { name: 'Agente Revisor: sin ejecuciones, trabajando' })).toBeTruthy();
+  expect(screen.getByText('trabajando')).toBeTruthy();
+  expect(screen.getByRole('group', { name: 'Agente Implementador: sin ejecuciones' })).toBeTruthy();
+  const urls = f.mock.calls.map(([u]) => String(u)).filter((u) => u.includes('api.github.com'));
+  expect(urls[0]).toContain('/issues?');
+  expect(urls[1]).toContain('/actions/runs?status=in_progress&per_page=100');
+});
+
+test('si las ejecuciones responden 500 nadie trabaja y no hay aviso', async () => {
+  const f = simular({
+    'software-factory': r(200, PROYECTOS),
+    'o/alfa': r(200, INDICE),
+    [EJECUCIONES]: r(500, ''),
+    [API_ALFA]: r(200, api([EN_REVISION])),
+  });
+  render(<App />);
+  await screen.findByText(/^En vivo/);
+  await waitFor(() => expect(llamadas(f, 'actions/runs')).toBe(1));
+  await new Promise((res) => setTimeout(res, 20));
+  expect(screen.queryByText('trabajando')).toBeNull();
+  expect(screen.queryByText(/No se pudo leer/)).toBeNull();
+  expect(screen.queryByTestId('luz-pista')).toBeNull();
 });
 
 test('lista vacía de proyectos', async () => {

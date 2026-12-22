@@ -70,3 +70,36 @@
   font-size: 28px;
   font-weight: 700;
 }
+.linea .nucleo-trabajando-texto {
+  font-size: 12px;
+  font-style: italic;
+  fill: #93a3c4;
+}
+.linea .halo {
+  opacity: 0.35;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: latido 2s ease-in-out infinite;
+}
+.linea .luz-pista {
+  stroke-dasharray: 8 92;
+  stroke-linecap: round;
+  animation: recorrido 3s linear infinite;
+}
+@keyframes latido {
+  0%, 100% { transform: scale(1); opacity: 0.2; }
+  50% { transform: scale(1.25); opacity: 0.55; }
+}
+@keyframes recorrido {
+  from { stroke-dashoffset: 8; }
+  to { stroke-dashoffset: -92; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .linea .halo {
+    animation: none;
+    opacity: 0.35;
+  }
+  .linea .luz-pista {
+    display: none;
+  }
+}

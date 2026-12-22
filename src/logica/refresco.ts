@@ -1,4 +1,4 @@
-import type { ResultadoIssues } from './lectura';
+import type { ResultadoEjecuciones, ResultadoIssues } from './lectura';
 
 export const INTERVALO_MS = 3 * 60 * 1000;
 
@@ -8,7 +8,7 @@ export function esperaHastaLectura(ultimaLectura: number, ahora: number): number
 }
 
 /** Hora hasta la que no se debe pedir a la API, si la respuesta indica que no queda cupo. */
-export function reinicioDeCupo(resultado: ResultadoIssues): Date | null {
+export function reinicioDeCupo(resultado: ResultadoIssues | ResultadoEjecuciones): Date | null {
   if (resultado.tipo === 'cupo-agotado') return resultado.reinicio;
   if (resultado.tipo === 'ok' && resultado.cupo.restantes === 0) return resultado.cupo.reinicio;
   return null;
