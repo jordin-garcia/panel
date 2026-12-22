@@ -3,6 +3,23 @@
   width: 100%;
   height: auto;
 }
+.linea.linea-vertical {
+  max-width: 400px;
+  margin-inline: auto;
+}
+.fila-fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.fila-fichas svg {
+  display: block;
+}
+.linea .ficha-numero,
+.especificaciones-en-curso .ficha-numero,
+.linea .resto {
+  font-family: var(--fuente-cifras);
+}
 .linea text {
   fill: #e6edf9;
 }

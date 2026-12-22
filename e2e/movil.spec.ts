@@ -45,3 +45,50 @@ test('a 1280 px las estaciones siguen en horizontal', async ({ page }) => {
   const c = await cajas(page);
   for (let i = 1; i < c.length; i++) expect(c[i]!.x).toBeGreaterThan(c[i - 1]!.x);
 });
+
+test('a 320 px ocho especificaciones en curso saltan de línea sin desbordar', async ({ page }) => {
+  const entradas = Array.from({ length: 8 }, (_, i) => ({
+    issue: i + 1, tipo: 'especificacion', rol: 'x', estadoResultante: 'factory:en-curso', fin: null,
+  }));
+  await simularRed(page, {
+    [PROYECTOS]: datos[PROYECTOS]!,
+    [INDICE]: { estado: 200, cuerpo: JSON.stringify(entradas) },
+  });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('./');
+  for (let n = 1; n <= 8; n++) {
+    await expect(page.getByRole('link', { name: `Especificación #${n}` })).toBeVisible();
+  }
+  const { scroll, cliente } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    cliente: document.documentElement.clientWidth,
+  }));
+  expect(scroll).toBeLessThanOrEqual(cliente);
+});
+
+async function cajasLinea(page: import('@playwright/test').Page) {
+  const svg = await page.getByRole('group', { name: 'Línea de la factory' }).boundingBox();
+  const seccion = await page.getByRole('region', { name: 'Línea de Alfa' }).boundingBox();
+  return { svg: svg!, seccion: seccion! };
+}
+
+test('a 700 px la línea vertical mide 400 px como mucho y está centrada', async ({ page }) => {
+  await simularRed(page, datos);
+  await page.setViewportSize({ width: 700, height: 800 });
+  await page.goto('./');
+  await expect(page.getByRole('group', { name: /^Estación Hecha:/ })).toBeVisible();
+  const { svg, seccion } = await cajasLinea(page);
+  expect(svg.width).toBeLessThanOrEqual(400);
+  expect(Math.abs(svg.x + svg.width / 2 - (seccion.x + seccion.width / 2))).toBeLessThanOrEqual(2);
+});
+
+test('a 1280 px la línea ocupa el ancho de su sección', async ({ page }) => {
+  await simularRed(page, datos);
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  await expect(page.getByRole('group', { name: /^Estación Hecha:/ })).toBeVisible();
+  const { svg, seccion } = await cajasLinea(page);
+  // El ancho disponible es el de la sección sin su relleno (1rem) ni su borde (1px).
+  const util = seccion.width - 2 * (16 + 1);
+  expect(Math.abs(svg.width - util)).toBeLessThanOrEqual(2);
+});
