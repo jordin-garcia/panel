@@ -1,0 +1,33 @@
+{
+  "proyecto": "jordin-garcia/panel",
+  "issue": 21,
+  "tipo": "tarea",
+  "rol": "revisor",
+  "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/50978879333/attempts/1",
+  "modelo": "opus",
+  "inicio": "2026-12-22T05:13:41.842Z",
+  "fin": "2026-12-22T05:14:53.714Z",
+  "duracionSeg": 72,
+  "resultado": "termino",
+  "estadoResultante": "factory:cambios-pedidos",
+  "turnos": 11,
+  "costoEstimadoUsd": 0.5712412,
+  "herramientas": {
+    "Read": 8,
+    "Grep": 1,
+    "StructuredOutput": 1
+  },
+  "permisosDenegados": [],
+  "datos": {
+    "veredicto": "cambios",
+    "ronda": 1,
+    "revisorExterno": null,
+    "cupo": {
+      "cincoHoras": 0.18,
+      "sieteDias": 0.12,
+      "reiniciaCincoHoras": "2026-12-22T06:30:00.000Z",
+      "reiniciaSieteDias": "2026-12-24T10:00:00.000Z",
+      "rechazado": false
+    }
+  }
+}
