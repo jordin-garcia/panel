@@ -26,6 +26,20 @@ export type LecturaEnVivo = {
 
 const SIN_ROLES: Set<string> = new Set();
 
+/** Dice si la pestaña se ha visto alguna vez desde que se abrió el panel. */
+export function usePestanaVista(): boolean {
+  const [vista, setVista] = useState(() => document.visibilityState !== 'hidden');
+  useEffect(() => {
+    if (vista) return;
+    const alCambiar = () => {
+      if (document.visibilityState !== 'hidden') setVista(true);
+    };
+    document.addEventListener('visibilitychange', alCambiar);
+    return () => document.removeEventListener('visibilitychange', alCambiar);
+  }, [vista]);
+  return vista;
+}
+
 export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pedir): LecturaEnVivo {
   const clave = repo === null ? null : `${repo}#${intento}`;
   const [estado, setEstado] = useState<Estado | null>(null);
@@ -53,7 +67,10 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
           return conservar ? p : { ...p, indice: nuevo };
         });
       });
-      if (apiBloqueada(bloqueo.current, ultima)) return;
+      if (apiBloqueada(bloqueo.current, ultima)) {
+        setTrabajando({ repo, roles: SIN_ROLES });
+        return;
+      }
       bloqueo.current = null;
       setBloqueoHasta(null);
       void leerIssues(repo, pedir, () => new Date()).then((res) => {
@@ -68,7 +85,10 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
           setLecturas((l) => ({ repo, n: l !== null && l.repo === repo ? l.n + 1 : 1 }));
         }
         setEstado((p) => ({ ...base(p), errorIssues: res.tipo === 'error' }));
-        if (res.tipo !== 'ok') return;
+        if (res.tipo !== 'ok') {
+          setTrabajando({ repo, roles: SIN_ROLES });
+          return;
+        }
         if (!hayIssuesParaAgentes(res.issues) || apiBloqueada(bloqueo.current, Date.now())) {
           setTrabajando({ repo, roles: SIN_ROLES });
           return;
@@ -98,12 +118,22 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
       }, esperaHastaLectura(ultima, Date.now()));
     };
 
-    leer();
-    programar();
-    document.addEventListener('visibilitychange', programar);
+    const arrancar = () => {
+      leer();
+      programar();
+      document.addEventListener('visibilitychange', programar);
+    };
+    const alVerse = () => {
+      if (document.visibilityState === 'hidden') return;
+      document.removeEventListener('visibilitychange', alVerse);
+      arrancar();
+    };
+    if (document.visibilityState === 'hidden') document.addEventListener('visibilitychange', alVerse);
+    else arrancar();
     return () => {
       vigente = false;
       clearTimeout(temporizador);
+      document.removeEventListener('visibilitychange', alVerse);
       document.removeEventListener('visibilitychange', programar);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

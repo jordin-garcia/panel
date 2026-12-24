@@ -526,3 +526,62 @@ test('tras un refresco el foco sigue en la ficha que no cambia de estación', as
   expect(document.activeElement).toBe(ficha);
   expect(screen.getByRole('link', { name: 'Tarea #7' })).toBe(ficha);
 });
+
+// --- «trabajando» y pestaña oculta ---
+const TRABAJANDO = 'Agente Revisor: sin ejecuciones, trabajando';
+const sinTrabajar = () => expect(screen.queryByText('trabajando')).toBeNull();
+
+test.each(['500', 'cupo'])(
+  'sin poder leer los issues (%s) ya no se lee «trabajando» y al volver a ir bien reaparece',
+  async (caso) => {
+    let ronda = 0;
+    const issues = () => {
+      if (ronda === 1 && caso === '500') return new Response('', { status: 500 });
+      return new Response(api([EN_REVISION]));
+    };
+    const agotado = { headers: { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' } };
+    const ejecuciones = () => new Response(CORRIENDO, caso === 'cupo' && ronda === 0 ? agotado : {});
+    const f = await abrirConReloj({ [EJECUCIONES]: ejecuciones, [API_ALFA]: issues });
+    expect(screen.getByRole('group', { name: TRABAJANDO })).toBeTruthy();
+    ronda = 1;
+    const antes = llamadas(f, 'api.github.com');
+    await avanzar(TRES_MIN);
+    if (caso === 'cupo') expect(llamadas(f, 'api.github.com')).toBe(antes);
+    sinTrabajar();
+    expect(screen.getByRole('link', { name: 'Tarea #9' })).toBeTruthy();
+    vi.setSystemTime(new Date('2026-03-05T07:30:00Z'));
+    ronda = 2;
+    await avanzar(TRES_MIN * 2);
+    expect(screen.getByRole('group', { name: TRABAJANDO })).toBeTruthy();
+  },
+);
+
+test('al abrir con la pestaña oculta no se pide nada; al verse se pide una vez y el refresco llega a los 3 minutos', async () => {
+  fijarVisibilidad('hidden');
+  const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])) });
+  await avanzar(10 * 60 * 1000);
+  expect(f).not.toHaveBeenCalled();
+  fijarVisibilidad('visible');
+  await avanzar(0);
+  expect(llamadas(f, 'software-factory')).toBe(1);
+  expect(llamadas(f, 'o/alfa/factory-datos')).toBe(1);
+  expect(llamadas(f, 'api.github.com')).toBe(1);
+  await avanzar(TRES_MIN - 1);
+  expect(llamadas(f, 'api.github.com')).toBe(1);
+  await avanzar(1);
+  expect(llamadas(f, 'api.github.com')).toBe(2);
+  expect(llamadas(f, 'software-factory')).toBe(1);
+});
+
+test('al cambiar de proyecto con la pestaña oculta no se pide nada hasta volver a verse', async () => {
+  const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])), 'o/beta': r(404, '') });
+  fijarVisibilidad('hidden');
+  const antes = f.mock.calls.length;
+  fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
+  await avanzar(10 * 60 * 1000);
+  expect(f.mock.calls.length).toBe(antes);
+  fijarVisibilidad('visible');
+  await avanzar(0);
+  expect(llamadas(f, 'o/beta/factory-datos')).toBe(1);
+  expect(llamadas(f, 'api.github.com/repos/o/beta')).toBe(1);
+});
