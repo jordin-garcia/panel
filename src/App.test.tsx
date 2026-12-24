@@ -726,7 +726,17 @@ test('con la API sin cupo, en el refresco siguiente se pide metricas.json igualm
 });
 
 test('con metricas.json sin responder, la línea ya se ve', async () => {
-  await abrirConReloj({ 'metricas.json': () => new Promise(() => {}) as never });
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date('2026-03-05T06:00:00Z'));
+  const f = vi.fn((url: string) => {
+    if (url.includes('metricas.json')) return new Promise<Response>(() => {});
+    if (url.includes('api.github.com')) return Promise.resolve(new Response('[]'));
+    return Promise.resolve(new Response(url.includes('software-factory') ? PROYECTOS : INDICE));
+  });
+  vi.stubGlobal('fetch', f);
+  render(<App />);
+  await avanzar(0);
+  expect(llamadas(f as never, 'metricas.json')).toBe(1);
   expect(screen.queryByText('Leyendo datos…')).toBeNull();
   expect(screen.getByRole('group', { name: 'Línea de la factory' })).toBeTruthy();
 });
