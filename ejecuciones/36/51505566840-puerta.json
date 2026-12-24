@@ -1,0 +1,23 @@
+{
+  "proyecto": "jordin-garcia/panel",
+  "issue": 36,
+  "tipo": "tarea",
+  "rol": "puerta",
+  "modelo": null,
+  "inicio": "2026-12-24T04:02:49.498Z",
+  "fin": "2026-12-24T04:03:02.069Z",
+  "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/51505566840/attempts/1",
+  "duracionSeg": 13,
+  "resultado": "termino",
+  "estadoResultante": "factory:cambios-pedidos",
+  "turnos": 0,
+  "costoEstimadoUsd": null,
+  "herramientas": {},
+  "permisosDenegados": [],
+  "datos": {
+    "riesgo": "bajo",
+    "via": null,
+    "cambiosPedidosPor": "jordin-garcia",
+    "cupo": null
+  }
+}
