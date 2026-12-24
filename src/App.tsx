@@ -116,7 +116,7 @@ export function App() {
               <Linea entradas={[]} estados={estados} repo={proyecto.repo} trabajando={vivo.trabajando} enVivo={issuesOk !== null} lecturas={vivo.lecturas} />
             )}
           </section>
-          <Metricas nombre={proyecto.nombre} resultado={indice.resultado} />
+          <Metricas nombre={proyecto.nombre} resultado={indice.resultado} metricas={vivo.metricas} />
         </>
       )}
     </main>

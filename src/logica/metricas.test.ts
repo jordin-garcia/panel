@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { validarMetricas } from './metricas';
+import { formatearPorcentaje, validarMetricas } from './metricas';
 
 const CRITERIO = {
   tareasRiesgoBajo: 14,
@@ -35,4 +35,14 @@ test.each(NUMEROS.flatMap((k) => [undefined, -1, Infinity, NaN, '5'].map((v) => 
 
 test('el cero es válido', () => {
   expect(validarMetricas({ criterio: { ...CRITERIO, tareasRiesgoBajo: 0 } }).ok).toBe(true);
+});
+
+test.each([
+  [78.5, '78,5 %'],
+  [90, '90 %'],
+  [0, '0 %'],
+  [66.666, '66,7 %'],
+  [100, '100 %'],
+])('formatearPorcentaje(%s)', (n, texto) => {
+  expect(formatearPorcentaje(n)).toBe(texto);
 });

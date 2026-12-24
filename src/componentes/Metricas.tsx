@@ -1,11 +1,12 @@
-import type { ResultadoIndice } from '../logica/lectura';
+import type { ResultadoIndice, ResultadoMetricas } from '../logica/lectura';
 import { BloqueCosto } from './BloqueCosto';
+import { BloqueDelegacion } from './BloqueDelegacion';
 import { BloqueHerramientas } from './BloqueHerramientas';
 import './Metricas.css';
 
-type Props = { nombre: string; resultado: ResultadoIndice | null };
+type Props = { nombre: string; resultado: ResultadoIndice | null; metricas?: ResultadoMetricas | null };
 
-export function Metricas({ nombre, resultado }: Props) {
+export function Metricas({ nombre, resultado, metricas = null }: Props) {
   const entradas =
     resultado?.tipo === 'ok' ? resultado.entradas : resultado?.tipo === 'sin-ejecuciones' ? [] : null;
   return (
@@ -13,7 +14,10 @@ export function Metricas({ nombre, resultado }: Props) {
       <h2>Métricas de {nombre}</h2>
       <section aria-label={`Métricas de ${nombre}`} className="metricas">
         {entradas && <BloqueCosto entradas={entradas} />}
-        <div className="metricas-derecha">{entradas && <BloqueHerramientas entradas={entradas} />}</div>
+        <div className="metricas-derecha">
+          {entradas && <BloqueHerramientas entradas={entradas} />}
+          <BloqueDelegacion resultado={metricas} />
+        </div>
       </section>
     </>
   );
