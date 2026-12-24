@@ -4,7 +4,7 @@ import { combinarConIndice } from './issues';
 import type { Entrada } from './indice';
 
 const e = (issue: number, estadoResultante: string, tipo: Entrada['tipo'] = 'tarea'): Entrada => ({
-  issue, tipo, rol: 'x', modelo: null, fin: null, estadoResultante,
+  issue, tipo, rol: 'x', modelo: null, fin: null, estadoResultante, costoEstimadoUsd: null, herramientas: {},
 });
 
 const tabla: [string, string][] = [

@@ -3,7 +3,7 @@ import { AGENTES, modelosDeAgentes } from './agentes';
 import type { Entrada } from './indice';
 
 const e = (rol: string, modelo: string | null): Entrada => ({
-  issue: 1, tipo: 'tarea', rol, modelo, fin: null, estadoResultante: 'x',
+  issue: 1, tipo: 'tarea', rol, modelo, fin: null, estadoResultante: 'x', costoEstimadoUsd: null, herramientas: {},
 });
 
 test('AGENTES lista los cinco agentes', () => {
