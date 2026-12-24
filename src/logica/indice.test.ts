@@ -1,7 +1,20 @@
 import { expect, test } from 'vitest';
 import { finMasReciente, validarIndice, type Entrada } from './indice';
 
-const base = { issue: 1, tipo: 'tarea', rol: 'implementador', modelo: 'm', fin: 'f', estadoResultante: 'ok' };
+const base = { issue: 1, tipo: 'tarea', rol: 'implementador', modelo: 'm', fin: 'f', estadoResultante: 'ok', costoEstimadoUsd: null, herramientas: {} };
+
+test('costo y herramientas inválidos no descartan la entrada', () => {
+  const r = validarIndice([
+    { ...base, costoEstimadoUsd: 1.5, herramientas: { Read: 3, Edit: -1, Bash: '2', X: 1.5 } },
+    { ...base, costoEstimadoUsd: -1, herramientas: null },
+    { ...base, costoEstimadoUsd: '2', herramientas: ['Read'] },
+    { ...base, costoEstimadoUsd: NaN },
+    { ...base, costoEstimadoUsd: 0 },
+  ]);
+  if (!r.ok) throw new Error('ok');
+  expect(r.entradas.map((x) => x.costoEstimadoUsd)).toEqual([1.5, null, null, null, 0]);
+  expect(r.entradas.map((x) => x.herramientas)).toEqual([{ Read: 3 }, {}, {}, {}, {}]);
+});
 
 test('rechaza lo que no es una lista', () => {
   expect(validarIndice({})).toEqual({ ok: false });

@@ -4,7 +4,7 @@ import type { IssueDeApi } from './issues';
 import type { Entrada } from './indice';
 
 const entrada = (issue: number, estadoResultante: string, tipo: Entrada['tipo'] = 'tarea'): Entrada => ({
-  issue, tipo, rol: 'x', modelo: null, fin: null, estadoResultante,
+  issue, tipo, rol: 'x', modelo: null, fin: null, estadoResultante, costoEstimadoUsd: null, herramientas: {},
 });
 const api = (numero: number, abierto: boolean, etiquetas: string[]): IssueDeApi => ({
   numero, titulo: 't', abierto, etiquetas,

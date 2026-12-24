@@ -32,7 +32,7 @@ const atributoDeRect = (nombre: RegExp, atributo: string) =>
   Number(screen.getByRole('group', { name: nombre }).querySelector('rect')!.getAttribute(atributo));
 
 const e = (issue: number, rol: string, estadoResultante: string, modelo: string | null = 'm'): Entrada => ({
-  issue, tipo: 'tarea', rol, modelo, fin: null, estadoResultante,
+  issue, tipo: 'tarea', rol, modelo, fin: null, estadoResultante, costoEstimadoUsd: null, herramientas: {},
 });
 const REPO = 'dueno/proyecto';
 const ENTRADAS = [

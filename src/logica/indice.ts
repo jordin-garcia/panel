@@ -5,7 +5,22 @@ export type Entrada = {
   modelo: string | null;
   fin: string | null;
   estadoResultante: string;
+  costoEstimadoUsd: number | null;
+  herramientas: Record<string, number>;
 };
+
+function costoONulo(valor: unknown): number | null {
+  return typeof valor === 'number' && Number.isFinite(valor) && valor >= 0 ? valor : null;
+}
+
+function usosValidos(valor: unknown): Record<string, number> {
+  const r: Record<string, number> = {};
+  if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) return r;
+  for (const [k, v] of Object.entries(valor)) {
+    if (typeof v === 'number' && Number.isInteger(v) && v > 0) r[k] = v;
+  }
+  return r;
+}
 
 function textoONulo(valor: unknown): string | null {
   return typeof valor === 'string' ? valor : null;
@@ -30,6 +45,8 @@ export function validarIndice(
       modelo: textoONulo(o.modelo),
       fin: textoONulo(o.fin),
       estadoResultante: o.estadoResultante,
+      costoEstimadoUsd: costoONulo(o.costoEstimadoUsd),
+      herramientas: usosValidos(o.herramientas),
     });
   }
   return { ok: true, entradas };
