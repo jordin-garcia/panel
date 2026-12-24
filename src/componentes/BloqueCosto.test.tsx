@@ -57,6 +57,16 @@ test('barras: 100 % el más caro, 50 % la mitad, aria-hidden', () => {
   expect(screen.queryAllByRole('img')).toHaveLength(0);
 });
 
+test('los tramos llenan la barra aunque el importe sea menor de 1 USD', () => {
+  const { container } = render(<BloqueCosto entradas={[e(1, 'implementador', 0.1), e(1, 'revisor', 0.3)]} />);
+  const g = [...container.querySelectorAll<HTMLElement>('.barra-issue .barra-tramo')].map((t) =>
+    Number(t.style.flexGrow),
+  );
+  expect(g).toHaveLength(2);
+  expect(g[0]! + g[1]!).toBeGreaterThanOrEqual(1);
+  expect(g[1]! / g[0]!).toBeCloseTo(3);
+});
+
 test('Metricas: h2 y h3, y sin índice no hay bloque', () => {
   const { rerender } = render(<Metricas nombre="demo" resultado={{ tipo: 'ok', entradas: [e(1, 'revisor', 1)] }} />);
   expect(screen.getByRole('heading', { level: 2, name: 'Métricas de demo' })).toBeTruthy();

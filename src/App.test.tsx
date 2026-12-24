@@ -354,6 +354,19 @@ test('con la pestaña oculta no se pide nada y al volver se pide una sola vez', 
   expect(f.mock.calls.length).toBe(5);
 });
 
+test('si la pestaña se ve justo antes de suscribirse, se piden los datos igualmente', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  const f = simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE), [API_ALFA]: r(200, api([ENTRADA])) });
+  let lecturas = 0;
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => (lecturas++ === 0 ? 'hidden' : 'visible'),
+  });
+  render(<App />);
+  await avanzar(0);
+  expect(llamadas(f, 'software-factory')).toBe(1);
+});
+
 test('al volver antes de 3 minutos no se pide hasta que se cumplen', async () => {
   const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])) });
   fijarVisibilidad('hidden');

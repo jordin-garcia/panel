@@ -8,7 +8,7 @@ export function BarraApilada({ grupos, total, maximo }: Props) {
   return (
     <div className="barra-apilada" aria-hidden="true" style={{ width: `${ancho}%` }}>
       {grupos.map((g) => (
-        <span key={g.nombre} className="barra-tramo" style={{ flexGrow: g.total, background: g.color }} />
+        <span key={g.nombre} className="barra-tramo" style={{ flexGrow: total > 0 ? (g.total / total) * 100 : 0,background: g.color }} />
       ))}
     </div>
   );
