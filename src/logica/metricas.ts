@@ -17,6 +17,12 @@ const NUMEROS = [
   'minimoPorcentaje',
 ] as const;
 
+/** «78,5 %», «90 %»: coma decimal y como mucho un decimal. */
+export function formatearPorcentaje(n: number): string {
+  const redondeado = Math.round(n * 10) / 10;
+  return `${String(redondeado).replace('.', ',')} %`;
+}
+
 export function validarMetricas(datos: unknown): { ok: true; criterio: Criterio } | { ok: false } {
   if (typeof datos !== 'object' || datos === null || Array.isArray(datos)) return { ok: false };
   const c = (datos as Record<string, unknown>).criterio;
