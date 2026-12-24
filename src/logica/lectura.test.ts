@@ -1,5 +1,53 @@
 import { expect, test, vi } from 'vitest';
-import { leerEjecuciones, leerIndice, leerIssues, leerProyectos, urlIndice, urlIssues, URL_PROYECTOS } from './lectura';
+import {
+  leerEjecuciones,
+  leerIndice,
+  leerIssues,
+  leerMetricas,
+  leerProyectos,
+  urlIndice,
+  urlIssues,
+  urlMetricas,
+  URL_PROYECTOS,
+} from './lectura';
+
+const METRICAS = JSON.stringify({
+  criterio: {
+    tareasRiesgoBajo: 14,
+    aprobadasSinCambios: 11,
+    porcentaje: 78.5,
+    problemasTrasMerge: 0,
+    cumple: false,
+    minimoTareas: 20,
+    minimoPorcentaje: 90,
+  },
+});
+
+test('urlMetricas construye la URL', () => {
+  expect(urlMetricas('o/a')).toBe('https://raw.githubusercontent.com/o/a/factory-datos/ejecuciones/metricas.json');
+});
+
+test('leerMetricas: 200 válido da ok', async () => {
+  const pedir = vi.fn(() => Promise.resolve(new Response(METRICAS)));
+  const r = await leerMetricas('o/a', pedir);
+  expect(pedir).toHaveBeenCalledWith(urlMetricas('o/a'));
+  expect(r.tipo).toBe('ok');
+});
+
+test('leerMetricas: 404 da sin-metricas', async () => {
+  expect(await leerMetricas('o/a', () => Promise.resolve(new Response('', { status: 404 })))).toEqual({
+    tipo: 'sin-metricas',
+  });
+});
+
+test.each([
+  ['500', () => Promise.resolve(new Response(METRICAS, { status: 500 }))],
+  ['JSON no válido', () => Promise.resolve(new Response('no json'))],
+  ['dato no válido', () => Promise.resolve(new Response('{}'))],
+  ['fallo de red', () => Promise.reject(new Error('x'))],
+])('leerMetricas: %s da error', async (_n, pedir) => {
+  expect(await leerMetricas('o/a', pedir)).toEqual({ tipo: 'error' });
+});
 
 const ISSUES = JSON.stringify([
   { number: 1, title: 't', state: 'open', labels: [{ name: 'factory:pendiente' }] },

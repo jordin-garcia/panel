@@ -1,6 +1,7 @@
 import { validarEjecuciones, type Ejecucion } from './ejecuciones';
 import { validarIndice, type Entrada } from './indice';
 import { validarIssues, type IssueDeApi } from './issues';
+import { validarMetricas, type Criterio } from './metricas';
 import { validarProyectos, type Proyecto } from './proyectos';
 
 export const URL_PROYECTOS =
@@ -84,6 +85,27 @@ export async function leerEjecuciones(repo: string, pedir: Pedir): Promise<Resul
     const validado = validarEjecuciones(await respuesta.json().catch(() => null));
     if (!validado.ok) return agotado ?? { tipo: 'error' };
     return { tipo: 'ok', ejecuciones: validado.ejecuciones, cupo: { restantes, reinicio } };
+  } catch {
+    return { tipo: 'error' };
+  }
+}
+
+export type ResultadoMetricas =
+  | { tipo: 'ok'; criterio: Criterio }
+  | { tipo: 'sin-metricas' }
+  | { tipo: 'error' };
+
+export function urlMetricas(repo: string): string {
+  return `https://raw.githubusercontent.com/${repo}/factory-datos/ejecuciones/metricas.json`;
+}
+
+export async function leerMetricas(repo: string, pedir: Pedir): Promise<ResultadoMetricas> {
+  try {
+    const respuesta = await pedir(urlMetricas(repo));
+    if (respuesta.status === 404) return { tipo: 'sin-metricas' };
+    if (!respuesta.ok) return { tipo: 'error' };
+    const validado = validarMetricas(await respuesta.json());
+    return validado.ok ? { tipo: 'ok', criterio: validado.criterio } : { tipo: 'error' };
   } catch {
     return { tipo: 'error' };
   }

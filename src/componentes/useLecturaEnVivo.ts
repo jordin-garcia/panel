@@ -4,8 +4,10 @@ import {
   leerEjecuciones,
   leerIndice,
   leerIssues,
+  leerMetricas,
   type Pedir,
   type ResultadoIndice,
+  type ResultadoMetricas,
   type ResultadoIssues,
 } from '../logica/lectura';
 import { apiBloqueada, esperaHastaLectura, reinicioDeCupo } from '../logica/refresco';
@@ -16,6 +18,8 @@ type Estado = { clave: string; indice: ResultadoIndice | null; errorIssues: bool
 export type LecturaEnVivo = {
   cargando: boolean;
   indice: ResultadoIndice | null;
+  /** Criterio de delegación del proyecto actual; null mientras no llega nada. */
+  metricas: ResultadoMetricas | null;
   issues: IssuesOk | null;
   errorIssues: boolean;
   bloqueoHasta: Date | null;
@@ -54,6 +58,7 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
   const [trabajando, setTrabajando] = useState<{ repo: string; roles: Set<string> } | null>(null);
   const [lecturas, setLecturas] = useState<{ repo: string; n: number } | null>(null);
   if (repo !== null && (lecturas === null || lecturas.repo !== repo)) setLecturas({ repo, n: 0 });
+  const [metricas, setMetricas] = useState<{ repo: string; valor: ResultadoMetricas } | null>(null);
   const bloqueo = useRef<Date | null>(null);
 
   useEffect(() => {
@@ -65,6 +70,14 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
 
     const leer = () => {
       ultima = Date.now();
+      void leerMetricas(repo, pedir).then((nuevo) => {
+        if (!vigente) return;
+        setMetricas((anterior) => {
+          const previo = anterior !== null && anterior.repo === repo ? anterior.valor : null;
+          const conservar = nuevo.tipo === 'error' && previo !== null && previo.tipo !== 'error';
+          return conservar ? anterior : { repo, valor: nuevo };
+        });
+      });
       void leerIndice(repo, pedir).then((nuevo) => {
         if (!vigente) return;
         setEstado((anterior) => {
@@ -155,6 +168,7 @@ export function useLecturaEnVivo(repo: string | null, intento: number, pedir: Pe
   return {
     cargando: clave !== null && (actual === null || actual.indice === null),
     indice: actual?.indice ?? null,
+    metricas: metricas !== null && metricas.repo === repo ? metricas.valor : null,
     issues: repo === null ? null : (buenos[repo] ?? null),
     errorIssues: actual?.errorIssues ?? false,
     lecturas: lecturas !== null && lecturas.repo === repo ? lecturas.n : 0,
