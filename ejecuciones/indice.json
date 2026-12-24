@@ -2676,5 +2676,28 @@
         "rechazado": false
       }
     }
+  },
+  {
+    "proyecto": "jordin-garcia/panel",
+    "issue": 36,
+    "tipo": "tarea",
+    "rol": "puerta",
+    "modelo": null,
+    "inicio": "2026-12-24T04:10:48.287Z",
+    "fin": "2026-12-24T04:10:58.319Z",
+    "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/51506748328/attempts/1",
+    "duracionSeg": 10,
+    "resultado": "termino",
+    "estadoResultante": "factory:esperando-aprobacion",
+    "turnos": 0,
+    "costoEstimadoUsd": null,
+    "herramientas": {},
+    "permisosDenegados": [],
+    "datos": {
+      "riesgo": "bajo",
+      "via": "humana",
+      "cambiosPedidosPor": null,
+      "cupo": null
+    }
   }
 ]
