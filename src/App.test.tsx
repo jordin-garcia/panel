@@ -44,6 +44,20 @@ test('muestra la línea y la fecha del primer proyecto', async () => {
   expect(screen.queryByText('Leyendo datos…')).toBeNull();
 });
 
+test('los encabezados van en orden: h1, h2 de la línea, h2 de métricas, h3 Costo', async () => {
+  const INDICE_COSTO = JSON.stringify([
+    { issue: 1, tipo: 'tarea', rol: 'revisor', estadoResultante: 'ok', fin: '2026-03-05T07:04:00Z', costoEstimadoUsd: 1 },
+  ]);
+  simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE_COSTO) });
+  render(<App />);
+  await screen.findByRole('heading', { level: 3, name: 'Costo' });
+  const nombres = screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent}`);
+  const i = nombres.indexOf('H2 Línea de Alfa');
+  expect(nombres[0]).toBe('H1 Planta de la factory');
+  expect(i).toBeGreaterThan(0);
+  expect(nombres.slice(i, i + 3)).toEqual(['H2 Línea de Alfa', 'H2 Métricas de Alfa', 'H3 Costo']);
+});
+
 test('indice 404: sin ejecuciones, sin error ni fecha', async () => {
   simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(404, '') });
   render(<App />);

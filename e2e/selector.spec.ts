@@ -21,7 +21,7 @@ test('el selector muestra los proyectos y permite cambiar', async ({ page }) => 
   await page.getByRole('button', { name: 'Beta' }).click();
   await expect(page).toHaveURL(/#Beta$/);
   await expect(page.getByRole('button', { name: 'Beta' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Línea de Beta');
+  await expect(page.getByRole('heading', { level: 2, name: 'Línea de Beta' })).toHaveText('Línea de Beta');
 });
 
 test('el teclado activa un botón', async ({ page }) => {
@@ -36,7 +36,7 @@ test('el teclado activa un botón', async ({ page }) => {
 test('abrir con fragmento elige el proyecto; uno inexistente, el primero', async ({ page }) => {
   await simularRed(page, datos);
   await page.goto('./#Beta');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Línea de Beta');
+  await expect(page.getByRole('heading', { level: 2, name: 'Línea de Beta' })).toHaveText('Línea de Beta');
   await page.goto('./#no-existe');
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Línea de Alfa');
+  await expect(page.getByRole('heading', { level: 2, name: 'Línea de Alfa' })).toHaveText('Línea de Alfa');
 });

@@ -51,7 +51,9 @@ test('barras: 100 % el más caro, 50 % la mitad, aria-hidden', () => {
   expect(barras).toHaveLength(2);
   expect(barras[0]!.style.width).toBe('50%');
   expect(barras[1]!.style.width).toBe('100%');
-  expect(barras[0]!.getAttribute('aria-hidden')).toBe('true');
+  barras.forEach((b) => expect(b.getAttribute('aria-hidden')).toBe('true'));
+  expect(container.querySelectorAll('.barra-apilada:not([aria-hidden="true"])')).toHaveLength(0);
+  expect(container.querySelectorAll('.barra-tramo').length).toBeGreaterThan(0);
   expect(screen.queryAllByRole('img')).toHaveLength(0);
 });
 
