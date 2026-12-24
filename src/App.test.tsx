@@ -449,6 +449,56 @@ test('una ficha nueva en un refresco aparece con fundido', async () => {
   expect(screen.getByRole('link', { name: 'Tarea #7' }).classList.contains('ficha-fundido')).toBe(false);
 });
 
+async function refrescoConIndiceTardio(inicial: object[], despues: object[]) {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date('2026-03-05T06:00:00Z'));
+  const entrada = (estado: string) => ({ issue: 9, tipo: 'tarea', rol: 'x', estadoResultante: estado, fin: '2026-03-05T07:04:00Z' });
+  let issues = inicial;
+  let estadoIndice = 'factory:implementar';
+  let retener = false;
+  let soltar: () => void = () => {};
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) => {
+      if (url.includes('api.github.com')) return Promise.resolve(new Response(api(issues)));
+      if (url.includes('software-factory')) return Promise.resolve(new Response(PROYECTOS));
+      const cuerpo = JSON.stringify([entrada(estadoIndice)]);
+      if (!retener) return Promise.resolve(new Response(cuerpo));
+      return new Promise<Response>((res) => (soltar = () => res(new Response(cuerpo))));
+    }),
+  );
+  render(<App />);
+  await avanzar(0);
+  issues = despues;
+  retener = true;
+  estadoIndice = 'factory:en-revision';
+  await avanzar(TRES_MIN);
+  return async () => {
+    soltar();
+    await avanzar(0);
+  };
+}
+const claseDe = (n: number) => screen.getByRole('link', { name: `Tarea #${n}` }).getAttribute('class') ?? '';
+
+test('el índice que llega tras los issues no corta el desplazamiento de la ficha que no mueve', async () => {
+  const llegaIndice = await refrescoConIndiceTardio([issueApi(7, 'factory:implementar')], [issueApi(7, 'factory:en-revision')]);
+  expect(claseDe(7)).toMatch(/ficha-desplaza/);
+  await llegaIndice();
+  expect(claseDe(7)).toMatch(/ficha-desplaza/);
+  expect(claseDe(9)).not.toMatch(/ficha-(desplaza|fundido)/);
+});
+
+test('el índice que llega tras los issues no corta el fundido de la ficha que aparece', async () => {
+  const llegaIndice = await refrescoConIndiceTardio(
+    [issueApi(7, 'factory:pendiente')],
+    [issueApi(7, 'factory:pendiente'), issueApi(8, 'factory:pendiente')],
+  );
+  expect(claseDe(8)).toMatch(/ficha-fundido/);
+  await llegaIndice();
+  expect(claseDe(8)).toMatch(/ficha-fundido/);
+  expect(claseDe(9)).not.toMatch(/ficha-(desplaza|fundido)/);
+});
+
 test('sin animación en el primer dibujo, con los primeros datos reales ni al cambiar de proyecto', async () => {
   let soltar: (x: Response) => void = () => {};
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });

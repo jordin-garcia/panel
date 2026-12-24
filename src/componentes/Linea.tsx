@@ -13,7 +13,7 @@ import { combinarConIndice, type EstadoDeIssue } from '../logica/issues';
 import type { Entrada } from '../logica/indice';
 import { cortarFichas } from '../logica/fichas';
 import { EspecificacionesEnCurso } from './EspecificacionesEnCurso';
-import { EN_CURSO, calcularMovimientos, type EstacionesPorIssue, type Movimiento } from '../logica/movimientos';
+import { EN_CURSO, calcularMovimientos, conservarMovimientos, type EstacionesPorIssue, type Movimiento } from '../logica/movimientos';
 import { ALTO_FICHA, ANCHO_FICHA, Ficha, type AnimacionFicha } from './Ficha';
 import { NucleoAgente } from './NucleoAgente';
 import './Linea.css';
@@ -59,7 +59,17 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
       actual !== null && actual.repo === repo && actual.enVivo && enVivo && actual.lecturas >= 1 && lecturas > actual.lecturas
         ? actual.mapa
         : null;
-    actual = { repo, enVivo, lecturas, firma, mapa, mov: calcularMovimientos(anteriores, mapa) };
+    // Si solo cambia la firma (llega el índice tras los issues), se conserva el movimiento de lo que no se mueve.
+    const mismaLectura =
+      actual !== null && actual.repo === repo && actual.enVivo === enVivo && actual.lecturas === lecturas;
+    actual = {
+      repo,
+      enVivo,
+      lecturas,
+      firma,
+      mapa,
+      mov: mismaLectura ? conservarMovimientos(actual!.mov, actual!.mapa, mapa) : calcularMovimientos(anteriores, mapa),
+    };
     setInstantanea(actual);
   }
   const mov = actual.mov;

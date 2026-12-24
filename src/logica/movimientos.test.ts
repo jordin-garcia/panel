@@ -1,5 +1,24 @@
 import { expect, test } from 'vitest';
-import { calcularMovimientos } from './movimientos';
+import { calcularMovimientos, conservarMovimientos, type Movimiento, type EstacionesPorIssue } from './movimientos';
+
+test('conservarMovimientos mantiene lo que no se mueve y no anima lo que cambia el índice', () => {
+  const previos: Record<number, Movimiento> = {
+    1: { tipo: 'desplazar', desde: 'implementar' },
+    2: { tipo: 'aparecer' },
+    3: { tipo: 'ninguno' },
+    4: { tipo: 'ninguno' },
+  };
+  const mapaPrevio: EstacionesPorIssue = { 1: 'revisar', 2: 'cola', 3: 'plan', 4: 'plan' };
+  expect(
+    conservarMovimientos(previos, mapaPrevio, { 1: 'revisar', 2: 'cola', 3: 'aprobar', 4: 'plan', 5: 'plan' }),
+  ).toEqual({
+    1: { tipo: 'desplazar', desde: 'implementar' },
+    2: { tipo: 'aparecer' },
+    3: { tipo: 'ninguno' },
+    4: { tipo: 'ninguno' },
+    5: { tipo: 'ninguno' },
+  });
+});
 
 test('de implementar a revisar se desplaza desde implementar', () => {
   expect(calcularMovimientos({ 1: 'implementar' }, { 1: 'revisar' })).toEqual({

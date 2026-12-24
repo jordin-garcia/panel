@@ -22,3 +22,18 @@ export function calcularMovimientos(
   }
   return resultado;
 }
+
+// Cuando solo cambia el índice (mismo refresco), cada issue que sigue en su sitio conserva su movimiento
+// y los que el índice cambia de sitio por sí solo se muestran directamente, sin animar.
+export function conservarMovimientos(
+  anteriores: Record<number, Movimiento>,
+  mapaAnterior: EstacionesPorIssue,
+  actuales: EstacionesPorIssue,
+): Record<number, Movimiento> {
+  const resultado: Record<number, Movimiento> = {};
+  for (const [clave, sitio] of Object.entries(actuales)) {
+    const numero = Number(clave);
+    resultado[numero] = mapaAnterior[numero] === sitio ? (anteriores[numero] ?? NINGUNO) : NINGUNO;
+  }
+  return resultado;
+}
