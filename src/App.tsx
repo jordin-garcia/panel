@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { useLecturaEnVivo } from './componentes/useLecturaEnVivo';
+import { useLecturaEnVivo, usePestanaVista } from './componentes/useLecturaEnVivo';
 import { Linea } from './componentes/Linea';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
 import { formatearActualizado, formatearCupoAgotado, formatearEnVivo } from './logica/fechas';
@@ -43,7 +43,8 @@ export function App() {
     return () => window.removeEventListener('hashchange', alCambiar);
   }, []);
 
-  const proyectos = useLectura<ResultadoProyectos>(`p${intentoProyectos}`, () => leerProyectos(pedir));
+  const vista = usePestanaVista();
+  const proyectos = useLectura<ResultadoProyectos>(vista ? `p${intentoProyectos}` : null, () => leerProyectos(pedir));
   const lista = proyectos.resultado?.tipo === 'ok' ? proyectos.resultado.proyectos : null;
   const proyecto = lista ? proyectoElegido(lista, hash) : null;
   const vivo = useLecturaEnVivo(proyecto ? proyecto.repo : null, intentoIndice, pedir);
@@ -55,7 +56,7 @@ export function App() {
   const fecha = indice.resultado?.tipo === 'ok' ? finMasReciente(indice.resultado.entradas) : null;
 
   let estado: ReactNode = null;
-  if (proyectos.cargando || vivo.cargando) {
+  if (!vista || proyectos.cargando || vivo.cargando) {
     estado = <p role="status">Leyendo datos…</p>;
   } else if (proyectos.resultado?.tipo === 'error') {
     estado = (
