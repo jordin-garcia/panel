@@ -1,0 +1,78 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, expect, test } from 'vitest';
+import { BloqueCosto } from './BloqueCosto';
+import { Metricas } from './Metricas';
+import type { Entrada } from '../logica/indice';
+
+afterEach(cleanup);
+
+const e = (issue: number, rol: string, costo: number | null, tipo: Entrada['tipo'] = 'tarea'): Entrada => ({
+  issue,
+  tipo,
+  rol,
+  modelo: null,
+  fin: null,
+  estadoResultante: 'x',
+  costoEstimadoUsd: costo,
+  herramientas: {},
+});
+
+test('muestra nombre, total y reparto del issue', () => {
+  render(
+    <BloqueCosto
+      entradas={[e(23, 'implementador', 0.4), e(23, 'implementador', 0.32), e(23, 'revisor', 1.2)]}
+    />,
+  );
+  expect(screen.getByRole('heading', { level: 3, name: 'Costo' })).toBeTruthy();
+  expect(screen.getByText('Tarea #23')).toBeTruthy();
+  expect(screen.getAllByText('1,92 USD').length).toBeGreaterThan(0);
+  expect(screen.getByText('Implementador 0,72 · Revisor 1,20')).toBeTruthy();
+  expect(screen.getByText('1,92 USD en 3 ejecuciones')).toBeTruthy();
+});
+
+test('con 16 issues se ven 15 barras', () => {
+  const entradas = Array.from({ length: 16 }, (_, i) => e(i + 1, 'revisor', 1));
+  const { container } = render(<BloqueCosto entradas={entradas} />);
+  expect(container.querySelectorAll('.barra-issue')).toHaveLength(15);
+  expect(screen.queryByText('Tarea #1')).toBeNull();
+  expect(screen.getByText('Tarea #2')).toBeTruthy();
+  expect(screen.getByText('Se muestran los 15 más recientes de 16.')).toBeTruthy();
+  expect(screen.getByText('16,00 USD en 16 ejecuciones')).toBeTruthy();
+});
+
+test('sin costos se avisa', () => {
+  render(<BloqueCosto entradas={[e(1, 'revisor', null)]} />);
+  expect(screen.getByText('Todavía no hay costos registrados.')).toBeTruthy();
+});
+
+test('barras: 100 % el más caro, 50 % la mitad, aria-hidden', () => {
+  const { container } = render(<BloqueCosto entradas={[e(1, 'revisor', 2), e(2, 'revisor', 1)]} />);
+  const barras = container.querySelectorAll<HTMLElement>('.barra-issue .barra-apilada');
+  expect(barras).toHaveLength(2);
+  expect(barras[0]!.style.width).toBe('50%');
+  expect(barras[1]!.style.width).toBe('100%');
+  barras.forEach((b) => expect(b.getAttribute('aria-hidden')).toBe('true'));
+  expect(container.querySelectorAll('.barra-apilada:not([aria-hidden="true"])')).toHaveLength(0);
+  expect(container.querySelectorAll('.barra-tramo').length).toBeGreaterThan(0);
+  expect(screen.queryAllByRole('img')).toHaveLength(0);
+});
+
+test('los tramos llenan la barra aunque el importe sea menor de 1 USD', () => {
+  const { container } = render(<BloqueCosto entradas={[e(1, 'implementador', 0.1), e(1, 'revisor', 0.3)]} />);
+  const g = [...container.querySelectorAll<HTMLElement>('.barra-issue .barra-tramo')].map((t) =>
+    Number(t.style.flexGrow),
+  );
+  expect(g).toHaveLength(2);
+  expect(g[0]! + g[1]!).toBeGreaterThanOrEqual(1);
+  expect(g[1]! / g[0]!).toBeCloseTo(3);
+});
+
+test('Metricas: h2 y h3, y sin índice no hay bloque', () => {
+  const { rerender } = render(<Metricas nombre="demo" resultado={{ tipo: 'ok', entradas: [e(1, 'revisor', 1)] }} />);
+  expect(screen.getByRole('heading', { level: 2, name: 'Métricas de demo' })).toBeTruthy();
+  expect(screen.getByRole('heading', { level: 3, name: 'Costo' })).toBeTruthy();
+  rerender(<Metricas nombre="demo" resultado={null} />);
+  expect(screen.queryByRole('heading', { name: 'Costo' })).toBeNull();
+  rerender(<Metricas nombre="demo" resultado={{ tipo: 'sin-ejecuciones' }} />);
+  expect(screen.getByText('Todavía no hay costos registrados.')).toBeTruthy();
+});

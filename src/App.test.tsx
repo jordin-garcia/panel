@@ -44,6 +44,20 @@ test('muestra la línea y la fecha del primer proyecto', async () => {
   expect(screen.queryByText('Leyendo datos…')).toBeNull();
 });
 
+test('los encabezados van en orden: h1, h2 de la línea, h2 de métricas, h3 Costo', async () => {
+  const INDICE_COSTO = JSON.stringify([
+    { issue: 1, tipo: 'tarea', rol: 'revisor', estadoResultante: 'ok', fin: '2026-03-05T07:04:00Z', costoEstimadoUsd: 1 },
+  ]);
+  simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE_COSTO) });
+  render(<App />);
+  await screen.findByRole('heading', { level: 3, name: 'Costo' });
+  const nombres = screen.getAllByRole('heading').map((h) => `${h.tagName} ${h.textContent}`);
+  const i = nombres.indexOf('H2 Línea de Alfa');
+  expect(nombres[0]).toBe('H1 Planta de la factory');
+  expect(i).toBeGreaterThan(0);
+  expect(nombres.slice(i, i + 3)).toEqual(['H2 Línea de Alfa', 'H2 Métricas de Alfa', 'H3 Costo']);
+});
+
 test('indice 404: sin ejecuciones, sin error ni fecha', async () => {
   simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(404, '') });
   render(<App />);
@@ -338,6 +352,19 @@ test('con la pestaña oculta no se pide nada y al volver se pide una sola vez', 
   expect(f.mock.calls.length).toBe(5);
   await avanzar(1000);
   expect(f.mock.calls.length).toBe(5);
+});
+
+test('si la pestaña se ve justo antes de suscribirse, se piden los datos igualmente', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  const f = simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE), [API_ALFA]: r(200, api([ENTRADA])) });
+  let lecturas = 0;
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => (lecturas++ === 0 ? 'hidden' : 'visible'),
+  });
+  render(<App />);
+  await avanzar(0);
+  expect(llamadas(f, 'software-factory')).toBe(1);
 });
 
 test('al volver antes de 3 minutos no se pide hasta que se cumplen', async () => {

@@ -31,11 +31,17 @@ export function usePestanaVista(): boolean {
   const [vista, setVista] = useState(() => document.visibilityState !== 'hidden');
   useEffect(() => {
     if (vista) return;
+    let activo = true;
     const alCambiar = () => {
-      if (document.visibilityState !== 'hidden') setVista(true);
+      if (activo && document.visibilityState !== 'hidden') setVista(true);
     };
     document.addEventListener('visibilitychange', alCambiar);
-    return () => document.removeEventListener('visibilitychange', alCambiar);
+    // Puede haberse visto entre el primer dibujo y esta suscripción: se vuelve a mirar.
+    queueMicrotask(alCambiar);
+    return () => {
+      activo = false;
+      document.removeEventListener('visibilitychange', alCambiar);
+    };
   }, [vista]);
   return vista;
 }

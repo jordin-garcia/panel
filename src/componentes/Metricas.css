@@ -1,0 +1,49 @@
+.metricas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (min-width: 720px) {
+  .metricas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.metricas ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.leyenda-costo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.muestra {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+.barra-issue {
+  margin-top: 12px;
+}
+.barra-cabecera {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.barra-apilada {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin: 4px 0;
+  background: transparent;
+}
+.barra-tramo {
+  flex-basis: 0;
+  min-width: 0;
+}
+.barra-reparto {
+  margin: 0;
+}

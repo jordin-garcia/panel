@@ -51,3 +51,11 @@
 - No se animan el primer dibujo de un proyecto, la sustitución de los datos del índice por los primeros datos reales ni el cambio de proyecto.
 - Todo va en CSS y solo se animan `transform`, `opacity` y `stroke-dashoffset`.
 - **`prefers-reduced-motion: reduce`:** no se mueve nada. El halo queda fijo y visible, la pista no lleva luz y el texto «trabajando» se sigue leyendo. Las fichas cambian de sitio al instante y no hay fundido.
+
+## Barras
+
+- Las barras apiladas se hacen con HTML y CSS, sin animación, y son decorativas (`aria-hidden`): todo dato que muestran está también en texto a la vista.
+- Un tramo por agente, en el orden Planificador, Implementador, Revisor, Otros, con el color del agente. Otros usa el texto tenue `#93a3c4`.
+- Entre tramos hay 2 px de separación.
+- Empiezan en cero y van en proporción: la barra más larga es la del valor mayor de las que se ven (100 %) y las demás miden su parte de él.
+- Las cifras llevan la fuente de las cifras; el texto usa los colores de texto, nunca el color del agente.

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLecturaEnVivo, usePestanaVista } from './componentes/useLecturaEnVivo';
 import { Linea } from './componentes/Linea';
+import { Metricas } from './componentes/Metricas';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
 import { formatearActualizado, formatearCupoAgotado, formatearEnVivo } from './logica/fechas';
 import { combinarConIndice } from './logica/issues';
@@ -115,6 +116,7 @@ export function App() {
               <Linea entradas={[]} estados={estados} repo={proyecto.repo} trabajando={vivo.trabajando} enVivo={issuesOk !== null} lecturas={vivo.lecturas} />
             )}
           </section>
+          <Metricas nombre={proyecto.nombre} resultado={indice.resultado} />
         </>
       )}
     </main>
