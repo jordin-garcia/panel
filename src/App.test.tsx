@@ -1,6 +1,7 @@
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { App } from './App';
+import { useLecturaEnVivo } from './componentes/useLecturaEnVivo';
 
 afterEach(() => {
   cleanup();
@@ -316,7 +317,8 @@ test('a los 3 minutos se vuelven a pedir issues e índice sin mostrar Leyendo da
   expect(llamadas(f, 'api.github.com')).toBe(1);
   await avanzar(1);
   expect(llamadas(f, 'api.github.com')).toBe(2);
-  expect(llamadas(f, 'o/alfa/factory-datos')).toBe(2);
+  expect(llamadas(f, 'indice.json')).toBe(2);
+  expect(llamadas(f, 'metricas.json')).toBe(2);
 });
 
 test('durante el refresco pendiente no aparece Leyendo datos… y la línea sigue visible', async () => {
@@ -346,12 +348,12 @@ test('con la pestaña oculta no se pide nada y al volver se pide una sola vez', 
   const f = await abrirConReloj({ [API_ALFA]: r(200, api([ENTRADA])) });
   fijarVisibilidad('hidden');
   await avanzar(10 * 60 * 1000);
-  expect(f.mock.calls.length).toBe(3);
+  expect(f.mock.calls.length).toBe(4);
   fijarVisibilidad('visible');
   await avanzar(0);
-  expect(f.mock.calls.length).toBe(5);
+  expect(f.mock.calls.length).toBe(7);
   await avanzar(1000);
-  expect(f.mock.calls.length).toBe(5);
+  expect(f.mock.calls.length).toBe(7);
 });
 
 test('si la pestaña se ve justo antes de suscribirse, se piden los datos igualmente', async () => {
@@ -393,7 +395,8 @@ test.each([403, 200])(
     await avanzar(TRES_MIN);
     fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
     await avanzar(0);
-    expect(llamadas(f, 'o/beta/factory-datos')).toBe(1);
+    expect(llamadas(f, 'o/beta/factory-datos/ejecuciones/indice.json')).toBe(1);
+    expect(llamadas(f, 'o/beta/factory-datos/ejecuciones/metricas.json')).toBe(1);
     await avanzar(TRES_MIN * 10);
     expect(Date.now()).toBeLessThan(Date.parse('2026-03-05T07:00:00Z'));
     expect(llamadas(f, 'api.github.com')).toBe(1);
@@ -641,7 +644,8 @@ test('al abrir con la pestaña oculta no se pide nada; al verse se pide una vez 
   fijarVisibilidad('visible');
   await avanzar(0);
   expect(llamadas(f, 'software-factory')).toBe(1);
-  expect(llamadas(f, 'o/alfa/factory-datos')).toBe(1);
+  expect(llamadas(f, 'o/alfa/factory-datos/ejecuciones/indice.json')).toBe(1);
+  expect(llamadas(f, 'o/alfa/factory-datos/ejecuciones/metricas.json')).toBe(1);
   expect(llamadas(f, 'api.github.com')).toBe(1);
   await avanzar(TRES_MIN - 1);
   expect(llamadas(f, 'api.github.com')).toBe(1);
@@ -659,6 +663,100 @@ test('al cambiar de proyecto con la pestaña oculta no se pide nada hasta volver
   expect(f.mock.calls.length).toBe(antes);
   fijarVisibilidad('visible');
   await avanzar(0);
-  expect(llamadas(f, 'o/beta/factory-datos')).toBe(1);
+  expect(llamadas(f, 'o/beta/factory-datos/ejecuciones/indice.json')).toBe(1);
+  expect(llamadas(f, 'o/beta/factory-datos/ejecuciones/metricas.json')).toBe(1);
   expect(llamadas(f, 'api.github.com/repos/o/beta')).toBe(1);
+});
+
+// --- metricas.json en el hook ---
+const METRICAS_OK = {
+  criterio: {
+    tareasRiesgoBajo: 14,
+    aprobadasSinCambios: 11,
+    porcentaje: 78.5,
+    problemasTrasMerge: 0,
+    cumple: false,
+    minimoTareas: 20,
+    minimoPorcentaje: 90,
+  },
+};
+const metricasDe = (n: number) => JSON.stringify({ criterio: { ...METRICAS_OK.criterio, tareasRiesgoBajo: n } });
+function hook(repo: string, f: (url: string) => Promise<Response>) {
+  return renderHook(({ repo }) => useLecturaEnVivo(repo, 0, f), { initialProps: { repo } });
+}
+
+test('hook: a los 3 minutos se vuelve a pedir metricas.json y, si falla, conserva lo anterior sin error', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  let ronda = 0;
+  const f = vi.fn((url: string) => {
+    if (url.includes('metricas.json')) {
+      return Promise.resolve(ronda++ === 0 ? new Response(metricasDe(14)) : new Response('', { status: 500 }));
+    }
+    return Promise.resolve(new Response(url.includes('api.github.com') ? '[]' : INDICE));
+  });
+  const { result } = hook('o/alfa', f);
+  expect(result.current.metricas).toBeNull();
+  await avanzar(0);
+  expect(result.current.metricas).toEqual({ tipo: 'ok', criterio: METRICAS_OK.criterio });
+  await avanzar(TRES_MIN);
+  expect(llamadas(f as never, 'metricas.json')).toBe(2);
+  expect(result.current.metricas).toEqual({ tipo: 'ok', criterio: METRICAS_OK.criterio });
+});
+
+test('hook: si nunca hubo nada anterior, el error de metricas.json se expone', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  const f = vi.fn((url: string) =>
+    Promise.resolve(
+      url.includes('metricas.json') ? new Response('', { status: 500 }) : new Response(url.includes('api.github.com') ? '[]' : INDICE),
+    ),
+  );
+  const { result } = hook('o/alfa', f);
+  await avanzar(0);
+  expect(result.current.metricas).toEqual({ tipo: 'error' });
+});
+
+test('con la API sin cupo, en el refresco siguiente se pide metricas.json igualmente', async () => {
+  const f = await abrirConReloj({
+    'api.github.com': conCupo(403, '{}', { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' }),
+  });
+  expect(llamadas(f, 'metricas.json')).toBe(1);
+  await avanzar(TRES_MIN);
+  expect(llamadas(f, 'api.github.com')).toBe(1);
+  expect(llamadas(f, 'metricas.json')).toBe(2);
+});
+
+test('con metricas.json sin responder, la línea ya se ve', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  vi.setSystemTime(new Date('2026-03-05T06:00:00Z'));
+  const f = vi.fn((url: string) => {
+    if (url.includes('metricas.json')) return new Promise<Response>(() => {});
+    if (url.includes('api.github.com')) return Promise.resolve(new Response('[]'));
+    return Promise.resolve(new Response(url.includes('software-factory') ? PROYECTOS : INDICE));
+  });
+  vi.stubGlobal('fetch', f);
+  render(<App />);
+  await avanzar(0);
+  expect(llamadas(f as never, 'metricas.json')).toBe(1);
+  expect(screen.queryByText('Leyendo datos…')).toBeNull();
+  expect(screen.getByRole('group', { name: 'Línea de la factory' })).toBeTruthy();
+});
+
+test('hook: una respuesta tardía de metricas.json del proyecto anterior no cambia el valor del actual', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] });
+  let soltarAlfa: (x: Response) => void = () => {};
+  const f = vi.fn((url: string) => {
+    if (url.includes('o/alfa') && url.includes('metricas.json')) return new Promise<Response>((res) => (soltarAlfa = res));
+    if (url.includes('o/beta') && url.includes('metricas.json')) return Promise.resolve(new Response(metricasDe(3)));
+    return Promise.resolve(new Response(url.includes('api.github.com') ? '[]' : INDICE));
+  });
+  const { result, rerender } = hook('o/alfa', f);
+  await avanzar(0);
+  expect(result.current.metricas).toBeNull();
+  rerender({ repo: 'o/beta' });
+  await avanzar(0);
+  const beta = result.current.metricas;
+  expect(beta).toMatchObject({ tipo: 'ok', criterio: { tareasRiesgoBajo: 3 } });
+  soltarAlfa(new Response(metricasDe(99)));
+  await avanzar(0);
+  expect(result.current.metricas).toEqual(beta);
 });
