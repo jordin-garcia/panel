@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { AGENTES, modelosDeAgentes } from '../logica/agentes';
-import { COLORES, COLOR_PISTA, COLOR_PLACA, COLOR_RAMA } from '../logica/colores';
+import { COLORES, COLOR_PISTA, COLOR_RAMA } from '../logica/colores';
 import {
   COLUMNAS_VERTICAL,
   PASO_X_FICHA,
@@ -106,16 +106,20 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           y={p.y}
           width={p.ancho}
           height={p.alto}
-          rx={8}
-          fill={COLOR_PLACA}
+          rx={10}
+          fill={`url(#linea-placa-${p.id})`}
           stroke={color}
-          strokeWidth={2}
+          strokeWidth={n > 0 ? 1.75 : 1.25}
+          strokeOpacity={n > 0 ? 1 : 0.5}
+          className={n > 0 ? 'placa placa-activa' : 'placa'}
+          style={{ '--color': color } as CSSProperties}
         />
-        <circle cx={p.x + 16} cy={p.y + 20} r={5} fill={color} />
+        <circle cx={p.x + 16} cy={p.y + 20} r={4.5} fill={color} className="placa-led" />
+        <line x1={p.x + 14} x2={p.x + 46} y1={p.y + 0.5} y2={p.y + 0.5} stroke={color} strokeWidth={2.5} strokeLinecap="round" className="placa-acento" />
         <text x={p.x + 28} y={p.y + 25} className="placa-nombre">
           {nombre}
         </text>
-        <text x={p.x + 16} y={vertical ? p.y + 58 : p.y + p.alto - 12} className="contador">
+        <text x={p.x + 16} y={vertical ? p.y + 58 : p.y + p.alto - 12} className={n > 0 ? 'contador' : 'contador contador-cero'}>
           {n}
         </text>
         {visibles.map((issue, i) => (
@@ -155,8 +159,37 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
             <stop key={e.id} offset={i / (ESTACIONES.length - 1)} stopColor={COLORES[e.id]} />
           ))}
         </linearGradient>
+        <filter id="linea-brillo" x="-20%" y="-200%" width="140%" height="500%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+        {[...ESTACIONES, ...RAMAS].map((g) => {
+          const c = RAMAS.some((r) => r.id === g.id) ? COLOR_RAMA : COLORES[g.id];
+          return (
+            <linearGradient key={g.id} id={`linea-placa-${g.id}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={c} stopOpacity={0.2} />
+              <stop offset="0.6" stopColor="#0d142a" stopOpacity={0.95} />
+              <stop offset="1" stopColor="#090e1e" stopOpacity={0.95} />
+            </linearGradient>
+          );
+        })}
+        <radialGradient id="linea-reflejo" cx="0.35" cy="0.3" r="0.65">
+          <stop offset="0" stopColor="#ffffff" stopOpacity={0.85} />
+          <stop offset="0.45" stopColor="#ffffff" stopOpacity={0.12} />
+          <stop offset="1" stopColor="#ffffff" stopOpacity={0} />
+        </radialGradient>
       </defs>
-      <line x1={d.pista.x1} x2={d.pista.x2} y1={d.pista.y1} y2={d.pista.y2} stroke={COLOR_PISTA} strokeWidth={8} />
+      <line x1={d.pista.x1} x2={d.pista.x2} y1={d.pista.y1} y2={d.pista.y2} stroke={COLOR_PISTA} strokeWidth={10} strokeLinecap="round" />
+      <line
+        x1={d.pista.x1}
+        x2={d.pista.x2}
+        y1={d.pista.y1}
+        y2={d.pista.y2}
+        stroke="url(#gradiente-pista)"
+        strokeWidth={6}
+        opacity={0.55}
+        filter="url(#linea-brillo)"
+        className="pista-brillo"
+      />
       <line
         x1={d.pista.x1}
         x2={d.pista.x2}
@@ -173,7 +206,7 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           y1={d.pista.y1}
           y2={d.pista.y2}
           stroke="#ffffff"
-          strokeWidth={3}
+          strokeWidth={4}
           pathLength={100}
           className="luz-pista"
           data-testid="luz-pista"
@@ -188,7 +221,9 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
             y1={r.y + 35}
             y2={r.y + 35}
             stroke={COLOR_RAMA}
-            strokeWidth={2}
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+            strokeOpacity={0.7}
           />
         ) : (
           <line
@@ -198,7 +233,9 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
             y1={d.pista.y1}
             y2={r.y}
             stroke={COLOR_RAMA}
-            strokeWidth={2}
+            strokeWidth={1.5}
+            strokeDasharray="4 4"
+            strokeOpacity={0.7}
           />
         ),
       )}
@@ -209,11 +246,22 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           y1={d.pista.y2}
           y2={d.ramas[d.ramas.length - 1]!.y + 35}
           stroke={COLOR_RAMA}
-          strokeWidth={2}
+          strokeWidth={1.5}
+          strokeDasharray="4 4"
+          strokeOpacity={0.7}
         />
       )}
       {d.estaciones.map((p) => placa(p, false))}
       {d.ramas.map((p) => placa(p, true))}
+      {d.nucleos.map((n) => {
+        const agente = AGENTES.find((a) => a.rol === n.rol)!;
+        const destino = d.estaciones.find((p) => p.id === agente.estacion)!;
+        return vertical ? (
+          <line key={`enlace-${n.rol}`} x1={n.x + n.radio + 10} x2={destino.x} y1={n.y} y2={n.y} stroke={COLORES[agente.estacion]} strokeOpacity={0.45} strokeWidth={1.25} strokeDasharray="2 4" />
+        ) : (
+          <line key={`enlace-${n.rol}`} x1={n.x} x2={n.x} y1={n.y + n.radio + 54} y2={destino.y - 6} stroke={COLORES[agente.estacion]} strokeOpacity={0.45} strokeWidth={1.25} strokeDasharray="2 4" />
+        );
+      })}
       {d.nucleos.map((n) => {
         const agente = AGENTES.find((a) => a.rol === n.rol)!;
         return (

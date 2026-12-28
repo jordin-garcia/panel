@@ -1,3 +1,10 @@
+.seccion-linea {
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgba(56, 189, 248, 0.07), transparent 70%),
+    linear-gradient(rgba(147, 163, 196, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(147, 163, 196, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(180deg, rgba(14, 21, 44, 0.95), rgba(7, 11, 24, 0.95));
+}
 .linea {
   display: block;
   width: 100%;
@@ -28,11 +35,45 @@
 .linea .nucleo-nombre {
   font-size: 13px;
 }
+.linea .placa-nombre {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 .linea .nucleo-modelo {
   fill: #93a3c4;
+  font-family: var(--fuente-cifras);
+  letter-spacing: 0.04em;
 }
 .linea .nucleo-nombre {
   font-weight: 600;
+}
+.linea .placa-activa {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color) 55%, transparent));
+}
+.linea .placa-led {
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.linea .contador-cero {
+  fill: #93a3c4;
+}
+.linea .ficha rect {
+  transition: fill 150ms ease;
+}
+.linea .ficha:hover rect,
+.especificaciones-en-curso .ficha:hover rect {
+  fill: #16213d;
+}
+.especificaciones-en-curso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed rgba(56, 189, 248, 0.45);
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.05);
 }
 .linea .ficha-numero {
   font-size: 11px;
@@ -51,8 +92,13 @@
   outline-offset: 2px;
 }
 .especificaciones-en-curso h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1rem;
+  margin: 0;
+  font-family: var(--fuente-cifras);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7dd3fc;
 }
 .especificaciones-en-curso .ficha-numero {
   font-size: 11px;
@@ -71,9 +117,22 @@
   font-weight: 700;
 }
 .linea .nucleo-trabajando-texto {
-  font-size: 12px;
-  font-style: italic;
-  fill: #93a3c4;
+  font-family: var(--fuente-cifras);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  fill: #ffffff;
+}
+.linea .orbita {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.linea .nucleo-trabajando .orbita {
+  animation: orbitar 10s linear infinite;
+}
+.linea .luz-pista {
+  filter: drop-shadow(0 0 4px #ffffff);
 }
 .linea .halo {
   opacity: 0.35;
@@ -105,6 +164,9 @@
   0%, 100% { transform: scale(1); opacity: 0.2; }
   50% { transform: scale(1.25); opacity: 0.55; }
 }
+@keyframes orbitar {
+  to { transform: rotate(360deg); }
+}
 @keyframes recorrido {
   from { stroke-dashoffset: 8; }
   to { stroke-dashoffset: -92; }
@@ -116,6 +178,12 @@
   }
   .linea .luz-pista {
     display: none;
+  }
+  .linea .nucleo-trabajando .orbita {
+    animation: none;
+  }
+  .linea .ficha rect {
+    transition: none;
   }
   .linea .ficha-desplaza,
   .linea .ficha-fundido,

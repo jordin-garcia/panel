@@ -23,8 +23,8 @@ export function Ficha({ x, y, issue, repo, color, animacion }: Props) {
         y={y}
         width={ANCHO_FICHA}
         height={ALTO_FICHA}
-        rx={6}
-        fill="#0b1224"
+        rx={5}
+        fill="#0a1022"
         stroke={color}
         strokeWidth={2}
         strokeDasharray={issue.tipo === 'especificacion' ? '4 3' : undefined}

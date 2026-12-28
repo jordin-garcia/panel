@@ -62,5 +62,7 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(2);
+  const animaciones = (id: string) => page.getByTestId(id).evaluate((el) => el.getAnimations().length);
+  expect(await animaciones('halo')).toBe(1);
+  expect(await animaciones('luz-pista')).toBe(1);
 });

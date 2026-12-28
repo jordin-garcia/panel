@@ -1,51 +1,142 @@
-.metricas {
+section.metricas {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+section.metricas::before {
+  display: none;
 }
 @media (min-width: 720px) {
-  .metricas {
+  section.metricas {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
+}
+.bloque-costo,
+.bloque-herramientas,
+.bloque-delegacion {
+  position: relative;
+  min-width: 0;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background:
+    radial-gradient(90% 60% at 100% 0%, color-mix(in srgb, var(--acento-bloque) 10%, transparent), transparent 65%),
+    linear-gradient(180deg, rgba(18, 27, 54, 0.92), rgba(9, 14, 30, 0.94));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 24px 60px -34px rgba(0, 0, 0, 0.9);
+}
+.bloque-costo {
+  --acento-bloque: #fbbf24;
+}
+.bloque-herramientas {
+  --acento-bloque: #38bdf8;
+}
+.bloque-delegacion {
+  --acento-bloque: #4ade80;
+}
+.bloque-costo::before,
+.bloque-herramientas::before,
+.bloque-delegacion::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 1.15rem;
+  width: 3rem;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--acento-bloque);
+  box-shadow: 0 0 12px var(--acento-bloque);
+}
+.metricas h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.85rem;
+  font-family: var(--fuente-cifras);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--texto);
+}
+.metricas h3::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--acento-bloque);
+  box-shadow: 0 0 8px var(--acento-bloque);
+  transform: rotate(45deg);
+}
+.metricas p {
+  margin: 0.4rem 0;
 }
 .metricas ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+.costo-total {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-top: 0 !important;
+}
 .leyenda-costo {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  gap: 6px 16px;
+  margin: 0.5rem 0 !important;
+  font-size: 0.875rem;
 }
 .muestra {
   display: inline-block;
   width: 10px;
   height: 10px;
   margin-right: 6px;
-  border-radius: 2px;
+  border-radius: 3px;
+  vertical-align: -1px;
 }
 .barra-issue {
   margin-top: 12px;
+}
+.barras-costo,
+.barras-herramientas {
+  margin-top: 0.25rem !important;
 }
 .barra-cabecera {
   display: flex;
   justify-content: space-between;
   gap: 8px;
+  font-size: 0.9375rem;
 }
 .barra-apilada {
   display: flex;
   gap: 2px;
-  height: 10px;
-  margin: 4px 0;
+  height: 8px;
+  margin: 5px 0 4px;
   background: transparent;
 }
 .barra-tramo {
   flex-basis: 0;
   min-width: 0;
+  box-shadow: 0 0 10px -2px currentColor;
+}
+.barra-tramo:first-child {
+  border-radius: 999px 0 0 999px;
+}
+.barra-tramo:last-child {
+  border-radius: 0 999px 999px 0;
+}
+.barra-tramo:only-child {
+  border-radius: 999px;
 }
 .barra-reparto {
-  margin: 0;
+  margin: 0 !important;
+  font-size: 0.8125rem;
 }
 .metricas-derecha {
   display: flex;
@@ -53,32 +144,80 @@
   gap: 16px;
   min-width: 0;
 }
+.delegacion-veredicto {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.25rem;
+}
+.anillo-delegacion {
+  flex: none;
+  width: 92px;
+  height: 92px;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.25));
+}
+.anillo-cifra {
+  font-family: var(--fuente-cifras);
+  font-size: 13px;
+  font-weight: 700;
+  fill: #ffffff;
+}
+.veredicto {
+  font-size: 0.9375rem;
+}
+.veredicto-cumple {
+  color: #bbf7d0;
+}
 .condicion-delegacion {
   display: flex;
   flex-direction: column;
   gap: 2px;
   margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(30, 43, 79, 0.7);
+}
+.chip-estado {
+  font-family: var(--fuente-cifras);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  align-self: flex-start;
+}
+.chip-falta {
+  color: #fcd34d;
+  background: rgba(251, 191, 36, 0.08);
 }
 .delegacion-cumplida {
   color: #4ade80;
+  background: rgba(74, 222, 128, 0.08);
 }
 .barra-delegacion {
   position: relative;
-  height: 10px;
-  margin: 4px 0;
-  background: #1f2c4b;
+  height: 8px;
+  margin: 6px 0 4px;
+  border-radius: 999px;
+  background: #131d38;
 }
 .barra-delegacion-relleno {
   height: 100%;
-  background: var(--tenue);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8b7cff, #38bdf8);
+  box-shadow: 0 0 10px -2px rgba(56, 189, 248, 0.7);
 }
 .barra-delegacion-relleno.cumplida {
-  background: #4ade80;
+  background: linear-gradient(90deg, #2dd4bf, #4ade80);
+  box-shadow: 0 0 10px -2px rgba(74, 222, 128, 0.7);
 }
 .barra-delegacion-marca {
   position: absolute;
-  top: -2px;
-  bottom: -2px;
+  top: -4px;
+  bottom: -4px;
   width: 2px;
+  border-radius: 1px;
   background: #e6edf9;
+  box-shadow: 0 0 6px #ffffff;
 }

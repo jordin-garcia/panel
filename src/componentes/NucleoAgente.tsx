@@ -29,7 +29,20 @@ export function NucleoAgente({ x, y, radio, color, nombre, modelo, trabajando = 
       {trabajando && (
         <circle cx={x} cy={y} r={radio + 6} fill={color} className="halo" data-testid="halo" />
       )}
-      <circle cx={x} cy={y} r={radio} fill={color} />
+      <circle
+        cx={x}
+        cy={y}
+        r={radio + 8}
+        fill="none"
+        stroke={color}
+        strokeOpacity={trabajando ? 0.9 : 0.35}
+        strokeWidth={1.25}
+        strokeDasharray="3 5"
+        className="orbita"
+      />
+      <circle cx={x} cy={y} r={radio} fill={color} fillOpacity={trabajando ? 1 : 0.55} className="nucleo-cuerpo" />
+      <circle cx={x} cy={y} r={radio} fill="url(#linea-reflejo)" />
+      <circle cx={x} cy={y} r={radio * 0.38} fill="#050816" fillOpacity={0.55} stroke="#ffffff" strokeOpacity={0.6} strokeWidth={1} />
       <text x={x} y={y + radio + 16} textAnchor="middle" className="nucleo-nombre">
         {nombre}
       </text>

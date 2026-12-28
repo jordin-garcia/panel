@@ -6,7 +6,7 @@ type Props = { resultado: ResultadoMetricas | null };
 const porcentaje = (n: number) => `${Math.min(100, Math.max(0, n))}%`;
 
 function Estado({ cumplida }: { cumplida: boolean }) {
-  return <span className={cumplida ? 'delegacion-cumplida' : 'tenue'}>{cumplida ? 'Cumplida' : 'Falta'}</span>;
+  return <span className={cumplida ? 'chip-estado delegacion-cumplida' : 'chip-estado chip-falta'}>{cumplida ? 'Cumplida' : 'Falta'}</span>;
 }
 
 function Barra({ ancho, cumplida, marca }: { ancho: number; cumplida: boolean; marca?: number }) {
@@ -18,6 +18,39 @@ function Barra({ ancho, cumplida, marca }: { ancho: number; cumplida: boolean; m
       />
       {marca !== undefined && <div className="barra-delegacion-marca" style={{ left: porcentaje(marca) }} />}
     </div>
+  );
+}
+
+const RADIO = 34;
+const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
+
+// Decorativo: el porcentaje y el mínimo están también en texto en la lista.
+function Anillo({ valor, minimo, cumplida }: { valor: number; minimo: number; cumplida: boolean }) {
+  const parte = Math.min(100, Math.max(0, valor)) / 100;
+  const angulo = (Math.min(100, Math.max(0, minimo)) / 100) * 2 * Math.PI - Math.PI / 2;
+  const marca = (r: number) => ({ x: 40 + r * Math.cos(angulo), y: 40 + r * Math.sin(angulo) });
+  const dentro = marca(RADIO - 7);
+  const fuera = marca(RADIO + 7);
+  return (
+    <svg className="anillo-delegacion" viewBox="0 0 80 80" aria-hidden="true" focusable="false">
+      <circle cx={40} cy={40} r={RADIO} fill="none" stroke="#131d38" strokeWidth={8} />
+      <circle
+        cx={40}
+        cy={40}
+        r={RADIO}
+        fill="none"
+        stroke={cumplida ? '#4ade80' : '#38bdf8'}
+        strokeWidth={8}
+        strokeLinecap="round"
+        strokeDasharray={`${parte * CIRCUNFERENCIA} ${CIRCUNFERENCIA}`}
+        transform="rotate(-90 40 40)"
+        className="anillo-arco"
+      />
+      <line x1={dentro.x} y1={dentro.y} x2={fuera.x} y2={fuera.y} stroke="#e6edf9" strokeWidth={2} strokeLinecap="round" />
+      <text x={40} y={44} textAnchor="middle" className="anillo-cifra">
+        {formatearPorcentaje(valor)}
+      </text>
+    </svg>
   );
 }
 
@@ -34,11 +67,14 @@ export function BloqueDelegacion({ resultado }: Props) {
     const problemasOk = c.problemasTrasMerge === 0;
     cuerpo = (
       <>
-        <p>
-          {c.cumple
-            ? 'Cumple el criterio para proponer la aprobación delegada.'
-            : 'Todavía no cumple el criterio para proponer la aprobación delegada.'}
-        </p>
+        <div className="delegacion-veredicto">
+          <Anillo valor={c.porcentaje} minimo={c.minimoPorcentaje} cumplida={porcentajeOk} />
+          <p className={c.cumple ? 'veredicto veredicto-cumple' : 'veredicto'}>
+            {c.cumple
+              ? 'Cumple el criterio para proponer la aprobación delegada.'
+              : 'Todavía no cumple el criterio para proponer la aprobación delegada.'}
+          </p>
+        </div>
         <ul>
           <li className="condicion-delegacion" aria-label="Tareas de riesgo bajo">
             <div className="barra-cabecera">

@@ -91,7 +91,7 @@ test('sin entradas todo está a 0 y sin ejecuciones', () => {
 
 test('la pista usa un degradado con los colores en orden y cada estación tiene borde y punto', () => {
   const { container } = render(<Linea entradas={[]} repo={REPO} />);
-  const stops = [...container.querySelectorAll('linearGradient stop')].map((s) => s.getAttribute('stop-color'));
+  const stops = [...container.querySelectorAll('#gradiente-pista stop')].map((s) => s.getAttribute('stop-color'));
   expect(stops).toEqual(['#8b7cff', '#93a3c4', '#38bdf8', '#fbbf24', '#e879f9', '#2dd4bf', '#4ade80']);
   expect(screen.getByTestId('pista').getAttribute('stroke')).toMatch(/^url\(#/);
   const grupo = screen.getByRole('group', { name: /^Estación Revisar/ });
