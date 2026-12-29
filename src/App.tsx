@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLecturaEnVivo, usePestanaVista } from './componentes/useLecturaEnVivo';
 import { BarraEstado } from './componentes/BarraEstado';
-import { Cabecera }from './componentes/Cabecera';
+import { Cabecera } from './componentes/Cabecera';
 import { CifrasClave } from './componentes/CifrasClave';
 import { Linea } from './componentes/Linea';
 import { Metricas } from './componentes/Metricas';

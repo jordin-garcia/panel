@@ -63,7 +63,8 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 ## Métricas
 
 - «Costo», «Herramientas» y «Delegación» son tarjetas (placas de vidrio) con un `h3`: una columna por debajo de 720 px y dos desde 720 px.
-- «Delegación» lleva un indicador de porcentaje (anillo y barra, decorativos y con `aria-hidden`); el porcentaje también está en texto.
+- «Delegación» lleva un medidor semicircular (arco de fondo, arco del valor en degradado del azul al naranja, marca del mínimo, porcentaje en el centro y señal verde cuando se cumple), decorativo y con `aria-hidden`; el porcentaje también está en texto.
+- La línea de costo es una línea neón con brillo, relleno degradado y un punto por issue. Las donas muestran el costo por agente (con el total en el centro) y el avance (hechas, en proceso y detenidas). Todos estos gráficos son decorativos.
 
 ## Color y significado
 
