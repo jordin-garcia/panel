@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLecturaEnVivo, usePestanaVista } from './componentes/useLecturaEnVivo';
+import { Cabecera } from './componentes/Cabecera';
 import { Linea } from './componentes/Linea';
 import { Metricas } from './componentes/Metricas';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
@@ -85,16 +86,19 @@ export function App() {
 
   return (
     <main>
-      <h1>Planta de la factory</h1>
-      {issuesOk ? (
-        <p className="tenue cifras">{formatearEnVivo(issuesOk.leidoEn)}</p>
-      ) : (
-        fecha && <p className="tenue cifras">{formatearActualizado(fecha)}</p>
-      )}
-      {vivo.bloqueoHasta && <p className="tenue">{formatearCupoAgotado(vivo.bloqueoHasta)}</p>}
-      {vivo.errorIssues && (
-        <p className="tenue">No se pudo leer el estado en vivo. Se volverá a intentar en 3 minutos.</p>
-      )}
+      <Cabecera
+        senal={
+          issuesOk
+            ? { texto: formatearEnVivo(issuesOk.leidoEn), enVivo: true }
+            : fecha
+              ? { texto: formatearActualizado(fecha), enVivo: false }
+              : null
+        }
+        avisos={[
+          ...(vivo.bloqueoHasta ? [formatearCupoAgotado(vivo.bloqueoHasta)] : []),
+          ...(vivo.errorIssues ? ['No se pudo leer el estado en vivo. Se volverá a intentar en 3 minutos.'] : []),
+        ]}
+      />
       {lista && proyecto && (
         <SelectorDeProyectos
           nombres={lista.map((p) => p.nombre)}

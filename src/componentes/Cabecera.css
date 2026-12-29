@@ -1,0 +1,69 @@
+.cabecera-marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.cabecera .marca {
+  flex: none;
+}
+
+.cabecera .rotulo {
+  margin: 0;
+  color: var(--brillo);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cabecera h1 {
+  margin: 0.125rem 0 0;
+}
+
+.cabecera .senal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: var(--placa);
+  color: var(--texto);
+}
+
+.cabecera .senal-punto {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--tenue);
+  opacity: 0.5;
+}
+
+.cabecera .senal-punto.latido {
+  background: var(--brillo);
+  opacity: 1;
+  animation: latido-punto 2s ease-in-out infinite;
+}
+
+@keyframes latido-punto {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cabecera .senal-punto.latido {
+    animation: none;
+  }
+}
