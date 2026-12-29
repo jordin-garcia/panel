@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLecturaEnVivo, usePestanaVista } from './componentes/useLecturaEnVivo';
+import { BarraEstado } from './componentes/BarraEstado';
 import { Cabecera } from './componentes/Cabecera';
 import { CifrasClave } from './componentes/CifrasClave';
 import { Linea } from './componentes/Linea';
@@ -142,6 +143,7 @@ export function App() {
             )}
           </section>
           <Metricas nombre={proyecto.nombre} resultado={indice.resultado} metricas={vivo.metricas} />
+          <BarraEstado proyecto={proyecto.nombre} />
         </>
       )}
     </main>
