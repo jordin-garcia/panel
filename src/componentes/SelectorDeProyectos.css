@@ -8,11 +8,21 @@
 .selector-de-proyectos button {
   max-width: 100%;
   overflow-wrap: anywhere;
+  border-radius: 999px;
+  padding: 0.375rem 1rem;
+  background: transparent;
+  color: var(--tenue);
+}
+
+.selector-de-proyectos button:hover {
+  color: var(--texto);
 }
 
 .selector-de-proyectos button[aria-pressed='true'] {
-  background: var(--borde);
-  border-color: #8cc4ff;
+  background: #1d3a6b;
+  color: #fff;
+  border-color: var(--brillo);
+  box-shadow: 0 0 12px rgba(80, 140, 255, 0.45);
 }
 
 .selector-de-proyectos button:focus-visible {

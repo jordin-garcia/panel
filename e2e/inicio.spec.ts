@@ -19,7 +19,25 @@ test('la página de inicio muestra la planta', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planta de la factory');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 18, 36)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(5, 8, 15)');
+});
+
+test('el proyecto elegido se distingue en el selector y se puede cambiar', async ({ page }) => {
+  await simularRed(page, {
+    [PROYECTOS]: {
+      estado: 200,
+      cuerpo: JSON.stringify([{ nombre: 'Alfa', repo: 'o/alfa' }, { nombre: 'Beta', repo: 'o/beta' }]),
+    },
+  });
+  await page.goto('./');
+  const alfa = page.getByRole('button', { name: 'Alfa' });
+  const beta = page.getByRole('button', { name: 'Beta' });
+  await expect(alfa).toHaveAttribute('aria-pressed', 'true');
+  const fondoAlfa = await alfa.evaluate((e) => getComputedStyle(e).backgroundColor);
+  const fondoBeta = await beta.evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(fondoAlfa).not.toBe(fondoBeta);
+  await beta.click();
+  await expect(beta).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('un índice ausente muestra el estado vacío', async ({ page }) => {
