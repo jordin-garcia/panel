@@ -19,7 +19,7 @@ test('la página de inicio muestra la planta', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planta de la factory');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
   await expect(page.getByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeVisible();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(5, 8, 15)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(3, 8, 20)');
 });
 
 test('el proyecto elegido se distingue en el selector y se puede cambiar', async ({ page }) => {

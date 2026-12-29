@@ -1,0 +1,95 @@
+import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { simularRed } from './red';
+
+const PROYECTOS = 'https://raw.githubusercontent.com/jordin-garcia/software-factory/main/proyectos.json';
+const INDICE = 'https://raw.githubusercontent.com/o/alfa/factory-datos/ejecuciones/indice.json';
+const ISSUES = 'https://api.github.com/repos/o/alfa/issues?state=all&sort=updated&direction=desc&per_page=100';
+const EJECUCIONES = 'https://api.github.com/repos/o/alfa/actions/runs?status=in_progress&per_page=100';
+const datos = {
+  [PROYECTOS]: { estado: 200, cuerpo: JSON.stringify([{ nombre: 'Alfa', repo: 'o/alfa' }]) },
+  [INDICE]: {
+    estado: 200,
+    cuerpo: JSON.stringify([
+      { issue: 1, tipo: 'tarea', rol: 'revisor', modelo: 'opus', estadoResultante: 'factory:en-revision', fin: null },
+    ]),
+  },
+  [ISSUES]: {
+    estado: 200,
+    cuerpo: JSON.stringify([{ number: 1, title: 'Tarea uno', state: 'open', labels: [{ name: 'factory:en-revision' }] }]),
+  },
+  [EJECUCIONES]: {
+    estado: 200,
+    cuerpo: JSON.stringify({ workflow_runs: [{ name: 'factory', event: 'issues', display_title: 'Tarea uno' }] }),
+  },
+};
+
+async function abrir(page: Page, ancho = 1280) {
+  await simularRed(page, datos);
+  await page.setViewportSize({ width: ancho, height: 900 });
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Costo' })).toBeVisible();
+}
+
+const tarjetas = [
+  ['cifras clave', '.cifra-clave'],
+  ['Costo', '.bloque-costo'],
+  ['Herramientas', '.bloque-herramientas'],
+  ['Delegación', '.bloque-delegacion'],
+  ['línea', 'section[aria-label^="Línea de"]'],
+];
+
+for (const [nombre, selector] of tarjetas) {
+  test(`la tarjeta ${nombre} es biselada con borde y brillo azul`, async ({ page }) => {
+    await abrir(page);
+    const estilo = await page.locator(selector).first().evaluate((el) => {
+      const e = getComputedStyle(el);
+      return { clip: e.clipPath, ancho: e.borderTopWidth, borde: e.borderTopColor, sombra: e.boxShadow };
+    });
+    expect(estilo.clip).toContain('polygon');
+    expect(estilo.ancho).toBe('1px');
+    const [r, g, b] = estilo.borde.match(/\d+(\.\d+)?/g)!.map(Number);
+    expect(b).toBeGreaterThan(r);
+    expect(b).toBeGreaterThan(200);
+    expect(g).toBeGreaterThan(r);
+    expect(estilo.sombra).not.toBe('none');
+  });
+}
+
+test('el título Costo va en mayúsculas sin cambiar su nombre accesible', async ({ page }) => {
+  await abrir(page);
+  const titulo = page.getByRole('heading', { name: 'Costo' });
+  await expect(titulo).toHaveCSS('text-transform', 'uppercase');
+});
+
+test('el fondo es oscuro, con degradado radial y rejilla, sin imágenes', async ({ page }) => {
+  await abrir(page);
+  const fondo = await page.evaluate(() => {
+    const e = getComputedStyle(document.body);
+    return { color: e.backgroundColor, imagen: e.backgroundImage };
+  });
+  expect(fondo.color).toBe('rgb(3, 8, 20)');
+  expect(fondo.imagen).toContain('radial-gradient');
+  expect(fondo.imagen).toContain('linear-gradient');
+  expect(fondo.imagen).not.toContain('url(');
+});
+
+test('la cabecera muestra marca hexagonal, rótulo, h1, señal a la derecha y línea de neón', async ({ page }) => {
+  await abrir(page);
+  await expect(page.locator('header svg.marca')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('header').getByText('IA Software Factory')).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Planta de la factory' })).toBeVisible();
+  const cajas = await page.evaluate(() => {
+    const h1 = document.querySelector('header h1')!.getBoundingClientRect();
+    const senal = document.querySelector('header .senal')!.getBoundingClientRect();
+    return { h1: h1.right, senal: senal.left, linea: getComputedStyle(document.querySelector('header')!, '::after').height };
+  });
+  expect(cajas.senal).toBeGreaterThan(cajas.h1);
+  expect(cajas.linea).toBe('1px');
+});
+
+test('a 320 px la cabecera no desborda', async ({ page }) => {
+  await abrir(page, 320);
+  const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(sobra).toBeLessThanOrEqual(0);
+});

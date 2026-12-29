@@ -1,3 +1,31 @@
+.cabecera {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 1rem;
+}
+
+.cabecera::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--neon) 15%, var(--neon) 85%, transparent);
+  box-shadow: 0 0 8px rgba(47, 125, 255, 0.8);
+}
+
+.cabecera > .tenue {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .cabecera-marca {
   display: flex;
   align-items: center;
@@ -7,11 +35,12 @@
 
 .cabecera .marca {
   flex: none;
+  filter: drop-shadow(0 0 6px rgba(56, 140, 255, 0.9));
 }
 
 .cabecera .rotulo {
   margin: 0;
-  color: var(--brillo);
+  color: var(--rotulo);
   font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -20,6 +49,13 @@
 
 .cabecera h1 {
   margin: 0.125rem 0 0;
+  font-size: 1.5rem;
+}
+
+@media (min-width: 720px) {
+  .cabecera h1 {
+    font-size: 2rem;
+  }
 }
 
 .cabecera .senal {
@@ -27,9 +63,9 @@
   align-items: center;
   gap: 0.5rem;
   max-width: 100%;
-  margin: 0.5rem 0;
+  margin: 0;
   padding: 0.25rem 0.75rem;
-  border: 1px solid var(--borde);
+  border: 1px solid var(--neon);
   border-radius: 999px;
   background: var(--placa);
   color: var(--texto);
