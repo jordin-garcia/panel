@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { ResultadoMetricas } from '../logica/lectura';
 import { formatearPorcentaje } from '../logica/metricas';
 
@@ -9,26 +10,38 @@ function Estado({ cumplida }: { cumplida: boolean }) {
   return <span className={`estado ${cumplida ? 'delegacion-cumplida' : 'delegacion-falta'}`}>{cumplida ? 'Cumplida' : 'Falta'}</span>;
 }
 
-// Decorativo: el dato está en texto. Circunferencia de 100 para usar porcentajes directos.
-function Anillo({ valor, minimo, cumplida }: { valor: number; minimo: number; cumplida: boolean }) {
-  const v = Math.min(100, Math.max(0, valor));
-  const ang = (Math.min(100, Math.max(0, minimo)) / 100) * 2 * Math.PI - Math.PI / 2;
-  const x = (r: number) => (20 + r * Math.cos(ang)).toFixed(2);
-  const y = (r: number) => (20 + r * Math.sin(ang)).toFixed(2);
+const limitar = (n: number) => Math.min(100, Math.max(0, n));
+const ARCO = 'M12 60 A48 48 0 0 1 108 60';
+
+// Decorativo: el dato está en texto. Semicírculo de izquierda a derecha por arriba;
+// el arco usa pathLength=100 para que el largo sea el porcentaje directo.
+function Medidor({ valor, minimo, cumplida }: { valor: number; minimo: number; cumplida: boolean }) {
+  const id = `medidor-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const ang = Math.PI * (1 - limitar(minimo) / 100);
+  const x = (r: number) => (60 + r * Math.cos(ang)).toFixed(2);
+  const y = (r: number) => (60 - r * Math.sin(ang)).toFixed(2);
   return (
-    <svg className="anillo-delegacion" aria-hidden="true" viewBox="0 0 40 40" width="88" height="88">
-      <circle className="anillo-pista" cx="20" cy="20" r="15.9155" fill="none" strokeWidth="4" />
-      <circle
-        className={`anillo-valor${cumplida ? ' cumplida' : ''}`}
-        cx="20"
-        cy="20"
-        r="15.9155"
+    <svg className="medidor-delegacion" aria-hidden="true" viewBox="0 0 120 84" width="260" height="182">
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="12" y1="0" x2="108" y2="0">
+          <stop offset="0" className="medidor-inicio" />
+          <stop offset="1" className="medidor-fin" />
+        </linearGradient>
+      </defs>
+      <path className="medidor-fondo" d={ARCO} pathLength="100" fill="none" strokeWidth="10" />
+      <path
+        className={`medidor-valor${cumplida ? ' cumplida' : ''}`}
+        d={ARCO}
+        pathLength="100"
         fill="none"
-        strokeWidth="4"
-        strokeDasharray={`${v} ${100 - v}`}
-        transform="rotate(-90 20 20)"
+        stroke={`url(#${id})`}
+        strokeWidth="10"
+        strokeDasharray={`${limitar(valor)} 100`}
       />
-      <line className="anillo-marca" x1={x(10)} y1={y(10)} x2={x(19)} y2={y(19)} strokeWidth="1.6" strokeLinecap="round" />
+      <line className="medidor-marca" x1={x(40)} y1={y(40)} x2={x(56)} y2={y(56)} strokeWidth="2" strokeLinecap="round" />
+      <text className="cifras medidor-texto" x="60" y="80" textAnchor="middle">
+        {formatearPorcentaje(valor)}
+      </text>
     </svg>
   );
 }
@@ -59,7 +72,7 @@ export function BloqueDelegacion({ resultado }: Props) {
     cuerpo = (
       <>
         <div className="delegacion-cabecera">
-          <Anillo valor={c.porcentaje} minimo={c.minimoPorcentaje} cumplida={porcentajeOk} />
+          <Medidor valor={c.porcentaje} minimo={c.minimoPorcentaje} cumplida={porcentajeOk} />
           <p className={`veredicto ${c.cumple ? 'veredicto-cumple' : 'veredicto-pendiente'}`}>
             {c.cumple
               ? 'Cumple el criterio para proponer la aprobación delegada.'
