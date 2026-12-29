@@ -12,7 +12,9 @@ test('con indice.json en 404 la línea se ve con los nueve contadores a 0', asyn
   const grupos = page.getByRole('group', { name: /^(Estación|Rama) / });
   await expect(grupos).toHaveCount(9);
   for (const g of await grupos.all()) await expect(g.getByText('0', { exact: true })).toBeVisible();
-  await expect(page.getByText('sin ejecuciones', { exact: true })).toHaveCount(5);
+  await expect(
+    page.getByRole('group', { name: 'Línea de la factory' }).getByText('sin ejecuciones', { exact: true }),
+  ).toHaveCount(5);
 });
 
 test('con un índice la línea muestra contadores y modelos', async ({ page }) => {

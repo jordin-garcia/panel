@@ -1,0 +1,83 @@
+.orquestador svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.orq-regla {
+  stroke: #60a5fa;
+  stroke-width: 1;
+  stroke-opacity: 0.6;
+}
+
+.orq-titulo {
+  fill: #e6efff;
+  font-size: 18px;
+  letter-spacing: 0.15em;
+}
+
+.orq-subtitulo {
+  fill: #9fb4d9;
+  font-size: 13px;
+}
+
+.orq-ia {
+  fill: #ffffff;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.orq-plataforma {
+  stroke-width: 1.5;
+}
+
+.orq-linea {
+  stroke: #38bdf8;
+  stroke-width: 2;
+  opacity: 0.4;
+}
+
+.orq-linea.orq-activo {
+  stroke-width: 3;
+  opacity: 1;
+}
+
+.orq-punto {
+  fill: #bfdbfe;
+}
+
+.orq-nodo .orq-hex {
+  opacity: 0.55;
+}
+
+.orq-nodo.orq-activo .orq-hex {
+  opacity: 1;
+}
+
+.orq-nombre {
+  fill: #e6efff;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.orq-modelo {
+  fill: #9fb4d9;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.orq-pildora {
+  fill: #0b1226;
+  stroke: #60a5fa;
+  stroke-opacity: 0.6;
+}
+
+.orq-estado {
+  fill: #e6efff;
+  font-size: 14px;
+}
+
+.orq-puntos {
+  fill: #60a5fa;
+}
