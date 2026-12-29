@@ -21,6 +21,7 @@ import './Linea.css';
 type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[]; trabajando?: ReadonlySet<string>; enVivo?: boolean; lecturas?: number };
 
 const COLUMNAS = 3;
+const BISEL = 14;
 const PASO_X = ANCHO_FICHA + 4;
 const PASO_Y = ALTO_FICHA + 4;
 const CONSULTA_MOVIL = '(max-width: 719.98px)';
@@ -98,28 +99,23 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
     const columnas = vertical ? COLUMNAS_VERTICAL : COLUMNAS;
     const pasoX = vertical ? PASO_X_FICHA : PASO_X;
     const pasoY = vertical ? PASO_Y_FICHA : PASO_Y;
+    const c = BISEL;
+    const puntos = `${p.x},${p.y} ${p.x + p.ancho - c},${p.y} ${p.x + p.ancho},${p.y + c} ${p.x + p.ancho},${p.y + p.alto} ${p.x},${p.y + p.alto}`;
     const filasResto = vertical ? Math.ceil(visibles.length / columnas) : 5;
     return (
       <g key={p.id} role="group" aria-label={`${esRama ? 'Rama' : 'Estación'} ${nombre}: ${n} issues`}>
-        <rect
-          x={p.x}
-          y={p.y}
-          width={p.ancho}
-          height={p.alto}
-          rx={8}
+        <polygon
+          points={puntos}
           fill={COLOR_PLACA}
           stroke={color}
           strokeWidth={2}
+          strokeLinejoin="round"
           strokeOpacity={n > 0 ? 1 : 0.45}
           className={n > 0 ? 'placa-activa' : 'placa-vacia'}
-          style={n > 0 ? { filter: `drop-shadow(0 0 5px ${color})` } : undefined}
+          style={{ filter: `drop-shadow(0 0 ${n > 0 ? 6 : 2}px ${color})` }}
         />
-        <rect
-          x={p.x}
-          y={p.y}
-          width={p.ancho}
-          height={p.alto}
-          rx={8}
+        <polygon
+          points={puntos}
           fill={color}
           fillOpacity={n > 0 ? 0.14 : 0.04}
           pointerEvents="none"
@@ -172,6 +168,18 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           <feGaussianBlur stdDeviation={4} />
         </filter>
       </defs>
+      <line
+        x1={d.pista.x1}
+        x2={d.pista.x2}
+        y1={d.pista.y1}
+        y2={d.pista.y2}
+        stroke="#38bdf8"
+        strokeWidth={16}
+        strokeOpacity={0.22}
+        strokeLinecap="round"
+        filter="url(#difuminado-pista)"
+        data-testid="conducto-pista"
+      />
       <line x1={d.pista.x1} x2={d.pista.x2} y1={d.pista.y1} y2={d.pista.y2} stroke={COLOR_PISTA} strokeWidth={8} />
       <line
         x1={d.pista.x1}
