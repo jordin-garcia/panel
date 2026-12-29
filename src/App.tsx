@@ -58,10 +58,10 @@ export function App() {
 
   let estado: ReactNode = null;
   if (!vista || proyectos.cargando || vivo.cargando) {
-    estado = <p role="status">Leyendo datos…</p>;
+    estado = <p role="status" className="estado-carga">Leyendo datos…</p>;
   } else if (proyectos.resultado?.tipo === 'error') {
     estado = (
-      <div role="alert">
+      <div role="alert" className="estado-error">
         <p>No se pudo leer la lista de proyectos.</p>
         <button type="button" onClick={() => setIntentoProyectos((n) => n + 1)}>
           Reintentar
@@ -69,12 +69,12 @@ export function App() {
       </div>
     );
   } else if (lista !== null && proyecto === null) {
-    estado = <p>Todavía no hay proyectos.</p>;
+    estado = <p className="estado-vacio">Todavía no hay proyectos.</p>;
   } else if (proyecto && indice.resultado?.tipo === 'sin-ejecuciones' && estados.length === 0) {
-    estado = <p>Este proyecto todavía no tiene ejecuciones.</p>;
+    estado = <p className="estado-vacio">Este proyecto todavía no tiene ejecuciones.</p>;
   } else if (proyecto && indice.resultado?.tipo === 'error') {
     estado = (
-      <div role="alert">
+      <div role="alert" className="estado-error">
         <p>No se pudieron leer los datos de {proyecto.nombre}.</p>
         <button type="button" onClick={() => setIntentoIndice((n) => n + 1)}>
           Reintentar
