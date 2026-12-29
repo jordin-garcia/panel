@@ -62,7 +62,62 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(3);
+  // 3 previas + latido del núcleo + 3 anillos + 1 luz (Revisor)
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(8);
+});
+
+test('el orquestador anima núcleo, anillos y solo la línea del agente que trabaja', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await simularRed(page, datos);
+  await page.goto('./');
+  await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
+  const r = await page.evaluate(() => {
+    const n = (s: string) => document.querySelector(s)?.getAnimations().length ?? 0;
+    const lineas: Record<string, number> = {};
+    for (const l of document.querySelectorAll('.orquestador [data-rol]')) {
+      if (l.tagName !== 'line') continue;
+      const rol = l.getAttribute('data-rol')!;
+      const luz = document.querySelector(`.orquestador line.orq-luz[data-luz="${rol}"]`);
+      lineas[rol] = (luz?.getAnimations().length ?? 0) + l.getAnimations().length;
+    }
+    const anillos = [...document.querySelectorAll('.orquestador .orq-anillo')].map((a) => a.getAnimations().length);
+    const permitidas = new Set(['transform', 'opacity', 'strokeDashoffset', 'offset', 'easing', 'composite', 'computedOffset']);
+    const props = new Set<string>();
+    for (const a of document.querySelector('.orquestador')!.querySelectorAll('*')) {
+      for (const an of a.getAnimations()) {
+        for (const k of (an.effect as KeyframeEffect).getKeyframes()) {
+          for (const p of Object.keys(k)) if (!permitidas.has(p)) props.add(p);
+        }
+      }
+    }
+    return { nucleo: n('.orquestador .orq-nucleo'), anillos, lineas, props: [...props] };
+  });
+  expect(r.nucleo).toBeGreaterThanOrEqual(1);
+  expect(r.anillos).toHaveLength(3);
+  for (const a of r.anillos) expect(a).toBeGreaterThanOrEqual(1);
+  expect(r.lineas.revisor).toBe(1);
+  for (const rol of ['planificador', 'implementador', 'verificador', 'puerta']) expect(r.lineas[rol]).toBe(0);
+  expect(r.props).toEqual([]);
+});
+
+test('con movimiento reducido el orquestador sigue visible y estático', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await simularRed(page, datos);
+  await page.goto('./');
+  await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
+  await expect(page.locator('.orquestador svg')).toBeVisible();
+  await expect(page.locator('.orquestador line.orq-activo')).toHaveCount(1);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test('a 320 px el orquestador animado no provoca desplazamiento horizontal', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await simularRed(page, datos);
+  await page.goto('./');
+  await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
+  const ancho = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  expect(ancho[0]).toBeLessThanOrEqual(ancho[1]!);
 });
 
 test('con «En vivo» el punto de la señal se anima', async ({ page }) => {
