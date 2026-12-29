@@ -46,6 +46,32 @@ test('la píldora distingue planta en vivo y sin datos en vivo', () => {
   expect(pintar([], false).textContent).toContain('Planta sin datos en vivo');
 });
 
+test('las líneas apagadas se ven: sin filtro y el filtro no depende de la caja de la línea', () => {
+  const c = pintar(['revisor']);
+  for (const a of AGENTES) {
+    const l = c.querySelector(`.orq-linea[data-rol="${a.rol}"]`)!;
+    expect(l.hasAttribute('filter')).toBe(a.rol === 'revisor');
+  }
+  expect(c.querySelector('#orq-brillo')!.getAttribute('filterUnits')).toBe('userSpaceOnUse');
+});
+
+test('las etiquetas de los nodos de arriba quedan a un lado, fuera de la línea', () => {
+  const c = pintar();
+  for (const rol of ['implementador', 'revisor']) {
+    const t = c.querySelector(`.orq-nodo[data-rol="${rol}"] .orq-nombre`)!;
+    expect(t.getAttribute('text-anchor')).toBe(rol === 'implementador' ? 'end' : 'start');
+  }
+});
+
+test('los tres puntos quedan dentro de la píldora', () => {
+  const c = pintar();
+  const r = c.querySelector('.orq-pildora')!;
+  const fin = Number(r.getAttribute('x')) + Number(r.getAttribute('width'));
+  for (const p of c.querySelectorAll('.orq-puntos')) {
+    expect(Number(p.getAttribute('cx')) + 3).toBeLessThan(fin);
+  }
+});
+
 test('el svg no contiene la palabra «trabajando»', () => {
   expect(pintar(['revisor']).querySelector('svg')!.textContent).not.toContain('trabajando');
 });

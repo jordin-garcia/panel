@@ -18,9 +18,13 @@ export function textoDeModelo(modelo: ModeloDeAgente): string {
   return modelo.tipo === 'sin-modelo' ? 'sin modelo' : 'sin ejecuciones';
 }
 
+export function acortarModelo(texto: string): string {
+  return texto.length > MAX_CARACTERES ? `${texto.slice(0, MAX_CARACTERES - 1)}…` : texto;
+}
+
 export function NucleoAgente({ x, y, radio, rol, color, nombre, modelo, trabajando = false }: Props) {
   const texto = textoDeModelo(modelo);
-  const visible = texto.length > MAX_CARACTERES ? `${texto.slice(0, MAX_CARACTERES - 1)}…` : texto;
+  const visible = acortarModelo(texto);
   return (
     <g
       role="group"

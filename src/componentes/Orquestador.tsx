@@ -2,7 +2,7 @@ import './Orquestador.css';
 import { AGENTES, type ModeloDeAgente } from '../logica/agentes';
 import { COLORES } from '../logica/colores';
 import { GlifoAgente, hexagono } from './IconoAgente';
-import { textoDeModelo } from './NucleoAgente';
+import { acortarModelo, textoDeModelo } from './NucleoAgente';
 
 type Props = {
   modelos: Record<string, ModeloDeAgente>;
@@ -19,11 +19,6 @@ const POSICIONES: Record<string, { x: number; y: number }> = {
   puerta: { x: 320, y: 365 },
 };
 const NARANJA = '#ff8a3d';
-const MAX_CARACTERES = 16;
-
-function acortar(texto: string): string {
-  return texto.length > MAX_CARACTERES ? `${texto.slice(0, MAX_CARACTERES - 1)}…` : texto;
-}
 
 export function Orquestador({ modelos, trabajando, enVivo }: Props) {
   return (
@@ -39,7 +34,7 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
             <stop offset="0" stopColor="#60a5fa" stopOpacity={0.6} />
             <stop offset="1" stopColor="#1e3a8a" stopOpacity={0.1} />
           </radialGradient>
-          <filter id="orq-brillo" x="-30%" y="-30%" width="160%" height="160%">
+          <filter id="orq-brillo" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="480">
             <feGaussianBlur stdDeviation="3" result="difuso" />
             <feMerge>
               <feMergeNode in="difuso" />
@@ -64,7 +59,7 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
                 x1={NUCLEO.x} y1={NUCLEO.y} x2={p.x} y2={p.y}
                 data-rol={a.rol}
                 className={activo ? 'orq-linea orq-activo' : 'orq-linea'}
-                filter="url(#orq-brillo)"
+                filter={activo ? 'url(#orq-brillo)' : undefined}
               />
               {i % 2 === 1 && (
                 <line
@@ -99,6 +94,10 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
           const color = COLORES[a.estacion];
           const activo = trabajando.has(a.rol);
           const modelo = modelos[a.rol] ?? { tipo: 'sin-ejecuciones' as const };
+          const lado = a.rol === 'implementador' ? -1 : a.rol === 'revisor' ? 1 : 0;
+          const tx = p.x + lado * 42;
+          const ty = lado === 0 ? p.y + 50 : p.y - 2;
+          const ancla = lado < 0 ? 'end' : lado > 0 ? 'start' : 'middle';
           return (
             <g key={a.rol} data-rol={a.rol} className={activo ? 'orq-nodo orq-activo' : 'orq-nodo'}>
               <polygon
@@ -108,8 +107,8 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
               <g transform={`translate(${p.x} ${p.y})`}>
                 <GlifoAgente rol={a.rol} color={color} />
               </g>
-              <text x={p.x} y={p.y + 50} textAnchor="middle" className="orq-nombre">{a.nombre}</text>
-              <text x={p.x} y={p.y + 65} textAnchor="middle" className="orq-modelo">{acortar(textoDeModelo(modelo))}</text>
+              <text x={tx} y={ty} textAnchor={ancla} className="orq-nombre">{a.nombre}</text>
+              <text x={tx} y={ty + 15} textAnchor={ancla} className="orq-modelo">{acortarModelo(textoDeModelo(modelo))}</text>
             </g>
           );
         })}
@@ -118,7 +117,7 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
         <circle cx="222" cy="451" r="4" fill={enVivo ? COLORES.hecha : COLORES.cola} />
         <text x="236" y="456" className="orq-estado">{enVivo ? 'Planta en vivo' : 'Planta sin datos en vivo'}</text>
         {[0, 1, 2].map((i) => (
-          <circle key={i} cx={460 + i * 12} cy="451" r="3" className="orq-puntos" />
+          <circle key={i} cx={440 + i * 12} cy="451" r="3" className="orq-puntos" />
         ))}
       </svg>
     </div>
