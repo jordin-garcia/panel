@@ -62,5 +62,16 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(2);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(3);
+});
+
+test('con «En vivo» el punto de la señal se anima', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await simularRed(page, datos);
+  await page.goto('./');
+  await expect(page.getByText(/^En vivo · leído a las/)).toBeVisible();
+  const animaciones = await page.evaluate(() =>
+    document.querySelector('.senal-punto')?.getAnimations().length,
+  );
+  expect(animaciones).toBe(1);
 });
