@@ -39,6 +39,8 @@
   height: 10px;
   margin: 4px 0;
   background: transparent;
+  border-radius: 5px;
+  overflow: hidden;
 }
 .barra-tramo {
   flex-basis: 0;
@@ -59,18 +61,95 @@
   gap: 2px;
   margin-top: 12px;
 }
+.metricas {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.bloque-metrica {
+  min-width: 0;
+}
+.bloque-metrica h3 {
+  margin-top: 0;
+}
+.veredicto,
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 600;
+  border: 1px solid currentColor;
+}
+.veredicto {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+}
+.veredicto::before,
+.estado::before {
+  content: '';
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+}
+.veredicto-cumple,
 .delegacion-cumplida {
   color: #4ade80;
+  background: rgba(74, 222, 128, 0.1);
+}
+.veredicto-cumple::before,
+.delegacion-cumplida::before {
+  border-radius: 50%;
+  background: currentColor;
+}
+.veredicto-pendiente,
+.delegacion-falta {
+  color: var(--tenue);
+  background: rgba(154, 171, 201, 0.1);
+}
+.veredicto-pendiente::before,
+.delegacion-falta::before {
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.condicion-anillo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.condicion-anillo .condicion-delegacion {
+  margin-top: 0;
+}
+.anillo-delegacion {
+  flex: none;
+}
+.anillo-pista {
+  stroke: #1f2c4b;
+}
+.anillo-valor {
+  stroke: var(--tenue);
+}
+.anillo-valor.cumplida {
+  stroke: #4ade80;
+}
+.anillo-marca {
+  stroke: var(--texto);
 }
 .barra-delegacion {
   position: relative;
   height: 10px;
   margin: 4px 0;
   background: #1f2c4b;
+  border-radius: 5px;
 }
 .barra-delegacion-relleno {
   height: 100%;
   background: var(--tenue);
+  border-radius: 5px;
 }
 .barra-delegacion-relleno.cumplida {
   background: #4ade80;

@@ -6,7 +6,7 @@ export function BloqueCosto({ entradas }: { entradas: Entrada[] }) {
   const costos = calcularCostos(entradas);
   const maximo = Math.max(0, ...costos.visibles.map((i) => i.total));
   return (
-    <div className="bloque-costo">
+    <div className="bloque-costo bloque-metrica placa-vidrio">
       <h3>Costo</h3>
       {costos.ejecuciones === 0 ? (
         <p>Todavía no hay costos registrados.</p>

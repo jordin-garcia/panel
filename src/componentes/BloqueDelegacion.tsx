@@ -6,7 +6,31 @@ type Props = { resultado: ResultadoMetricas | null };
 const porcentaje = (n: number) => `${Math.min(100, Math.max(0, n))}%`;
 
 function Estado({ cumplida }: { cumplida: boolean }) {
-  return <span className={cumplida ? 'delegacion-cumplida' : 'tenue'}>{cumplida ? 'Cumplida' : 'Falta'}</span>;
+  return <span className={`estado ${cumplida ? 'delegacion-cumplida' : 'delegacion-falta'}`}>{cumplida ? 'Cumplida' : 'Falta'}</span>;
+}
+
+// Decorativo: el dato está en texto. Circunferencia de 100 para usar porcentajes directos.
+function Anillo({ valor, minimo, cumplida }: { valor: number; minimo: number; cumplida: boolean }) {
+  const v = Math.min(100, Math.max(0, valor));
+  const ang = (Math.min(100, Math.max(0, minimo)) / 100) * 2 * Math.PI - Math.PI / 2;
+  const x = (r: number) => (20 + r * Math.cos(ang)).toFixed(2);
+  const y = (r: number) => (20 + r * Math.sin(ang)).toFixed(2);
+  return (
+    <svg className="anillo-delegacion" aria-hidden="true" viewBox="0 0 40 40" width="40" height="40">
+      <circle className="anillo-pista" cx="20" cy="20" r="15.9155" fill="none" strokeWidth="4" />
+      <circle
+        className={`anillo-valor${cumplida ? ' cumplida' : ''}`}
+        cx="20"
+        cy="20"
+        r="15.9155"
+        fill="none"
+        strokeWidth="4"
+        strokeDasharray={`${v} ${100 - v}`}
+        transform="rotate(-90 20 20)"
+      />
+      <line className="anillo-marca" x1={x(13)} y1={y(13)} x2={x(19)} y2={y(19)} strokeWidth="2" />
+    </svg>
+  );
 }
 
 function Barra({ ancho, cumplida, marca }: { ancho: number; cumplida: boolean; marca?: number }) {
@@ -34,7 +58,7 @@ export function BloqueDelegacion({ resultado }: Props) {
     const problemasOk = c.problemasTrasMerge === 0;
     cuerpo = (
       <>
-        <p>
+        <p className={`veredicto ${c.cumple ? 'veredicto-cumple' : 'veredicto-pendiente'}`}>
           {c.cumple
             ? 'Cumple el criterio para proponer la aprobación delegada.'
             : 'Todavía no cumple el criterio para proponer la aprobación delegada.'}
@@ -56,8 +80,13 @@ export function BloqueDelegacion({ resultado }: Props) {
               <span>Aprobadas sin cambios</span>
               <Estado cumplida={porcentajeOk} />
             </div>
-            <span className="cifras">{`${formatearPorcentaje(c.porcentaje)} (mínimo ${formatearPorcentaje(c.minimoPorcentaje)})`}</span>
-            <span className="cifras tenue">{`${c.aprobadasSinCambios} de ${c.tareasRiesgoBajo}`}</span>
+            <div className="condicion-anillo">
+              <Anillo valor={c.porcentaje} minimo={c.minimoPorcentaje} cumplida={porcentajeOk} />
+              <div className="condicion-delegacion">
+                <span className="cifras">{`${formatearPorcentaje(c.porcentaje)} (mínimo ${formatearPorcentaje(c.minimoPorcentaje)})`}</span>
+                <span className="cifras tenue">{`${c.aprobadasSinCambios} de ${c.tareasRiesgoBajo}`}</span>
+              </div>
+            </div>
             <Barra ancho={c.porcentaje} cumplida={porcentajeOk} marca={c.minimoPorcentaje} />
           </li>
           <li className="condicion-delegacion" aria-label="Problemas tras el merge">
@@ -75,7 +104,7 @@ export function BloqueDelegacion({ resultado }: Props) {
     );
   }
   return (
-    <div className="bloque-delegacion">
+    <div className="bloque-delegacion bloque-metrica placa-vidrio">
       <h3>Delegación</h3>
       {cuerpo}
     </div>

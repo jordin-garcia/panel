@@ -75,3 +75,23 @@ test('barras ocultas al árbol de accesibilidad y encabezados en orden', () => {
   expect(rellenos[1]!.style.width).toBe('78.5%');
   expect(container.querySelector<HTMLElement>('.barra-delegacion-marca')!.style.left).toBe('90%');
 });
+
+test('anillo decorativo con marca del mínimo y el texto sigue presente', () => {
+  const { container } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
+  const anillo = container.querySelector('.anillo-delegacion');
+  expect(anillo).not.toBeNull();
+  expect(anillo!.getAttribute('aria-hidden')).toBe('true');
+  expect(anillo!.querySelector('.anillo-marca')).not.toBeNull();
+  expect(screen.getByText('78,5 % (mínimo 90 %)')).toBeTruthy();
+});
+
+test('veredicto y estados con clases distintas según cumplan', () => {
+  const { container, rerender } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
+  const veredicto = () => container.querySelector('.veredicto')!.className;
+  const noCumple = veredicto();
+  const falta = condicion('Aprobadas sin cambios').getByText('Falta').className;
+  const cumplida = condicion('Problemas tras el merge').getByText('Cumplida').className;
+  expect(falta).not.toBe(cumplida);
+  rerender(<BloqueDelegacion resultado={ok({ ...EJEMPLO, cumple: true })} />);
+  expect(veredicto()).not.toBe(noCumple);
+});

@@ -6,7 +6,7 @@ export function BloqueHerramientas({ entradas }: { entradas: Entrada[] }) {
   const herramientas = calcularHerramientas(entradas);
   const maximo = Math.max(0, ...herramientas.map((h) => h.usos));
   return (
-    <div className="bloque-herramientas">
+    <div className="bloque-herramientas bloque-metrica placa-vidrio">
       <h3>Herramientas</h3>
       {herramientas.length === 0 ? (
         <p>Todavía no hay herramientas registradas.</p>
