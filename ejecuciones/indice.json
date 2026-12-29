@@ -5196,5 +5196,25 @@
         "rechazado": false
       }
     }
+  },
+  {
+    "proyecto": "jordin-garcia/panel",
+    "issue": 75,
+    "tipo": "especificacion",
+    "rol": "crear-tareas",
+    "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/52440249167/attempts/1",
+    "modelo": null,
+    "inicio": "2026-12-29T03:21:47.005Z",
+    "fin": "2026-12-29T03:21:47.005Z",
+    "duracionSeg": 0,
+    "resultado": "termino",
+    "estadoResultante": "factory:en-curso",
+    "turnos": 0,
+    "costoEstimadoUsd": null,
+    "herramientas": {},
+    "permisosDenegados": [],
+    "datos": {
+      "cupo": null
+    }
   }
 ]
