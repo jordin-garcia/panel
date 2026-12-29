@@ -5,6 +5,9 @@ import { CifrasClave } from './componentes/CifrasClave';
 import { Linea } from './componentes/Linea';
 import { Metricas } from './componentes/Metricas';
 import { Orquestador } from './componentes/Orquestador';
+import './componentes/Tablero.css';
+import { TarjetaAgentes } from './componentes/TarjetaAgentes';
+import { TarjetaAvance } from './componentes/TarjetaAvance';
 import { modelosDeAgentes } from './logica/agentes';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
 import { formatearActualizado, formatearCupoAgotado, formatearEnVivo } from './logica/fechas';
@@ -120,7 +123,11 @@ export function App() {
         />
       )}
       {proyecto && (indice.resultado?.tipo === 'ok' || indice.resultado?.tipo === 'sin-ejecuciones') && (
-        <Orquestador modelos={modelosDeAgentes(entradas)} trabajando={vivo.trabajando} enVivo={issuesOk !== null} />
+        <div className="tablero">
+          <TarjetaAgentes modelos={modelosDeAgentes(entradas)} trabajando={vivo.trabajando} />
+          <Orquestador modelos={modelosDeAgentes(entradas)} trabajando={vivo.trabajando} enVivo={issuesOk !== null} />
+          <TarjetaAvance estados={estados} />
+        </div>
       )}
       {estado}
       {proyecto && (
