@@ -88,9 +88,9 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
 
         <g filter="url(#orq-brillo)" className="orq-nucleo">
           <circle cx={NUCLEO.x} cy={NUCLEO.y} r="62" fill="url(#orq-esfera)" />
-          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="74" className="orq-anillo" fill="none" stroke="#60a5fa" strokeWidth={1} />
+          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="74" className="orq-anillo orq-anillo-rapido" fill="none" stroke="#60a5fa" strokeWidth={2} strokeDasharray="70 20 14 20" />
           <circle cx={NUCLEO.x} cy={NUCLEO.y} r="88" className="orq-anillo orq-anillo-inverso" fill="none" stroke="#38bdf8" strokeWidth={1} strokeDasharray="4 6" />
-          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="100" className="orq-anillo" fill="none" stroke={NARANJA} strokeWidth={1} strokeOpacity={0.6} />
+          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="100" className="orq-anillo orq-anillo-lento" fill="none" stroke={NARANJA} strokeWidth={2} strokeOpacity={0.6} strokeDasharray="120 30 20 30" />
         </g>
         <polygon points={hexagono(NUCLEO.x, NUCLEO.y, 44)} fill="#0b1226" fillOpacity={0.85} stroke="#bfdbfe" strokeWidth={2} />
         <text x={NUCLEO.x} y={NUCLEO.y + 11} textAnchor="middle" className="orq-ia">IA</text>

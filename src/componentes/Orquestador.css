@@ -102,6 +102,14 @@
   animation-direction: reverse;
 }
 
+.orq-anillo-rapido {
+  animation-duration: 22s;
+}
+
+.orq-anillo-lento {
+  animation-duration: 40s;
+}
+
 .orq-luz {
   stroke: #ffffff;
   stroke-width: 4;
