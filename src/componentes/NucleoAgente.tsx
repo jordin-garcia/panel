@@ -13,7 +13,7 @@ type Props = {
 
 const MAX_CARACTERES = 16;
 
-function textoDeModelo(modelo: ModeloDeAgente): string {
+export function textoDeModelo(modelo: ModeloDeAgente): string {
   if (modelo.tipo === 'modelo') return modelo.modelo;
   return modelo.tipo === 'sin-modelo' ? 'sin modelo' : 'sin ejecuciones';
 }

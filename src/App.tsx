@@ -4,6 +4,8 @@ import { Cabecera } from './componentes/Cabecera';
 import { CifrasClave } from './componentes/CifrasClave';
 import { Linea } from './componentes/Linea';
 import { Metricas } from './componentes/Metricas';
+import { Orquestador } from './componentes/Orquestador';
+import { modelosDeAgentes } from './logica/agentes';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
 import { formatearActualizado, formatearCupoAgotado, formatearEnVivo } from './logica/fechas';
 import { combinarConIndice } from './logica/issues';
@@ -116,6 +118,9 @@ export function App() {
           entradas={entradas}
           trabajando={vivo.trabajando}
         />
+      )}
+      {proyecto && (indice.resultado?.tipo === 'ok' || indice.resultado?.tipo === 'sin-ejecuciones') && (
+        <Orquestador modelos={modelosDeAgentes(entradas)} trabajando={vivo.trabajando} enVivo={issuesOk !== null} />
       )}
       {estado}
       {proyecto && (
