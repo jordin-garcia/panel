@@ -83,8 +83,17 @@ section,
 .estado-vacio,
 .estado-error {
   position: relative;
-  background: var(--placa);
-  border: 1px solid var(--neon);
+  --color-borde: var(--neon);
+  /* El clip-path corta el borde en los biseles: se redibuja con un degradado por esquina. */
+  background:
+    linear-gradient(135deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) top left / var(--bisel) var(--bisel),
+    linear-gradient(225deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) top right / var(--bisel) var(--bisel),
+    linear-gradient(315deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) bottom right / var(--bisel) var(--bisel),
+    linear-gradient(45deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) bottom left / var(--bisel) var(--bisel),
+    var(--placa);
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  border: 1px solid var(--color-borde);
   border-radius: 0;
   padding: 1rem;
   box-shadow: var(--sombra-brillo);
@@ -132,8 +141,8 @@ section::before,
 .estado-carga::before,
 .estado-vacio::before,
 .estado-error::before {
-  top: 3px;
-  left: 3px;
+  top: 6px;
+  left: 6px;
   border-width: 2px 0 0 2px;
 }
 
@@ -142,8 +151,8 @@ section::after,
 .estado-carga::after,
 .estado-vacio::after,
 .estado-error::after {
-  right: 3px;
-  bottom: 3px;
+  right: 6px;
+  bottom: 6px;
   border-width: 0 2px 2px 0;
 }
 
@@ -196,7 +205,7 @@ button[aria-pressed='true'] {
 }
 
 .estado-error {
-  border-color: #ff7b7b;
+  --color-borde: #ff7b7b;
   box-shadow: 0 0 12px rgba(255, 123, 123, 0.35);
   color: var(--error);
 }

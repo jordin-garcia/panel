@@ -88,6 +88,36 @@ test('la cabecera muestra marca hexagonal, rótulo, h1, señal a la derecha y l�
   expect(cajas.linea).toBe('1px');
 });
 
+test('desde 720 px la señal queda a la derecha del h1 y en la misma fila', async ({ page }) => {
+  for (const ancho of [720, 900]) {
+    await abrir(page, ancho);
+    const c = await page.evaluate(() => {
+      const h1 = document.querySelector('header h1')!.getBoundingClientRect();
+      const s = document.querySelector('header .senal')!.getBoundingClientRect();
+      return { h1d: h1.right, h1t: h1.top, h1b: h1.bottom, sl: s.left, st: s.top, sb: s.bottom, sr: s.right, w: window.innerWidth };
+    });
+    expect(c.sl).toBeGreaterThan(c.h1d);
+    expect(c.st).toBeLessThan(c.h1b);
+    expect(c.sb).toBeGreaterThan(c.h1t);
+    expect(c.sr).toBeLessThanOrEqual(c.w);
+  }
+});
+
+test('a 320 px la señal baja debajo del h1', async ({ page }) => {
+  await abrir(page, 320);
+  const c = await page.evaluate(() => ({
+    h1: document.querySelector('header h1')!.getBoundingClientRect().bottom,
+    senal: document.querySelector('header .senal')!.getBoundingClientRect().top,
+  }));
+  expect(c.senal).toBeGreaterThanOrEqual(c.h1);
+});
+
+test('las esquinas biseladas llevan borde diagonal de neón', async ({ page }) => {
+  await abrir(page);
+  const fondo = await page.locator('.bloque-costo').evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(fondo.match(/linear-gradient/g)?.length).toBe(4);
+});
+
 test('a 320 px la cabecera no desborda', async ({ page }) => {
   await abrir(page, 320);
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
