@@ -7,17 +7,36 @@
 - **Estados completos.** Cada vista contempla el estado vacío, el de carga y el de error, no solo el caso feliz.
 - **Textos claros.** Frases cortas, en español, que dicen qué pasa y qué puede hacer la persona.
 
+## Identidad
+
+El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico. El fondo es casi negro y lleva un detalle: un resplandor azul arriba y una rejilla fina de 32 px. Las secciones y bloques son placas de vidrio: fondo translúcido, borde fino y un brillo interior suave. Los acentos de neón usan el color de cada agente y estación (ver «Color y significado»); los colores de significado no cambian.
+
 ## Paleta
 
-| Uso | Color |
+| Uso | Valor |
 | --- | --- |
-| Fondo | `#0b1224` |
-| Placa | `#111a31` |
-| Placa elevada | `#16213d` |
-| Pista | `#1f2c4b` |
-| Borde | `#26365b` |
+| Fondo | `#05080f` |
+| Placa (vidrio) | `rgba(15, 23, 42, 0.72)` |
+| Placa elevada | `rgba(26, 38, 66, 0.85)` |
+| Borde | `#27385e` |
+| Brillo (acento) | `#8cc4ff` |
 | Texto | `#e6edf9` |
-| Texto tenue | `#93a3c4` |
+| Texto tenue | `#9aabc9` |
+| Error | `#ffb4b4` |
+
+## Cabecera
+
+- Marca SVG decorativa (`aria-hidden`), el rótulo «IA Software Factory» sobre el único `h1` «Planta de la factory» y la señal de estado.
+- La señal es una píldora con un punto: «En vivo · leído a las…» con el punto en el color de brillo, o «Actualizado…» con el punto tenue y fijo.
+
+## Cifras clave
+
+- Cuatro cifras en placas, con la fuente de las cifras: cuatro columnas desde 900 px y dos por debajo.
+
+## Métricas
+
+- «Costo», «Herramientas» y «Delegación» son tarjetas (placas de vidrio) con un `h3`: una columna por debajo de 720 px y dos desde 720 px.
+- «Delegación» lleva un indicador de porcentaje (anillo y barra, decorativos y con `aria-hidden`); el porcentaje también está en texto.
 
 ## Color y significado
 
@@ -39,11 +58,15 @@
 
 ## Línea y adaptación
 
+- Cada estación es una placa: las activas llevan el color de su estación y las vacías se atenúan.
+- La pista lleva un brillo y las ramas son discontinuas.
+- Los núcleos de los agentes tienen volumen y, si trabajan, lo dicen en texto.
 - Las especificaciones llevan el borde punteado; las tareas, el borde continuo.
 - El punto de corte está en 720 px: por debajo, la línea se apila en vertical; desde 720 px, va en horizontal.
 
 ## Animaciones
 
+- **Latido del punto de «En vivo» (2 s):** el punto de la señal de la cabecera late en ciclos de 2 s mientras los datos son en vivo. Anima `transform` y `opacity`. Con `prefers-reduced-motion: reduce` queda fijo, sin animación, y el texto de la señal se sigue leyendo.
 - **Halo del agente (2 s):** un núcleo que trabaja lleva un halo de su color que late alrededor, en ciclos de 2 s. Anima `transform` y `opacity`.
 - **Luz de la pista (3 s):** mientras trabaja algún agente, una luz recorre la pista en el sentido de la línea (izquierda a derecha en horizontal, arriba abajo en vertical), en ciclos de 3 s. Anima solo `stroke-dashoffset`.
 - **Desplazamiento de la ficha (600 ms):** cuando un refresco cambia un issue de estación, su ficha se desplaza desde la placa de la estación anterior hasta su nuevo sitio. Anima solo `transform`.
