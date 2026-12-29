@@ -59,6 +59,18 @@ test('los encabezados van en orden: h1, h2 de la línea, h2 de métricas, h3 Cos
   expect(nombres.slice(i, i + 3)).toEqual(['H2 Línea de Alfa', 'H2 Métricas de Alfa', 'H3 Costo']);
 });
 
+test('la barra de estado muestra el proyecto elegido y no aparece sin proyecto', async () => {
+  simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE) });
+  render(<App />);
+  const barra = await screen.findByRole('list', { name: 'Estado del panel' });
+  expect(within(barra).getByText('Proyecto').nextElementSibling?.textContent).toBe('Alfa');
+  cleanup();
+  simular({ 'software-factory': r(200, '[]') });
+  render(<App />);
+  await screen.findByText('Todavía no hay proyectos.');
+  expect(screen.queryByRole('list', { name: 'Estado del panel' })).toBeNull();
+});
+
 test('indice 404: sin ejecuciones, sin error ni fecha', async () => {
   simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(404, '') });
   render(<App />);

@@ -11,6 +11,30 @@
 
 El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico. El fondo es casi negro y lleva un detalle: un resplandor azul arriba y una rejilla fina de 32 px. Las secciones y bloques son placas de vidrio: fondo translúcido, borde fino y un brillo interior suave. Los acentos de neón usan el color de cada agente y estación (ver «Color y significado»); los colores de significado no cambian.
 
+## Estilo HUD
+
+- Las tarjetas son placas biseladas (esquinas cortadas) con borde de neón azul y corchetes en las esquinas.
+- Los rótulos son técnicos: mayúsculas, letra pequeña y espaciado ancho, en el color `--rotulo`.
+- El acento naranja `#ff8a3d` marca lo detenido y los iconos de la barra inferior.
+
+## Tablero
+
+- **Orquestador:** núcleo central con anillos, y líneas hacia los cinco agentes; las de los agentes activos llevan luz.
+- **«Agentes»:** tarjeta con los cinco roles y si trabajan.
+- **«Avance»:** dona de hechas, en proceso y detenidas, con el porcentaje de hechas y una leyenda en texto.
+- En escritorio van en tres columnas (Agentes, Orquestador, Avance); desde 720 px el orquestador ocupa toda la fila y por debajo todo se apila.
+
+## Gráficos
+
+- **Línea de costo**, **donas**, **medidor semicircular de Delegación**, **barras de Herramientas**, y las **placas y núcleos hexagonales** de la Línea.
+- Todos son decorativos (`aria-hidden`): cada dato que muestran está también en texto a la vista.
+
+## Barra inferior
+
+- Va al final de la página, tras Métricas, y solo si hay proyecto elegido. Es una lista («Estado del panel») de cinco tarjetas biseladas: «Fuente de datos» (GitHub), «Refresco» (cada 3 minutos), «Zona horaria» (hora de Guatemala), «Proyecto» (el elegido) y «Agentes» (5 roles).
+- Cada tarjeta lleva un icono decorativo (`aria-hidden`) en un hexágono y dos líneas: rótulo y valor. Los textos son estáticos.
+- Ocupa todo el ancho y las tarjetas saltan de fila (`flex-wrap`): a 320 px hay dos o más filas, sin desplazamiento horizontal. No lleva animaciones.
+
 ## Paleta
 
 | Uso | Valor |
@@ -22,6 +46,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 | Pista (línea y barras de delegación) | `#1f2c4b` |
 | Borde | `#27385e` |
 | Brillo (acento) | `#8cc4ff` |
+| Acento naranja | `#ff8a3d` |
 | Texto | `#e6edf9` |
 | Texto tenue | `#9aabc9` |
 | Error | `#ffb4b4` |
@@ -71,6 +96,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 - **Latido del punto de «En vivo» (2 s):** el punto de la señal de la cabecera late en ciclos de 2 s mientras los datos son en vivo. Anima `transform` y `opacity`. Con `prefers-reduced-motion: reduce` queda fijo, sin animación, y el texto de la señal se sigue leyendo.
 - **Halo del agente (2 s):** un núcleo que trabaja lleva un halo de su color que late alrededor, en ciclos de 2 s. Anima `transform` y `opacity`.
 - **Luz de la pista (3 s):** mientras trabaja algún agente, una luz recorre la pista en el sentido de la línea (izquierda a derecha en horizontal, arriba abajo en vertical), en ciclos de 3 s. Anima solo `stroke-dashoffset`.
+- **Latido del núcleo y giro de anillos (orquestador):** el núcleo del orquestador late y sus anillos giran; las líneas de los agentes activos llevan una luz que las recorre. Con `prefers-reduced-motion: reduce` no hay animaciones: `document.getAnimations()` queda vacío y los agentes activos se siguen leyendo en texto.
 - **Desplazamiento de la ficha (600 ms):** cuando un refresco cambia un issue de estación, su ficha se desplaza desde la placa de la estación anterior hasta su nuevo sitio. Anima solo `transform`.
 - **Fundido de la ficha (600 ms):** una ficha que no estaba antes aparece con un fundido. Lo mismo ocurre al entrar o salir de «Especificaciones en curso», sin desplazamiento. Anima solo `opacity`.
 - No se animan el primer dibujo de un proyecto, la sustitución de los datos del índice por los primeros datos reales ni el cambio de proyecto.

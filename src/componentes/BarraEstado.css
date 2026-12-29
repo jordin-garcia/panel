@@ -1,0 +1,39 @@
+.barra-estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barra-tarjeta {
+  flex: 1 1 9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+}
+
+.barra-tarjeta svg {
+  flex: none;
+}
+
+.barra-textos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.barra-rotulo {
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+.barra-valor {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}

@@ -37,6 +37,21 @@ test('a 320 px no hay desplazamiento horizontal y las estaciones se apilan', asy
   for (let i = 1; i < c.length; i++) expect(c[i]!.y).toBeGreaterThan(c[i - 1]!.y);
 });
 
+test('a 320 px la barra de estado ocupa varias filas sin desbordar', async ({ page }) => {
+  await simularRed(page, datos);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('./');
+  const barra = page.getByRole('list', { name: 'Estado del panel' });
+  await expect(barra).toBeVisible();
+  const ys = await barra.locator('li').evaluateAll((l) => new Set(l.map((e) => Math.round(e.getBoundingClientRect().y))).size);
+  expect(ys).toBeGreaterThanOrEqual(2);
+  const { scroll, cliente } = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    cliente: document.documentElement.clientWidth,
+  }));
+  expect(scroll).toBeLessThanOrEqual(cliente);
+});
+
 test('a 1280 px las estaciones siguen en horizontal', async ({ page }) => {
   await simularRed(page, datos);
   await page.setViewportSize({ width: 1280, height: 800 });
