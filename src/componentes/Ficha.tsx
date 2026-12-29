@@ -28,6 +28,7 @@ export function Ficha({ x, y, issue, repo, color, animacion }: Props) {
         stroke={color}
         strokeWidth={2}
         strokeDasharray={issue.tipo === 'especificacion' ? '4 3' : undefined}
+        style={{ filter: `drop-shadow(0 0 2px ${color})` }}
       />
       <text x={x + ANCHO_FICHA / 2} y={y + 14} textAnchor="middle" className="ficha-numero">
         #{issue.numero}

@@ -110,6 +110,19 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           fill={COLOR_PLACA}
           stroke={color}
           strokeWidth={2}
+          strokeOpacity={n > 0 ? 1 : 0.45}
+          className={n > 0 ? 'placa-activa' : 'placa-vacia'}
+          style={n > 0 ? { filter: `drop-shadow(0 0 5px ${color})` } : undefined}
+        />
+        <rect
+          x={p.x}
+          y={p.y}
+          width={p.ancho}
+          height={p.alto}
+          rx={8}
+          fill={color}
+          fillOpacity={n > 0 ? 0.14 : 0.04}
+          pointerEvents="none"
         />
         <circle cx={p.x + 16} cy={p.y + 20} r={5} fill={color} />
         <text x={p.x + 28} y={p.y + 25} className="placa-nombre">
@@ -155,8 +168,22 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
             <stop key={e.id} offset={i / (ESTACIONES.length - 1)} stopColor={COLORES[e.id]} />
           ))}
         </linearGradient>
+        <filter id="difuminado-pista" x={0} y={0} width={d.ancho} height={d.alto} filterUnits="userSpaceOnUse">
+          <feGaussianBlur stdDeviation={4} />
+        </filter>
       </defs>
       <line x1={d.pista.x1} x2={d.pista.x2} y1={d.pista.y1} y2={d.pista.y2} stroke={COLOR_PISTA} strokeWidth={8} />
+      <line
+        x1={d.pista.x1}
+        x2={d.pista.x2}
+        y1={d.pista.y1}
+        y2={d.pista.y2}
+        stroke="url(#gradiente-pista)"
+        strokeWidth={9}
+        strokeOpacity={0.35}
+        filter="url(#difuminado-pista)"
+        data-testid="brillo-pista"
+      />
       <line
         x1={d.pista.x1}
         x2={d.pista.x2}
@@ -189,6 +216,8 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
             y2={r.y + 35}
             stroke={COLOR_RAMA}
             strokeWidth={2}
+            strokeDasharray="6 4"
+            className="enlace-rama"
           />
         ) : (
           <line
@@ -199,6 +228,8 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
             y2={r.y}
             stroke={COLOR_RAMA}
             strokeWidth={2}
+            strokeDasharray="6 4"
+            className="enlace-rama"
           />
         ),
       )}
@@ -210,6 +241,8 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           y2={d.ramas[d.ramas.length - 1]!.y + 35}
           stroke={COLOR_RAMA}
           strokeWidth={2}
+          strokeDasharray="6 4"
+          className="enlace-rama"
         />
       )}
       {d.estaciones.map((p) => placa(p, false))}
@@ -219,6 +252,7 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
         return (
           <NucleoAgente
             key={n.rol}
+            rol={n.rol}
             x={n.x}
             y={n.y}
             radio={n.radio}
