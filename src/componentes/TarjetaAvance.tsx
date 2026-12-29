@@ -11,7 +11,7 @@ export function TarjetaAvance({ estados }: { estados: EstadoDeIssue[] }) {
   const a = calcularAvance(estados);
   const grupos = [
     { clave: 'hechas', texto: 'Hechas', n: a.hechas, color: COLORES.hecha },
-    { clave: 'linea', texto: 'En la línea', n: a.enLinea, color: AZUL },
+    { clave: 'linea', texto: 'En proceso', n: a.enLinea, color: AZUL },
     { clave: 'detenidas', texto: 'Detenidas', n: a.detenidas, color: NARANJA },
   ];
   let acumulado = 0;
