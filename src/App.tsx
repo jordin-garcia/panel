@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLecturaEnVivo, usePestanaVista } from './componentes/useLecturaEnVivo';
 import { Cabecera } from './componentes/Cabecera';
+import { CifrasClave } from './componentes/CifrasClave';
 import { Linea } from './componentes/Linea';
 import { Metricas } from './componentes/Metricas';
 import { SelectorDeProyectos } from './componentes/SelectorDeProyectos';
@@ -106,6 +107,14 @@ export function App() {
           alElegir={(nombre) => {
             location.hash = encodeURIComponent(nombre);
           }}
+        />
+      )}
+      {proyecto && (indice.resultado?.tipo === 'ok' || indice.resultado?.tipo === 'sin-ejecuciones') && (
+        <CifrasClave
+          nombre={proyecto.nombre}
+          estados={estados}
+          entradas={entradas}
+          trabajando={vivo.trabajando}
         />
       )}
       {estado}
