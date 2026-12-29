@@ -92,8 +92,14 @@ test('dona: un segmento por grupo con su color y el total en el centro', () => {
   const colores = [...container.querySelectorAll<HTMLElement>('.leyenda-costo .muestra')].map(
     (m) => m.style.background,
   );
-  expect(segs.map((s) => s.getAttribute('stroke'))).toHaveLength(2);
   expect(colores).toHaveLength(2);
+  expect(new Set(colores).size).toBe(2);
+  const normalizar = (c: string) => {
+    const el = document.createElement('span');
+    el.style.background = c;
+    return el.style.background;
+  };
+  expect(segs.map((s) => normalizar(s.getAttribute('stroke')!))).toEqual(colores);
   expect(svg.querySelector('text')!.textContent).toBe('4,00 USD');
   expect(container.querySelector('.reparto-costo .leyenda-costo')).toBeTruthy();
 });
