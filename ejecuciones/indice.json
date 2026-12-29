@@ -5248,5 +5248,38 @@
         "rechazado": false
       }
     }
+  },
+  {
+    "proyecto": "jordin-garcia/panel",
+    "issue": 76,
+    "tipo": "tarea",
+    "rol": "revisor",
+    "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/52440694207/attempts/1",
+    "modelo": "opus",
+    "inicio": "2026-12-29T03:25:35.887Z",
+    "fin": "2026-12-29T03:26:23.767Z",
+    "duracionSeg": 48,
+    "resultado": "termino",
+    "estadoResultante": "factory:esperando-aprobacion",
+    "turnos": 10,
+    "costoEstimadoUsd": 0.30042879999999994,
+    "herramientas": {
+      "Read": 6,
+      "Grep": 2,
+      "StructuredOutput": 1
+    },
+    "permisosDenegados": [],
+    "datos": {
+      "veredicto": "aprobado",
+      "ronda": 1,
+      "revisorExterno": null,
+      "cupo": {
+        "cincoHoras": 0.41,
+        "sieteDias": 0.2,
+        "reiniciaCincoHoras": "2026-12-29T05:20:00.000Z",
+        "reiniciaSieteDias": "2026-12-31T10:00:00.000Z",
+        "rechazado": false
+      }
+    }
   }
 ]
