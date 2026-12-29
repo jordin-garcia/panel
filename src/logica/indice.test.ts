@@ -62,3 +62,13 @@ test('convierte en null modelo y fin que no son texto', () => {
   const r = validarIndice([{ ...base, modelo: 5, fin: {} }]);
   expect(r).toEqual({ ok: true, entradas: [{ ...base, modelo: null, fin: null }] });
 });
+
+test('lee de datos los modelos que respondieron, y sin ninguno válido no los lleva', () => {
+  const r = validarIndice([
+    { ...base, datos: { modelos: ['claude-opus-5-6', 3, 'texto raro', 'claude-opus-4-8'], cupo: null } },
+    { ...base, datos: { modelos: ['<synthetic>'] } },
+    { ...base, datos: { modelos: 'claude-opus-5-6' } },
+    { ...base, datos: null },
+  ]);
+  expect(r).toEqual({ ok: true, entradas: [{ ...base, modelos: ['claude-opus-5-6', 'claude-opus-4-8'] }, base, base, base] });
+});

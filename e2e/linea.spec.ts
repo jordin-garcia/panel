@@ -34,3 +34,21 @@ test('con un índice la línea muestra contadores y modelos', async ({ page }) =
   ).toBeVisible();
   await expect(page.getByRole('group', { name: 'Agente Revisor: opus' })).toBeVisible();
 });
+
+test('se ve entera la versión del modelo que respondió', async ({ page }) => {
+  await simularRed(page, {
+    [PROYECTOS]: proyectos,
+    [INDICE]: {
+      estado: 200,
+      cuerpo: JSON.stringify([
+        {
+          issue: 1, tipo: 'tarea', rol: 'implementador', modelo: 'sonnet', estadoResultante: 'factory:en-revision', fin: null,
+          datos: { modelos: ['claude-sonnet-5-6'] },
+        },
+      ]),
+    },
+  });
+  await page.goto('./');
+  const agente = page.getByRole('group', { name: 'Agente Implementador: Sonnet 5.6' });
+  await expect(agente.getByText('Sonnet 5.6', { exact: true })).toBeVisible();
+});

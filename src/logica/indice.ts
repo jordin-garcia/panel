@@ -2,7 +2,10 @@ export type Entrada = {
   issue: number;
   tipo: 'tarea' | 'especificacion';
   rol: string;
+  /** El alias configurado, por ejemplo `opus`. */
   modelo: string | null;
+  /** Los modelos que respondieron, en orden. Falta si no se registraron. */
+  modelos?: string[];
   fin: string | null;
   estadoResultante: string;
   costoEstimadoUsd: number | null;
@@ -26,6 +29,13 @@ function textoONulo(valor: unknown): string | null {
   return typeof valor === 'string' ? valor : null;
 }
 
+function modelosValidos(datos: unknown): string[] {
+  if (typeof datos !== 'object' || datos === null) return [];
+  const { modelos } = datos as Record<string, unknown>;
+  if (!Array.isArray(modelos)) return [];
+  return (modelos as unknown[]).filter((m): m is string => typeof m === 'string' && /^claude-[a-z0-9.-]{1,60}$/.test(m));
+}
+
 export function validarIndice(
   datos: unknown,
 ): { ok: true; entradas: Entrada[] } | { ok: false } {
@@ -38,11 +48,13 @@ export function validarIndice(
     if (o.tipo !== 'tarea' && o.tipo !== 'especificacion') continue;
     if (typeof o.rol !== 'string') continue;
     if (typeof o.estadoResultante !== 'string') continue;
+    const modelos = modelosValidos(o.datos);
     entradas.push({
       issue: o.issue,
       tipo: o.tipo,
       rol: o.rol,
       modelo: textoONulo(o.modelo),
+      ...(modelos.length > 0 ? { modelos } : {}),
       fin: textoONulo(o.fin),
       estadoResultante: o.estadoResultante,
       costoEstimadoUsd: costoONulo(o.costoEstimadoUsd),
