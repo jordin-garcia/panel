@@ -76,34 +76,43 @@ test('barras ocultas al árbol de accesibilidad y encabezados en orden', () => {
   expect(container.querySelector<HTMLElement>('.barra-delegacion-marca')!.style.left).toBe('90%');
 });
 
-test('anillo decorativo grande con marca del mínimo y el texto sigue presente', () => {
+test('medidor decorativo con arco de fondo, arco del valor, marca y porcentaje', () => {
   const { container } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
-  const anillo = container.querySelector('.anillo-delegacion');
-  expect(anillo).not.toBeNull();
-  expect(anillo!.getAttribute('aria-hidden')).toBe('true');
-  expect(Number(anillo!.getAttribute('width'))).toBeGreaterThanOrEqual(80);
-  expect(anillo!.querySelector('.anillo-marca')).not.toBeNull();
+  expect(container.querySelector('.anillo-delegacion')).toBeNull();
+  const medidor = container.querySelector('.medidor-delegacion')!;
+  expect(medidor.tagName.toLowerCase()).toBe('svg');
+  expect(medidor.getAttribute('aria-hidden')).toBe('true');
+  expect(medidor.querySelector('.medidor-fondo')).not.toBeNull();
+  expect(medidor.querySelector('.medidor-marca')).not.toBeNull();
+  expect(medidor.querySelector('text.cifras')!.textContent).toBe('78,5 %');
   expect(screen.getByText('78,5 % (mínimo 90 %)')).toBeTruthy();
 });
 
-test('posición de la marca y arco para valores conocidos', () => {
-  const { container } = render(<BloqueDelegacion resultado={ok({ ...EJEMPLO, minimoPorcentaje: 0 })} />);
-  const marca = container.querySelector('.anillo-marca')!;
-  expect(marca.getAttribute('x1')).toBe('20.00');
-  expect(marca.getAttribute('x2')).toBe('20.00');
-  expect(Number(marca.getAttribute('y2'))).toBeLessThan(Number(marca.getAttribute('y1')));
-  expect(Number(marca.getAttribute('y1'))).toBeLessThan(20);
-  expect(container.querySelector('.anillo-valor')!.getAttribute('stroke-dasharray')).toBe('78.5 21.5');
+test.each([
+  [0, '0 100'],
+  [50, '50 100'],
+  [100, '100 100'],
+  [150, '100 100'],
+])('el arco del valor es proporcional a %s', (porcentaje, dash) => {
+  const { container } = render(<BloqueDelegacion resultado={ok({ ...EJEMPLO, porcentaje })} />);
+  expect(container.querySelector('.medidor-valor')!.getAttribute('stroke-dasharray')).toBe(dash);
 });
 
-test('la marca es más larga que el grosor del arco', () => {
-  const { container } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
-  const marca = container.querySelector('.anillo-marca')!;
+test.each([
+  [0, 12, 60],
+  [50, 60, 12],
+  [100, 108, 60],
+])('la marca del mínimo %s está en su ángulo y sobresale del arco', (minimoPorcentaje, x, y) => {
+  const { container } = render(<BloqueDelegacion resultado={ok({ ...EJEMPLO, minimoPorcentaje })} />);
+  const marca = container.querySelector('.medidor-marca')!;
   const largo = Math.hypot(
     Number(marca.getAttribute('x2')) - Number(marca.getAttribute('x1')),
     Number(marca.getAttribute('y2')) - Number(marca.getAttribute('y1')),
   );
-  expect(largo).toBeGreaterThan(Number(container.querySelector('.anillo-valor')!.getAttribute('stroke-width')));
+  expect(largo).toBeGreaterThan(Number(container.querySelector('.medidor-valor')!.getAttribute('stroke-width')));
+  const medio = (a: string, b: string) => (Number(marca.getAttribute(a)) + Number(marca.getAttribute(b))) / 2;
+  expect(medio('x1', 'x2')).toBeCloseTo(x, 0);
+  expect(medio('y1', 'y2')).toBeCloseTo(y, 0);
 });
 
 test('cada caso lleva su clase: veredicto, estados y arco', () => {
@@ -113,10 +122,10 @@ test('cada caso lleva su clase: veredicto, estados y arco', () => {
   expect(veredicto.classList.contains('veredicto-cumple')).toBe(false);
   expect(condicion('Aprobadas sin cambios').getByText('Falta').classList.contains('delegacion-falta')).toBe(true);
   expect(condicion('Problemas tras el merge').getByText('Cumplida').classList.contains('delegacion-cumplida')).toBe(true);
-  expect(container.querySelector('.anillo-valor')!.classList.contains('cumplida')).toBe(false);
+  expect(container.querySelector('.medidor-valor')!.classList.contains('cumplida')).toBe(false);
   rerender(
     <BloqueDelegacion resultado={ok({ ...EJEMPLO, tareasRiesgoBajo: 20, porcentaje: 90, cumple: true })} />,
   );
   expect(container.querySelector('.veredicto')!.classList.contains('veredicto-cumple')).toBe(true);
-  expect(container.querySelector('.anillo-valor')!.classList.contains('cumplida')).toBe(true);
+  expect(container.querySelector('.medidor-valor')!.classList.contains('cumplida')).toBe(true);
 });

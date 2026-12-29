@@ -185,21 +185,46 @@
 .delegacion-cabecera .veredicto {
   margin: 0;
 }
-.anillo-delegacion {
+.medidor-delegacion {
   flex: none;
   max-width: 100%;
+  height: auto;
 }
-.anillo-pista {
+.medidor-fondo {
   stroke: #1f2c4b;
 }
-.anillo-valor {
-  stroke: var(--brillo);
+.medidor-valor {
+  filter: drop-shadow(0 0 4px rgba(255, 138, 61, 0.45));
 }
-.anillo-valor.cumplida {
-  stroke: #4ade80;
+.medidor-inicio {
+  stop-color: var(--brillo);
 }
-.anillo-marca {
+.medidor-fin {
+  stop-color: #ff8a3d;
+}
+.medidor-marca {
   stroke: var(--texto);
+}
+.medidor-texto {
+  fill: var(--texto);
+  font-size: 18px;
+  font-weight: 700;
+}
+.bloque-herramientas .barra-nombre {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+.bloque-herramientas .barra-apilada {
+  height: 5px;
+  border-radius: 3px;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px rgba(120, 180, 255, 0.55));
+}
+.bloque-herramientas .barra-tramo:first-child {
+  border-radius: 3px 0 0 3px;
+}
+.bloque-herramientas .barra-tramo:last-child {
+  border-radius: 0 3px 3px 0;
 }
 .barra-delegacion {
   position: relative;
