@@ -1,4 +1,5 @@
 import type { ModeloDeAgente } from '../logica/agentes';
+import { GlifoAgente, hexagono } from './IconoAgente';
 
 type Props = {
   x: number;
@@ -32,7 +33,7 @@ export function NucleoAgente({ x, y, radio, rol, color, nombre, modelo, trabajan
       className={trabajando ? 'nucleo nucleo-trabajando' : 'nucleo'}
     >
       {trabajando && (
-        <circle cx={x} cy={y} r={radio + 6} fill={color} className="halo" data-testid="halo" />
+        <polygon points={hexagono(x, y, radio + 6)} fill={color} className="halo" data-testid="halo" />
       )}
       <defs>
         <radialGradient id={`brillo-nucleo-${rol}`} cx="35%" cy="30%" r="75%">
@@ -41,13 +42,14 @@ export function NucleoAgente({ x, y, radio, rol, color, nombre, modelo, trabajan
           <stop offset="1" stopColor={color} stopOpacity={0.55} />
         </radialGradient>
       </defs>
-      <circle cx={x} cy={y} r={radio} fill={`url(#brillo-nucleo-${rol})`} />
-      <circle cx={x} cy={y} r={radio} fill="none" stroke={color} strokeWidth={1.5} strokeOpacity={0.6} />
+      <polygon points={hexagono(x, y, radio)} fill={`url(#brillo-nucleo-${rol})`} />
+      <polygon points={hexagono(x, y, radio)} fill="none" stroke={color} strokeWidth={1.5} strokeOpacity={0.6} />
+      <g transform={`translate(${x} ${y}) scale(${radio / 20})`}>
+        <GlifoAgente rol={rol} color="#ffffff" />
+      </g>
       {trabajando && (
-        <circle
-          cx={x}
-          cy={y}
-          r={radio + 3}
+        <polygon
+          points={hexagono(x, y, radio + 3)}
           fill="none"
           stroke={color}
           strokeWidth={3}

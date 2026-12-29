@@ -28,8 +28,11 @@ function falsoMatchMedia(inicial: boolean) {
   };
 }
 
-const atributoDeRect = (nombre: RegExp, atributo: string) =>
-  Number(screen.getByRole('group', { name: nombre }).querySelector('rect')!.getAttribute(atributo));
+// La placa es un polígono biselado cuyo primer vértice es su esquina superior izquierda.
+const atributoDeRect = (nombre: RegExp, atributo: string) => {
+  const [x, y] = screen.getByRole('group', { name: nombre }).querySelector('polygon')!.getAttribute('points')!.split(' ')[0]!.split(',');
+  return Number(atributo === 'x' ? x : y);
+};
 
 const e = (issue: number, rol: string, estadoResultante: string, modelo: string | null = 'm'): Entrada => ({
   issue, tipo: 'tarea', rol, modelo, fin: null, estadoResultante, costoEstimadoUsd: null, herramientas: {},
@@ -95,13 +98,36 @@ test('la pista usa un degradado con los colores en orden y cada estación tiene 
   expect(stops).toEqual(['#8b7cff', '#93a3c4', '#38bdf8', '#fbbf24', '#e879f9', '#2dd4bf', '#4ade80']);
   expect(screen.getByTestId('pista').getAttribute('stroke')).toMatch(/^url\(#/);
   const grupo = screen.getByRole('group', { name: /^Estación Revisar/ });
-  expect(grupo.querySelector('rect')!.getAttribute('stroke')).toBe('#fbbf24');
+  expect(grupo.querySelector('polygon')!.getAttribute('stroke')).toBe('#fbbf24');
   expect(grupo.querySelector('circle')!.getAttribute('fill')).toBe('#fbbf24');
+});
+
+test('las placas son polígonos biselados y la pista lleva un conducto de energía debajo', () => {
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  expect(screen.getAllByRole('group', { name: /^(Estación|Rama) / }).every((g) => g.querySelector(':scope > rect') === null && g.querySelector(':scope > polygon') !== null)).toBe(true);
+  const puntos = screen.getByRole('group', { name: /^Estación Revisar/ }).querySelector('polygon')!.getAttribute('points')!.split(' ');
+  expect(puntos).toHaveLength(5);
+  const conducto = screen.getByTestId('conducto-pista');
+  expect(Number(conducto.getAttribute('stroke-width'))).toBeGreaterThan(Number(screen.getByTestId('pista').getAttribute('stroke-width')));
+  expect(conducto.compareDocumentPosition(screen.getByTestId('pista')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test('cada núcleo es un hexágono con el glifo de su rol y su halo al trabajar', () => {
+  render(<Linea entradas={ENTRADAS} repo={REPO} trabajando={new Set(['revisor'])} />);
+  const trabaja = screen.getByRole('group', { name: /^Agente Revisor/ });
+  const quieto = screen.getByRole('group', { name: /^Agente Puerta/ });
+  for (const g of [trabaja, quieto]) {
+    expect(g.querySelector('circle')).toBeNull();
+    expect(g.querySelector('polygon')!.getAttribute('points')!.split(' ')).toHaveLength(6);
+    expect(g.querySelector('path')).toBeTruthy();
+  }
+  expect(within(trabaja).getByTestId('halo').tagName.toLowerCase()).toBe('polygon');
+  expect(within(quieto).queryByTestId('halo')).toBeNull();
 });
 
 test('las estaciones con issues llevan placa activa y las vacías placa vacía', () => {
   render(<Linea entradas={ENTRADAS} repo={REPO} />);
-  const placa = (n: RegExp) => screen.getByRole('group', { name: n }).querySelector('rect')!;
+  const placa = (n: RegExp) => screen.getByRole('group', { name: n }).querySelector('polygon')!;
   expect(placa(/^Estación Revisar/).classList.contains('placa-activa')).toBe(true);
   expect(placa(/^Rama Bloqueada/).classList.contains('placa-activa')).toBe(true);
   expect(placa(/^Estación Hecha/).classList.contains('placa-vacia')).toBe(true);
