@@ -18,6 +18,8 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 | Fondo | `#05080f` |
 | Placa (vidrio) | `rgba(15, 23, 42, 0.72)` |
 | Placa elevada | `rgba(26, 38, 66, 0.85)` |
+| Placa opaca (línea) | `#111a31` |
+| Pista (línea y barras de delegación) | `#1f2c4b` |
 | Borde | `#27385e` |
 | Brillo (acento) | `#8cc4ff` |
 | Texto | `#e6edf9` |
@@ -78,7 +80,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 ## Barras
 
 - Las barras apiladas se hacen con HTML y CSS, sin animación, y son decorativas (`aria-hidden`): todo dato que muestran está también en texto a la vista.
-- Un tramo por agente, en el orden Planificador, Implementador, Revisor, Otros, con el color del agente. Otros usa el texto tenue `#93a3c4`.
+- Un tramo por agente, en el orden Planificador, Implementador, Revisor, Otros, con el color del agente. Otros usa `#93a3c4`, el color de En cola (no el texto tenue de la paleta, `#9aabc9`).
 - Entre tramos hay 2 px de separación.
 - Empiezan en cero y van en proporción: la barra más larga es la del valor mayor de las que se ven (100 %) y las demás miden su parte de él.
 - Las cifras llevan la fuente de las cifras; el texto usa los colores de texto, nunca el color del agente.
