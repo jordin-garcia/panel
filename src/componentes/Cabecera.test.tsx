@@ -22,17 +22,17 @@ test('la marca es un svg decorativo dentro de un header', () => {
 
 test('en vivo el punto de la señal late', () => {
   const { container } = render(
-    <Cabecera senal={{ texto: 'En vivo · leído a las 10:00 UTC', enVivo: true }} avisos={[]} />,
+    <Cabecera senal={{ texto: 'En vivo · leído a las 04:00 (hora de Guatemala)', enVivo: true }} avisos={[]} />,
   );
-  expect(screen.getByText('En vivo · leído a las 10:00 UTC')).toBeTruthy();
+  expect(screen.getByText('En vivo · leído a las 04:00 (hora de Guatemala)')).toBeTruthy();
   expect(container.querySelector('.senal-punto')?.classList.contains('latido')).toBe(true);
 });
 
 test('con «Actualizado» el punto no late', () => {
   const { container } = render(
-    <Cabecera senal={{ texto: 'Actualizado 01/01 a las 10:00 UTC', enVivo: false }} avisos={[]} />,
+    <Cabecera senal={{ texto: 'Actualizado 01/01 a las 04:00 (hora de Guatemala)', enVivo: false }} avisos={[]} />,
   );
-  expect(screen.getByText('Actualizado 01/01 a las 10:00 UTC')).toBeTruthy();
+  expect(screen.getByText('Actualizado 01/01 a las 04:00 (hora de Guatemala)')).toBeTruthy();
   const punto = container.querySelector('.senal-punto');
   expect(punto).not.toBeNull();
   expect(punto?.classList.contains('latido')).toBe(false);

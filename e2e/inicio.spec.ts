@@ -18,7 +18,7 @@ test('la página de inicio muestra la planta', async ({ page }) => {
   await expect(page).toHaveTitle('Planta de la factory');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planta de la factory');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeVisible();
+  await expect(page.getByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeVisible();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(5, 8, 15)');
 });
 
