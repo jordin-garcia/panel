@@ -116,22 +116,25 @@
   background: currentColor;
   transform: rotate(45deg);
 }
-.condicion-anillo {
+.delegacion-cabecera {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 12px 16px;
+  margin-bottom: 8px;
 }
-.condicion-anillo .condicion-delegacion {
-  margin-top: 0;
+.delegacion-cabecera .veredicto {
+  margin: 0;
 }
 .anillo-delegacion {
   flex: none;
+  max-width: 100%;
 }
 .anillo-pista {
   stroke: #1f2c4b;
 }
 .anillo-valor {
-  stroke: var(--tenue);
+  stroke: var(--brillo);
 }
 .anillo-valor.cumplida {
   stroke: #4ade80;

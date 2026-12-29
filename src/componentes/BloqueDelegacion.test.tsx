@@ -76,22 +76,47 @@ test('barras ocultas al árbol de accesibilidad y encabezados en orden', () => {
   expect(container.querySelector<HTMLElement>('.barra-delegacion-marca')!.style.left).toBe('90%');
 });
 
-test('anillo decorativo con marca del mínimo y el texto sigue presente', () => {
+test('anillo decorativo grande con marca del mínimo y el texto sigue presente', () => {
   const { container } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
   const anillo = container.querySelector('.anillo-delegacion');
   expect(anillo).not.toBeNull();
   expect(anillo!.getAttribute('aria-hidden')).toBe('true');
+  expect(Number(anillo!.getAttribute('width'))).toBeGreaterThanOrEqual(80);
   expect(anillo!.querySelector('.anillo-marca')).not.toBeNull();
   expect(screen.getByText('78,5 % (mínimo 90 %)')).toBeTruthy();
 });
 
-test('veredicto y estados con clases distintas según cumplan', () => {
+test('posición de la marca y arco para valores conocidos', () => {
+  const { container } = render(<BloqueDelegacion resultado={ok({ ...EJEMPLO, minimoPorcentaje: 0 })} />);
+  const marca = container.querySelector('.anillo-marca')!;
+  expect(marca.getAttribute('x1')).toBe('20.00');
+  expect(marca.getAttribute('x2')).toBe('20.00');
+  expect(Number(marca.getAttribute('y2'))).toBeLessThan(Number(marca.getAttribute('y1')));
+  expect(Number(marca.getAttribute('y1'))).toBeLessThan(20);
+  expect(container.querySelector('.anillo-valor')!.getAttribute('stroke-dasharray')).toBe('78.5 21.5');
+});
+
+test('la marca es más larga que el grosor del arco', () => {
+  const { container } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
+  const marca = container.querySelector('.anillo-marca')!;
+  const largo = Math.hypot(
+    Number(marca.getAttribute('x2')) - Number(marca.getAttribute('x1')),
+    Number(marca.getAttribute('y2')) - Number(marca.getAttribute('y1')),
+  );
+  expect(largo).toBeGreaterThan(Number(container.querySelector('.anillo-valor')!.getAttribute('stroke-width')));
+});
+
+test('cada caso lleva su clase: veredicto, estados y arco', () => {
   const { container, rerender } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
-  const veredicto = () => container.querySelector('.veredicto')!.className;
-  const noCumple = veredicto();
-  const falta = condicion('Aprobadas sin cambios').getByText('Falta').className;
-  const cumplida = condicion('Problemas tras el merge').getByText('Cumplida').className;
-  expect(falta).not.toBe(cumplida);
-  rerender(<BloqueDelegacion resultado={ok({ ...EJEMPLO, cumple: true })} />);
-  expect(veredicto()).not.toBe(noCumple);
+  const veredicto = container.querySelector('.veredicto')!;
+  expect(veredicto.classList.contains('veredicto-pendiente')).toBe(true);
+  expect(veredicto.classList.contains('veredicto-cumple')).toBe(false);
+  expect(condicion('Aprobadas sin cambios').getByText('Falta').classList.contains('delegacion-falta')).toBe(true);
+  expect(condicion('Problemas tras el merge').getByText('Cumplida').classList.contains('delegacion-cumplida')).toBe(true);
+  expect(container.querySelector('.anillo-valor')!.classList.contains('cumplida')).toBe(false);
+  rerender(
+    <BloqueDelegacion resultado={ok({ ...EJEMPLO, tareasRiesgoBajo: 20, porcentaje: 90, cumple: true })} />,
+  );
+  expect(container.querySelector('.veredicto')!.classList.contains('veredicto-cumple')).toBe(true);
+  expect(container.querySelector('.anillo-valor')!.classList.contains('cumplida')).toBe(true);
 });
