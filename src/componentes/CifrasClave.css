@@ -21,14 +21,18 @@
 
 .cifra-clave-etiqueta,
 .cifra-clave-detalle {
-  color: var(--tenue);
-  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 
+.cifra-clave-detalle {
+  color: var(--tenue);
+  font-size: 0.8125rem;
+}
+
 .cifra-clave-valor {
-  color: var(--texto);
+  color: #f2f8ff;
   font-size: 1.75rem;
   font-weight: 700;
+  text-shadow: 0 0 10px rgba(120, 180, 255, 0.5);
   overflow-wrap: anywhere;
 }
