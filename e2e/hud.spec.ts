@@ -118,6 +118,27 @@ test('las esquinas biseladas llevan borde diagonal de neón', async ({ page }) =
   expect(fondo.match(/linear-gradient/g)?.length).toBe(4);
 });
 
+test('la señal es una píldora compacta alineada a la derecha', async ({ page }) => {
+  await abrir(page, 1280);
+  const c = await page.evaluate(() => {
+    const senal = document.querySelector('header .senal')!;
+    const s = senal.getBoundingClientRect();
+    const h = document.querySelector('header')!.getBoundingClientRect();
+    return { ancho: s.width, derecha: s.right, cabecera: h.right, letras: senal.textContent!.length };
+  });
+  expect(c.ancho).toBeLessThan(c.letras * 10 + 60);
+  expect(c.derecha).toBeGreaterThan(c.cabecera - 40);
+});
+
+test('los títulos de sección van en mayúsculas con línea de neón', async ({ page }) => {
+  await abrir(page);
+  for (const nombre of [/^Línea de/, /^Métricas de/]) {
+    const h2 = page.getByRole('heading', { level: 2, name: nombre });
+    expect(await h2.evaluate((e) => getComputedStyle(e).textTransform)).toBe('uppercase');
+    expect(await h2.evaluate((e) => getComputedStyle(e, '::after').content)).not.toBe('none');
+  }
+});
+
 test('a 320 px la cabecera no desborda', async ({ page }) => {
   await abrir(page, 320);
   const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

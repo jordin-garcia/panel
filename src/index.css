@@ -156,7 +156,27 @@ section::after,
   border-width: 0 2px 2px 0;
 }
 
+h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--rotulo);
+  font-size: 0.9375rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h2::after {
+  content: '';
+  flex: 1;
+  min-width: 1rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--neon), transparent);
+  box-shadow: 0 0 6px rgba(47, 125, 255, 0.6);
+}
+
 .titulo-tarjeta,
+.especificaciones-en-curso h3,
 .bloque-metrica h3,
 .cifra-clave-etiqueta {
   margin: 0;

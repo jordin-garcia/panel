@@ -53,14 +53,9 @@
 }
 
 @media (min-width: 720px) {
-  .cabecera h1 {
-    font-size: 1.5rem;
-  }
-
-  /* La señal comparte fila con la marca y, si falta sitio, parte su texto en dos líneas. */
+  /* Píldora del ancho de su texto, a la derecha; si falta sitio, encoge y parte el texto. */
   .cabecera .senal {
-    flex: 1 1 0;
-    min-width: 14rem;
+    flex: 1 1 14rem;
     max-width: max-content;
     margin-left: auto;
   }
@@ -76,7 +71,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  max-width: 100%;
   margin: 0;
   padding: 0.25rem 0.75rem;
   border: 1px solid var(--neon);
