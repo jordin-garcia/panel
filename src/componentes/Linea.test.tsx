@@ -99,6 +99,34 @@ test('la pista usa un degradado con los colores en orden y cada estación tiene 
   expect(grupo.querySelector('circle')!.getAttribute('fill')).toBe('#fbbf24');
 });
 
+test('las estaciones con issues llevan placa activa y las vacías placa vacía', () => {
+  render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  const placa = (n: RegExp) => screen.getByRole('group', { name: n }).querySelector('rect')!;
+  expect(placa(/^Estación Revisar/).classList.contains('placa-activa')).toBe(true);
+  expect(placa(/^Rama Bloqueada/).classList.contains('placa-activa')).toBe(true);
+  expect(placa(/^Estación Hecha/).classList.contains('placa-vacia')).toBe(true);
+  expect(placa(/^Estación Hecha/).classList.contains('placa-activa')).toBe(false);
+});
+
+test.each([false, true])('los enlaces a Bloqueada y En pausa van a trazo discontinuo (vertical: %s)', (vertical) => {
+  falsoMatchMedia(vertical);
+  const { container } = render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  const enlaces = container.querySelectorAll('line.enlace-rama');
+  expect(enlaces.length).toBe(vertical ? 3 : 2);
+  for (const l of enlaces) expect(l.getAttribute('stroke-dasharray')).toBeTruthy();
+});
+
+test('el núcleo que trabaja lleva un anillo propio y sigue diciendo trabajando', () => {
+  const { container } = render(<Linea entradas={ENTRADAS} repo={REPO} trabajando={new Set(['revisor'])} />);
+  const trabaja = screen.getByRole('group', { name: /^Agente Revisor/ });
+  const quieto = screen.getByRole('group', { name: /^Agente Puerta/ });
+  expect(trabaja.querySelector('.nucleo-anillo-activo')).toBeTruthy();
+  expect(quieto.querySelector('.nucleo-anillo-activo')).toBeNull();
+  expect(within(trabaja).getByText('trabajando')).toBeTruthy();
+  const ids = [...container.querySelectorAll('[id]')].map((n) => n.id);
+  expect(new Set(ids).size).toBe(ids.length);
+});
+
 test('cada estación muestra una ficha enlazada por issue, igual que su contador', () => {
   render(<Linea entradas={ENTRADAS} repo={REPO} />);
   const revisar = screen.getByRole('group', { name: /^Estación Revisar/ });

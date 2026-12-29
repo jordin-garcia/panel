@@ -4,6 +4,7 @@ type Props = {
   x: number;
   y: number;
   radio: number;
+  rol: string;
   color: string;
   nombre: string;
   modelo: ModeloDeAgente;
@@ -17,7 +18,7 @@ function textoDeModelo(modelo: ModeloDeAgente): string {
   return modelo.tipo === 'sin-modelo' ? 'sin modelo' : 'sin ejecuciones';
 }
 
-export function NucleoAgente({ x, y, radio, color, nombre, modelo, trabajando = false }: Props) {
+export function NucleoAgente({ x, y, radio, rol, color, nombre, modelo, trabajando = false }: Props) {
   const texto = textoDeModelo(modelo);
   const visible = texto.length > MAX_CARACTERES ? `${texto.slice(0, MAX_CARACTERES - 1)}…` : texto;
   return (
@@ -29,7 +30,27 @@ export function NucleoAgente({ x, y, radio, color, nombre, modelo, trabajando = 
       {trabajando && (
         <circle cx={x} cy={y} r={radio + 6} fill={color} className="halo" data-testid="halo" />
       )}
-      <circle cx={x} cy={y} r={radio} fill={color} />
+      <defs>
+        <radialGradient id={`brillo-nucleo-${rol}`} cx="35%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#ffffff" stopOpacity={0.7} />
+          <stop offset="0.35" stopColor={color} />
+          <stop offset="1" stopColor={color} stopOpacity={0.55} />
+        </radialGradient>
+      </defs>
+      <circle cx={x} cy={y} r={radio} fill={`url(#brillo-nucleo-${rol})`} />
+      <circle cx={x} cy={y} r={radio} fill="none" stroke={color} strokeWidth={1.5} strokeOpacity={0.6} />
+      {trabajando && (
+        <circle
+          cx={x}
+          cy={y}
+          r={radio + 3}
+          fill="none"
+          stroke={color}
+          strokeWidth={3}
+          className="nucleo-anillo-activo"
+          style={{ filter: `drop-shadow(0 0 6px ${color})` }}
+        />
+      )}
       <text x={x} y={y + radio + 16} textAnchor="middle" className="nucleo-nombre">
         {nombre}
       </text>
