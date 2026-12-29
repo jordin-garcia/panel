@@ -41,7 +41,7 @@ test('muestra la línea y la fecha del primer proyecto', async () => {
   simular({ 'software-factory': r(200, PROYECTOS), 'o/alfa': r(200, INDICE) });
   render(<App />);
   expect(await screen.findByRole('heading', { level: 2, name: 'Línea de Alfa' })).toBeTruthy();
-  expect(await screen.findByText('Actualizado 05/03 a las 07:04 UTC')).toBeTruthy();
+  expect(await screen.findByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeTruthy();
   expect(screen.queryByText('Leyendo datos…')).toBeNull();
 });
 
@@ -97,7 +97,7 @@ test('indice.json falla y Reintentar lo vuelve a pedir', async () => {
   const antes = f.mock.calls.length;
   ok = true;
   fireEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-  expect(await screen.findByText('Actualizado 05/03 a las 07:04 UTC')).toBeTruthy();
+  expect(await screen.findByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeTruthy();
   expect(f.mock.calls.length).toBeGreaterThan(antes);
 });
 
@@ -164,7 +164,7 @@ test('el estado de la API sustituye al del índice y la cabecera dice En vivo', 
     [API_ALFA]: r(200, api([{ number: 5, title: 'secreto', state: 'closed', labels: [{ name: 'factory:hecha' }] }])),
   });
   render(<App />);
-  expect(await screen.findByText(/^En vivo · leído a las \d\d:\d\d UTC$/)).toBeTruthy();
+  expect(await screen.findByText(/^En vivo · leído a las \d\d:\d\d \(hora de Guatemala\)$/)).toBeTruthy();
   expect(screen.queryByText('Especificaciones en curso')).toBeNull();
   expect(screen.getByRole('group', { name: 'Estación Hecha: 1 issues' })).toBeTruthy();
   expect(screen.queryByText('secreto')).toBeNull();
@@ -187,11 +187,11 @@ test('API 500: aviso y línea con el índice', async () => {
   expect(
     await screen.findByText('No se pudo leer el estado en vivo. Se volverá a intentar en 3 minutos.'),
   ).toBeTruthy();
-  expect(screen.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeTruthy();
+  expect(screen.getByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeTruthy();
   expect(screen.getByRole('group', { name: 'Línea de la factory' })).toBeTruthy();
 });
 
-test('API 403 sin cupo: aviso con la hora de reinicio en UTC', async () => {
+test('API 403 sin cupo: aviso con la hora de reinicio en la hora de Guatemala', async () => {
   simular({
     'software-factory': r(200, PROYECTOS),
     'o/alfa': r(200, INDICE),
@@ -199,7 +199,7 @@ test('API 403 sin cupo: aviso con la hora de reinicio en UTC', async () => {
   });
   render(<App />);
   expect(
-    await screen.findByText('Sin datos en vivo hasta las 07:00 UTC: se agotó el cupo de la API de GitHub.'),
+    await screen.findByText('Sin datos en vivo hasta las 01:00 (hora de Guatemala): se agotó el cupo de la API de GitHub.'),
   ).toBeTruthy();
 });
 
@@ -331,7 +331,7 @@ test('durante el refresco pendiente no aparece Leyendo datos… y la línea sigu
   await avanzar(TRES_MIN);
   expect(llamadas(f, 'api.github.com')).toBe(2);
   expect(screen.queryByText('Leyendo datos…')).toBeNull();
-  expect(screen.getByText(/^En vivo · leído a las 06:00 UTC$/)).toBeTruthy();
+  expect(screen.getByText(/^En vivo · leído a las 00:00 \(hora de Guatemala\)$/)).toBeTruthy();
   expect(screen.getByRole('group', { name: 'Línea de la factory' })).toBeTruthy();
 });
 
@@ -339,7 +339,7 @@ test.each([500, 200])('el aviso de cupo desaparece al pasar la hora de reinicio 
   let pedida = 0;
   const agotada = conCupo(estado, 'no es json', { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': '1772694000' });
   await abrirConReloj({ 'api.github.com': () => (pedida++ ? new Response('[]') : agotada()) });
-  expect(screen.getByText(/Sin datos en vivo hasta las 07:00 UTC/)).toBeTruthy();
+  expect(screen.getByText(/Sin datos en vivo hasta las 01:00 \(hora de Guatemala\)/)).toBeTruthy();
   await avanzar(60 * 60 * 1000 + 1000);
   expect(screen.queryByText(/Sin datos en vivo hasta/)).toBeNull();
 });
@@ -390,7 +390,7 @@ test.each([403, 200])(
       }),
     });
     expect(
-      screen.getByText('Sin datos en vivo hasta las 07:00 UTC: se agotó el cupo de la API de GitHub.'),
+      screen.getByText('Sin datos en vivo hasta las 01:00 (hora de Guatemala): se agotó el cupo de la API de GitHub.'),
     ).toBeTruthy();
     await avanzar(TRES_MIN);
     fireEvent.click(screen.getByRole('button', { name: 'Beta' }));
@@ -411,15 +411,15 @@ test('API 500 tras una lectura buena: aviso y estado anterior; la siguiente buen
   await abrirConReloj({
     [API_ALFA]: () => (fallar ? new Response('', { status: 500 }) : new Response(api([ENTRADA]))),
   });
-  expect(screen.getByText(/^En vivo · leído a las 06:00 UTC$/)).toBeTruthy();
+  expect(screen.getByText(/^En vivo · leído a las 00:00 \(hora de Guatemala\)$/)).toBeTruthy();
   fallar = true;
   await avanzar(TRES_MIN);
   expect(screen.getByText(MENSAJE_ERROR)).toBeTruthy();
-  expect(screen.getByText(/^En vivo · leído a las 06:00 UTC$/)).toBeTruthy();
+  expect(screen.getByText(/^En vivo · leído a las 00:00 \(hora de Guatemala\)$/)).toBeTruthy();
   fallar = false;
   await avanzar(TRES_MIN);
   expect(screen.queryByText(MENSAJE_ERROR)).toBeNull();
-  expect(screen.getByText(/^En vivo · leído a las 06:06 UTC$/)).toBeTruthy();
+  expect(screen.getByText(/^En vivo · leído a las 00:06 \(hora de Guatemala\)$/)).toBeTruthy();
 });
 
 test('si el refresco del índice falla se conserva el anterior sin aviso', async () => {
@@ -427,7 +427,7 @@ test('si el refresco del índice falla se conserva el anterior sin aviso', async
   await abrirConReloj({ 'o/alfa': () => (fallar ? new Response('', { status: 500 }) : new Response(INDICE)) });
   fallar = true;
   await avanzar(TRES_MIN);
-  expect(screen.getByText('Actualizado 05/03 a las 07:04 UTC')).toBeTruthy();
+  expect(screen.getByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeTruthy();
   expect(screen.queryByText(/No se pudieron leer los datos/)).toBeNull();
 });
 
