@@ -1,0 +1,130 @@
+.tablero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.tablero > * {
+  min-width: 0;
+}
+
+@media (min-width: 720px) {
+  .tablero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tablero > .orquestador {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .tablero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  }
+
+  .tablero > .orquestador {
+    grid-column: 2;
+  }
+
+  .tablero > .tarjeta-agentes {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .tablero > .tarjeta-avance {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.tarjeta {
+  padding: 0.75rem;
+}
+
+.tarjeta-titulo {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rotulo);
+}
+
+.tarjeta ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta-agentes li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.agente-datos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.insignia {
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  color: var(--tenue);
+  font-size: 0.8125rem;
+}
+
+.insignia-activo {
+  border-color: var(--brillo);
+  color: #f2f8ff;
+  box-shadow: 0 0 8px rgba(140, 196, 255, 0.6);
+}
+
+.avance-centro {
+  position: relative;
+  max-width: 14rem;
+  margin: 0 auto 0.75rem;
+}
+
+.avance-dona {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.avance-porcentaje {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: #f2f8ff;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.avance-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.avance-leyenda span:nth-child(2) {
+  flex: 1;
+}
+
+.avance-punto {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+}
