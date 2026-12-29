@@ -67,6 +67,37 @@ test('los tramos llenan la barra aunque el importe sea menor de 1 USD', () => {
   expect(g[1]! / g[0]!).toBeCloseTo(3);
 });
 
+test('gráfico de línea: un punto por issue en orden ascendente y aria-hidden', () => {
+  const { container } = render(
+    <BloqueCosto entradas={[e(30, 'revisor', 3), e(10, 'revisor', 1), e(20, 'revisor', 2)]} />,
+  );
+  const svg = container.querySelector('svg.grafico-linea')!;
+  expect(svg.getAttribute('aria-hidden')).toBe('true');
+  const puntos = [...svg.querySelectorAll('circle')];
+  expect(puntos).toHaveLength(3);
+  expect(puntos.map((p) => p.getAttribute('data-issue'))).toEqual(['Tarea #10', 'Tarea #20', 'Tarea #30']);
+  const xs = puntos.map((p) => Number(p.getAttribute('cx')));
+  expect(xs[0]!).toBeLessThan(xs[1]!);
+  expect(xs[1]!).toBeLessThan(xs[2]!);
+  const ys = puntos.map((p) => Number(p.getAttribute('cy')));
+  expect(ys[0]!).toBeGreaterThan(ys[2]!);
+});
+
+test('dona: un segmento por grupo con su color y el total en el centro', () => {
+  const { container } = render(<BloqueCosto entradas={[e(1, 'implementador', 1), e(1, 'revisor', 3)]} />);
+  const svg = container.querySelector('svg.dona-costo')!;
+  expect(svg.getAttribute('aria-hidden')).toBe('true');
+  const segs = [...svg.querySelectorAll<SVGElement>('.dona-segmento')];
+  expect(segs).toHaveLength(2);
+  const colores = [...container.querySelectorAll<HTMLElement>('.leyenda-costo .muestra')].map(
+    (m) => m.style.background,
+  );
+  expect(segs.map((s) => s.getAttribute('stroke'))).toHaveLength(2);
+  expect(colores).toHaveLength(2);
+  expect(svg.querySelector('text')!.textContent).toBe('4,00 USD');
+  expect(container.querySelector('.reparto-costo .leyenda-costo')).toBeTruthy();
+});
+
 test('Metricas: h2 y h3, y sin índice no hay bloque', () => {
   const { rerender } = render(<Metricas nombre="demo" resultado={{ tipo: 'ok', entradas: [e(1, 'revisor', 1)] }} />);
   expect(screen.getByRole('heading', { level: 2, name: 'Métricas de demo' })).toBeTruthy();
