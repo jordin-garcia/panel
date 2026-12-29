@@ -61,6 +61,12 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
                 className={activo ? 'orq-linea orq-activo' : 'orq-linea'}
                 filter={activo ? 'url(#orq-brillo)' : undefined}
               />
+              {activo && (
+                <line
+                  x1={NUCLEO.x} y1={NUCLEO.y} x2={p.x} y2={p.y}
+                  data-luz={a.rol} pathLength={100} className="orq-luz"
+                />
+              )}
               {i % 2 === 1 && (
                 <line
                   x1={NUCLEO.x + (p.x - NUCLEO.x) * 0.45} y1={NUCLEO.y + (p.y - NUCLEO.y) * 0.45}
@@ -80,11 +86,11 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
         <ellipse cx="320" cy="296" rx="110" ry="18" className="orq-plataforma" fill="url(#orq-plataforma-brillo)" stroke={NARANJA} />
         <ellipse cx="320" cy="292" rx="70" ry="11" className="orq-plataforma" fill="url(#orq-plataforma-brillo)" stroke="#93c5fd" />
 
-        <g filter="url(#orq-brillo)">
+        <g filter="url(#orq-brillo)" className="orq-nucleo">
           <circle cx={NUCLEO.x} cy={NUCLEO.y} r="62" fill="url(#orq-esfera)" />
-          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="74" className="orq-anillo" fill="none" stroke="#60a5fa" strokeWidth={1} />
-          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="88" className="orq-anillo" fill="none" stroke="#38bdf8" strokeWidth={1} strokeDasharray="4 6" />
-          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="100" className="orq-anillo" fill="none" stroke={NARANJA} strokeWidth={1} strokeOpacity={0.6} />
+          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="74" className="orq-anillo orq-anillo-rapido" fill="none" stroke="#60a5fa" strokeWidth={2} strokeDasharray="70 20 14 20" />
+          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="88" className="orq-anillo orq-anillo-inverso" fill="none" stroke="#38bdf8" strokeWidth={1} strokeDasharray="4 6" />
+          <circle cx={NUCLEO.x} cy={NUCLEO.y} r="100" className="orq-anillo orq-anillo-lento" fill="none" stroke={NARANJA} strokeWidth={2} strokeOpacity={0.6} strokeDasharray="120 30 20 30" />
         </g>
         <polygon points={hexagono(NUCLEO.x, NUCLEO.y, 44)} fill="#0b1226" fillOpacity={0.85} stroke="#bfdbfe" strokeWidth={2} />
         <text x={NUCLEO.x} y={NUCLEO.y + 11} textAnchor="middle" className="orq-ia">IA</text>
