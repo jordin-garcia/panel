@@ -178,17 +178,26 @@
 .delegacion-cabecera {
   display: flex;
   flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   gap: 12px 16px;
   margin-bottom: 8px;
 }
 .delegacion-cabecera .veredicto {
   margin: 0;
+  text-align: center;
 }
 .medidor-delegacion {
   flex: none;
+  display: block;
+  margin: 0 auto;
+  width: 260px;
   max-width: 100%;
   height: auto;
+}
+.medidor-valor.cumplida {
+  stroke: #4ade80;
+  filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.7));
 }
 .medidor-fondo {
   stroke: #1f2c4b;
@@ -211,8 +220,9 @@
   font-weight: 700;
 }
 .bloque-herramientas .barra-nombre {
-  font-variant-caps: all-small-caps;
-  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
 }
 .bloque-herramientas .barra-apilada {
   height: 5px;

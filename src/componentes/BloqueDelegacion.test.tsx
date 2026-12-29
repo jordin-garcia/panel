@@ -88,6 +88,23 @@ test('medidor decorativo con arco de fondo, arco del valor, marca y porcentaje',
   expect(screen.getByText('78,5 % (mínimo 90 %)')).toBeTruthy();
 });
 
+test('el arco del valor usa un degradado que existe en el mismo SVG', () => {
+  const { container } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
+  const medidor = container.querySelector('.medidor-delegacion')!;
+  const id = /^url\(#(.+)\)$/.exec(medidor.querySelector('.medidor-valor')!.getAttribute('stroke')!)![1]!;
+  expect(medidor.querySelector(`linearGradient[id="${id}"]`)).not.toBeNull();
+});
+
+test('el porcentaje queda centrado bajo la cúpula, sin pisar el arco', () => {
+  const { container } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
+  const medidor = container.querySelector('.medidor-delegacion')!;
+  const texto = medidor.querySelector('text.cifras')!;
+  expect(texto.getAttribute('x')).toBe('60');
+  expect(Number(texto.getAttribute('y'))).toBeGreaterThan(60 + 5);
+  expect(Number(medidor.getAttribute('width'))).toBeGreaterThanOrEqual(240);
+  expect(Number(medidor.getAttribute('width'))).toBeLessThanOrEqual(280);
+});
+
 test.each([
   [0, '0 100'],
   [50, '50 100'],

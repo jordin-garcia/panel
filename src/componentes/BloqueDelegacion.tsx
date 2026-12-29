@@ -21,7 +21,7 @@ function Medidor({ valor, minimo, cumplida }: { valor: number; minimo: number; c
   const x = (r: number) => (60 + r * Math.cos(ang)).toFixed(2);
   const y = (r: number) => (60 - r * Math.sin(ang)).toFixed(2);
   return (
-    <svg className="medidor-delegacion" aria-hidden="true" viewBox="0 0 120 70" width="200" height="117">
+    <svg className="medidor-delegacion" aria-hidden="true" viewBox="0 0 120 84" width="260" height="182">
       <defs>
         <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="12" y1="0" x2="108" y2="0">
           <stop offset="0" className="medidor-inicio" />
@@ -39,7 +39,7 @@ function Medidor({ valor, minimo, cumplida }: { valor: number; minimo: number; c
         strokeDasharray={`${limitar(valor)} 100`}
       />
       <line className="medidor-marca" x1={x(40)} y1={y(40)} x2={x(56)} y2={y(56)} strokeWidth="2" strokeLinecap="round" />
-      <text className="cifras medidor-texto" x="60" y="56" textAnchor="middle">
+      <text className="cifras medidor-texto" x="60" y="80" textAnchor="middle">
         {formatearPorcentaje(valor)}
       </text>
     </svg>
