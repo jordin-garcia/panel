@@ -4,7 +4,7 @@ import { hexagono } from './IconoAgente';
 
 type Props = { x: number; y: number; radio: number; color: string; trazos: string[]; activo: boolean };
 
-/** Hexágono de vidrio decorativo; va dentro de un <svg> oculto a la accesibilidad. */
+/** Hexágono de vidrio decorativo, sin texto ni nombre accesible; va dentro de un <svg>. */
 export function HexagonoVidrio({ x, y, radio, color, trazos, activo }: Props) {
   const id = `hexagono-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const icono = trazos.map((d) => <path key={d} d={d} />);

@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { AGENTES, modelosDeAgentes } from '../logica/agentes';
 import { COLORES, COLOR_PISTA, COLOR_PLACA, COLOR_RAMA } from '../logica/colores';
 import {
+  BASE_RESTO,
+  COLUMNAS_HORIZONTAL,
   COLUMNAS_VERTICAL,
+  HUECO_FICHAS,
   PASO_X_FICHA,
   PASO_Y_FICHA,
+  SALIENTE_ESQUINA,
   disposicionDeLinea,
   type Placa,
 } from '../logica/disposicion';
@@ -14,16 +18,14 @@ import type { Entrada } from '../logica/indice';
 import { cortarFichas } from '../logica/fichas';
 import { EspecificacionesEnCurso } from './EspecificacionesEnCurso';
 import { EN_CURSO, calcularMovimientos, conservarMovimientos, type EstacionesPorIssue, type Movimiento } from '../logica/movimientos';
-import { ALTO_FICHA, ANCHO_FICHA, Ficha, type AnimacionFicha } from './Ficha';
+import { ANCHO_FICHA, Ficha, type AnimacionFicha } from './Ficha';
 import { NucleoAgente } from './NucleoAgente';
 import './Linea.css';
 
 type Props = { entradas: Entrada[]; repo: string; estados?: EstadoDeIssue[]; trabajando?: ReadonlySet<string>; enVivo?: boolean; lecturas?: number };
 
-const COLUMNAS = 3;
 const BISEL = 14;
 const PASO_X = ANCHO_FICHA + 4;
-const PASO_Y = ALTO_FICHA + 4;
 const CONSULTA_MOVIL = '(max-width: 719.98px)';
 
 function useEsVertical(): boolean {
@@ -94,11 +96,11 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
     const nombre = nombreDe(p.id);
     const color = esRama ? COLOR_RAMA : COLORES[p.id];
     const { visibles, resto } = cortarFichas(porEstacion[p.id]);
-    const y0 = vertical ? p.y + 70 : p.y + p.alto + 8;
+    const y0 = vertical ? p.y + 70 : p.y + p.alto + HUECO_FICHAS;
     const x0 = vertical ? p.x + 16 : p.x;
-    const columnas = vertical ? COLUMNAS_VERTICAL : COLUMNAS;
+    const columnas = vertical ? COLUMNAS_VERTICAL : COLUMNAS_HORIZONTAL;
     const pasoX = vertical ? PASO_X_FICHA : PASO_X;
-    const pasoY = vertical ? PASO_Y_FICHA : PASO_Y;
+    const [derecha, abajo, s] = [p.x + p.ancho, p.y + p.alto, SALIENTE_ESQUINA];
     const c = BISEL;
     const puntos = `${p.x},${p.y} ${p.x + p.ancho - c},${p.y} ${p.x + p.ancho},${p.y + c} ${p.x + p.ancho},${p.y + p.alto} ${p.x},${p.y + p.alto}`;
     const filasResto = vertical ? Math.ceil(visibles.length / columnas) : 5;
@@ -108,18 +110,29 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           points={puntos}
           fill={COLOR_PLACA}
           stroke={color}
-          strokeWidth={2}
+          strokeWidth={1.4}
           strokeLinejoin="round"
-          strokeOpacity={n > 0 ? 1 : 0.45}
+          strokeOpacity={n > 0 ? 1 : 0.55}
           className={n > 0 ? 'placa-activa' : 'placa-vacia'}
-          style={{ filter: `drop-shadow(0 0 ${n > 0 ? 6 : 2}px ${color})` }}
+          style={{ filter: `drop-shadow(0 0 ${n > 0 ? 8 : 2}px ${color})` }}
         />
-        <polygon
-          points={puntos}
-          fill={color}
-          fillOpacity={n > 0 ? 0.14 : 0.04}
-          pointerEvents="none"
-        />
+        <linearGradient id={`gradiente-placa-${p.id}`} x1={0} y1={0} x2={0} y2={1}>
+          <stop offset={0} stopColor={color} stopOpacity={n > 0 ? 0.45 : 0.18} />
+          <stop offset={0.45} stopColor={color} stopOpacity={n > 0 ? 0.16 : 0.05} />
+          <stop offset={1} stopColor={color} stopOpacity={n > 0 ? 0.36 : 0.1} />
+        </linearGradient>
+        <polygon points={puntos} fill={`url(#gradiente-placa-${p.id})`} pointerEvents="none" />
+        <path d={`M${p.x + 2} ${p.y + 1}H${derecha - c - 2}`} stroke="#ffffff" strokeOpacity={n > 0 ? 0.8 : 0.25} strokeWidth={1.5} />
+        <path d={`M${p.x + 8} ${abajo - 5}H${derecha - c}`} stroke={color} strokeWidth={3} strokeDasharray="6 3" opacity={n > 0 ? 0.95 : 0.3} />
+        {n > 0 && (
+          <path
+            d={`M${p.x - s} ${p.y + 12}V${p.y - s}H${p.x + 12}M${derecha + s} ${abajo - 12}V${abajo + s}H${derecha - 12}`}
+            fill="none"
+            stroke={color}
+            strokeWidth={2}
+            className="esquinas-placa"
+          />
+        )}
         <circle cx={p.x + 16} cy={p.y + 20} r={5} fill={color} />
         <text x={p.x + 28} y={p.y + 25} className="placa-nombre">
           {nombre}
@@ -131,7 +144,7 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           <Ficha
             key={issue.numero}
             x={x0 + (i % columnas) * pasoX}
-            y={y0 + Math.floor(i / columnas) * pasoY}
+            y={y0 + Math.floor(i / columnas) * PASO_Y_FICHA}
             issue={issue}
             repo={repo}
             color={color}
@@ -139,7 +152,7 @@ export function Linea({ entradas, repo, estados, trabajando, enVivo = false, lec
           />
         ))}
         {resto > 0 && (
-          <text x={x0 + 2} y={y0 + filasResto * pasoY + 14} className="resto">
+          <text x={x0 + 2} y={y0 + filasResto * PASO_Y_FICHA + BASE_RESTO} className="resto">
             +{resto}
           </text>
         )}

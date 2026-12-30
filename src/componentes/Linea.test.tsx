@@ -94,7 +94,7 @@ test('sin entradas todo está a 0 y sin ejecuciones', () => {
 
 test('la pista usa un degradado con los colores en orden y cada estación tiene borde y punto', () => {
   const { container } = render(<Linea entradas={[]} repo={REPO} />);
-  const stops = [...container.querySelectorAll('linearGradient stop')].map((s) => s.getAttribute('stop-color'));
+  const stops = [...container.querySelectorAll('#gradiente-pista stop')].map((s) => s.getAttribute('stop-color'));
   expect(stops).toEqual(['#8b7cff', '#93a3c4', '#38bdf8', '#fbbf24', '#e879f9', '#2dd4bf', '#4ade80']);
   expect(screen.getByTestId('pista').getAttribute('stroke')).toMatch(/^url\(#/);
   const grupo = screen.getByRole('group', { name: /^Estación Revisar/ });
@@ -132,6 +132,25 @@ test('las estaciones con issues llevan placa activa y las vacías placa vacía',
   expect(placa(/^Rama Bloqueada/).classList.contains('placa-activa')).toBe(true);
   expect(placa(/^Estación Hecha/).classList.contains('placa-vacia')).toBe(true);
   expect(placa(/^Estación Hecha/).classList.contains('placa-activa')).toBe(false);
+});
+
+test.each([false, true])('cada placa es de vidrio de su color y solo con issues lleva esquinas (vertical: %s)', (vertical) => {
+  falsoMatchMedia(vertical);
+  const { container } = render(<Linea entradas={ENTRADAS} repo={REPO} />);
+  for (const g of screen.getAllByRole('group', { name: /^(Estación|Rama) / })) {
+    const [placa, vidrio] = g.querySelectorAll('polygon');
+    const degradado = container.querySelector(vidrio!.getAttribute('fill')!.slice(4, -1))!;
+    const colores = [...degradado.querySelectorAll('stop')].map((s) => s.getAttribute('stop-color'));
+    expect(colores).toEqual(Array(3).fill(placa!.getAttribute('stroke')));
+    expect(g.querySelector('.esquinas-placa') !== null).toBe(!g.getAttribute('aria-label')!.endsWith(': 0 issues'));
+  }
+});
+
+test('cada núcleo usa el hexágono de vidrio, activo solo al trabajar', () => {
+  render(<Linea entradas={ENTRADAS} repo={REPO} trabajando={new Set(['revisor'])} />);
+  const halo = (n: RegExp) => screen.getByRole('group', { name: n }).querySelector('.hexagono-halo')!;
+  expect(halo(/^Agente Revisor/).classList.contains('hexagono-halo-activo')).toBe(true);
+  expect(halo(/^Agente Puerta/).classList.contains('hexagono-halo-activo')).toBe(false);
 });
 
 test.each([false, true])('los enlaces a Bloqueada y En pausa van a trazo discontinuo (vertical: %s)', (vertical) => {

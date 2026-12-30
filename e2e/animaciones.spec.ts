@@ -62,8 +62,8 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
-  // 3 previas + escena (1 giro, 2 latidos, 10 circuitos, 46 partículas) + 1 luz (Revisor) + 3 hexágonos
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(66);
+  // 3 previas + escena (1 giro, 2 latidos, 10 circuitos, 46 partículas) + 1 luz (Revisor) + 4 hexágonos
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(67);
   const laten = await page.evaluate(() =>
     [...document.querySelectorAll('.tarjeta-agentes li')].map(
       (li) => li.querySelector('.hexagono-halo')!.getAnimations().length,

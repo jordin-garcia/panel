@@ -24,6 +24,19 @@ test('las ramas van debajo de la pista y los núcleos encima', () => {
   for (const n of d.nucleos) expect(n.y).toBeLessThan(d.estaciones[0]!.y);
 });
 
+test.each([
+  ['una ficha en las cuatro', { implementar: 1, aprobar: 1, bloqueada: 1, pausa: 1 }, 285, 393],
+  ['nada', {}, 285, 365],
+  ['16 en Implementar', { implementar: 16, bloqueada: 1 }, 356, 464],
+  ['18 en Aprobar', { aprobar: 18 }, 356, 436],
+  ['18 en Hecha', { hecha: 18 }, 285, 365],
+  ['18 en Bloqueada', { bloqueada: 18 }, 285, 511],
+])('en horizontal, con %s, las ramas y el alto se ajustan', (_, fichas, yRamas, alto) => {
+  const d = disposicionDeLinea('horizontal', fichas);
+  expect(d.ramas.map((r) => r.y)).toEqual([yRamas, yRamas]);
+  expect(d.alto).toBe(alto);
+});
+
 test('en vertical las siete estaciones comparten x y su y crece', () => {
   const { estaciones } = disposicionDeLinea('vertical');
   expect(estaciones).toHaveLength(7);
