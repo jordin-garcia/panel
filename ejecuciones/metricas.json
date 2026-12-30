@@ -9,14 +9,14 @@
     "problemasTrasMerge": 0,
     "cupo": {
       "cincoHoras": {
-        "mediciones": 129,
-        "media": 0.234,
+        "mediciones": 130,
+        "media": 0.2355,
         "maximo": 0.52
       },
       "sieteDias": {
-        "mediciones": 129,
-        "media": 0.1626,
-        "maximo": 0.27
+        "mediciones": 130,
+        "media": 0.1635,
+        "maximo": 0.28
       }
     }
   },
