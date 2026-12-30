@@ -1,8 +1,27 @@
 import { expect, test } from 'vitest';
-import { calcularGrafica } from './graficaCosto';
+import { calcularCurva, calcularGrafica } from './graficaCosto';
 
 const issues = (n: number, total: number) =>
   Array.from({ length: n }, (_, k) => ({ numero: n - k, total, revisor: 0, nombre: '', grupos: [] }));
+const conCostos = (...totales: number[]) =>
+  totales.map((total, k) => ({ numero: k + 1, total, revisor: 0, nombre: '', grupos: [] })).reverse();
+
+test.each([0, 1])('la curva no existe con %s issues', (n) => {
+  expect(calcularCurva(issues(n, 1))).toBeNull();
+});
+
+test('la curva acumula del número más bajo al más alto, con alturas proporcionales', () => {
+  const curva = calcularCurva(conCostos(1, 2, 3))!;
+  expect(curva.map((v) => v.numero)).toEqual([1, 2, 3]);
+  expect(curva.map((v) => v.x)).toEqual([0, 52, 104]);
+  const alturas = curva.map((v) => 50 - v.y);
+  expect(alturas[1]! / alturas[0]!).toBeCloseTo(3);
+  expect(alturas[2]! / alturas[0]!).toBeCloseTo(6);
+});
+
+test('con todos los costos a 0 la curva va por la base, sin NaN', () => {
+  expect(calcularCurva(conCostos(0, 0))!.map((v) => v.y)).toEqual([50, 50]);
+});
 
 test.each([0, 0.02, 1.9, 350])('con máximo %s hay de 3 a 6 marcas distintas que lo cubren', (max) => {
   const { marcas } = calcularGrafica(issues(2, max));

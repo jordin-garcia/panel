@@ -38,9 +38,30 @@
   overflow: visible;
 }
 
+.cifra-clave-curva {
+  display: none;
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
 @media (min-width: 720px) {
-  .cifra-clave-hexagono {
+  .cifra-clave-hexagono,
+  .cifra-clave-curva {
     display: block;
+  }
+
+  /* La cifra conserva el ancho de su palabra más larga y la curva se encoge en lo que sobra. */
+  .cifra-clave:has(.cifra-clave-curva) {
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, 108px);
+    column-gap: 0.5rem;
+  }
+
+  .cifra-clave:has(.cifra-clave-curva) > .cifra-clave-valor {
+    overflow-wrap: normal;
   }
 }
 

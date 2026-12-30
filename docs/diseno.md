@@ -65,6 +65,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 - Cuatro cifras en placas, con la fuente de las cifras: cuatro columnas desde 900 px y dos por debajo.
 - Desde 720 px las tres primeras llevan un hexágono de vidrio decorativo: controles, marca de verificación y procesador. Solo el procesador se activa, si trabaja algún agente.
+- Desde 720 px «Costo estimado» lleva una curva decorativa (`aria-hidden`) con el costo acumulado por issue, del número más bajo al más alto: línea clara con halo azul, relleno en degradado y un punto al final. No aparece con menos de dos issues con costo, se encoge antes que partir la cifra y no se anima.
 
 ## Métricas
 

@@ -76,6 +76,55 @@ for (const ancho of [900, 1280]) {
   });
 }
 
+const conCurva = {
+  ...datos,
+  [INDICE]: {
+    estado: 200,
+    cuerpo: JSON.stringify(
+      [1, 2, 3].map((issue) => ({
+        issue,
+        tipo: 'tarea',
+        rol: 'revisor',
+        modelo: 'opus',
+        estadoResultante: 'factory:en-revision',
+        fin: null,
+        costoEstimadoUsd: 1234.56,
+      })),
+    ),
+  },
+};
+
+for (const [ancho, visibles] of [
+  [719, 0],
+  [720, 1],
+  [900, 1],
+  [1280, 1],
+] as const) {
+  test(`a ${ancho} px hay ${visibles} curvas visibles y la cifra no parte palabras`, async ({ page }) => {
+    await simularRed(page, conCurva);
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto('./');
+    await posiciones(page);
+    const valor = page.locator('.cifra-clave-valor').last();
+    await expect(valor).toHaveText('3703,68 USD');
+    await expect(page.locator('.cifra-clave-curva').filter({ visible: true })).toHaveCount(visibles);
+    if (ancho < 720) return;
+    const lineas = await valor.evaluate((e) =>
+      [...e.textContent!.matchAll(/\S+/g)].map((m) => {
+        const rango = document.createRange();
+        rango.setStart(e.firstChild!, m.index);
+        rango.setEnd(e.firstChild!, m.index + m[0].length);
+        return rango.getClientRects().length;
+      }),
+    );
+    expect(lineas).toEqual([1, 1]);
+    const curva = (await page.locator('.cifra-clave-curva').boundingBox())!;
+    const placa = (await page.locator('.cifra-clave').last().boundingBox())!;
+    expect(curva.width).toBeGreaterThan(20);
+    expect(curva.x + curva.width).toBeLessThanOrEqual(placa.x + placa.width);
+  });
+}
+
 test('a 320 px no hay desplazamiento horizontal', async ({ page }) => {
   await simularRed(page, datos);
   await page.setViewportSize({ width: 320, height: 800 });
