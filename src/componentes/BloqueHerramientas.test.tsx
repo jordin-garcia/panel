@@ -29,6 +29,16 @@ test('orden por usos y barras en proporción, aria-hidden', () => {
   barras.forEach((b) => expect(b.getAttribute('aria-hidden')).toBe('true'));
 });
 
+test('cada barra va sobre su pista, oculta, y un tramo de 0 no se dibuja', () => {
+  const { container } = render(
+    <BloqueHerramientas entradas={[e('planificador', { Read: 0 }), e('revisor', { Read: 4 })]} />,
+  );
+  const pista = container.querySelector('.barra-apilada')!.parentElement!;
+  expect(pista.className).toBe('pista-seg');
+  expect(pista.getAttribute('aria-hidden')).toBe('true');
+  expect(container.querySelectorAll('.barra-tramo')).toHaveLength(1);
+});
+
 test('reparto escrito por agente', () => {
   render(
     <BloqueHerramientas

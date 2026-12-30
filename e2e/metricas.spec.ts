@@ -33,8 +33,8 @@ const datos = {
   },
 };
 
-async function abrir(page: Page, ancho: number) {
-  await simularRed(page, datos);
+async function abrir(page: Page, ancho: number, red = datos) {
+  await simularRed(page, red);
   await page.setViewportSize({ width: ancho, height: 900 });
   await page.goto('./');
   await expect(page.getByText('Todavía no cumple el criterio para proponer la aprobación delegada.')).toBeVisible();
@@ -106,6 +106,47 @@ for (const [ancho, columnas] of [[1200, 2], [1199, 1]] as const) {
     await abrir(page, ancho);
     const equis = await page.locator('.barras-costo .barra-issue').evaluateAll((b) => b.map((e) => e.getBoundingClientRect().x));
     expect(new Set(equis).size).toBe(columnas);
+  });
+}
+
+test('a 390 px las barras miden 10 px sobre una pista entera y los tramos pequeños se ven', async ({ page }) => {
+  const uso = (rol: string, Read: number, Bash = 0) => ({ ...entradas[0]!, rol, herramientas: { Read, Bash } });
+  const pocas = [uso('planificador', 11, 633), uso('implementador', 3), uso('revisor', 5)];
+  await abrir(page, 390, { ...datos, [`${BASE}/indice.json`]: { estado: 200, cuerpo: JSON.stringify(pocas) } });
+  const barras = await page.locator('.bloque-herramientas .pista-seg').evaluateAll((pistas) =>
+    pistas.map((p) => ({
+      alto: p.getBoundingClientRect().height,
+      sobra: p.parentElement!.clientWidth - p.getBoundingClientRect().width,
+      parte: p.firstElementChild!.getBoundingClientRect().width / p.getBoundingClientRect().width,
+      tramos: [...p.querySelectorAll('.barra-tramo')].map((t) => ({
+        ...t.getBoundingClientRect().toJSON(),
+        trama: getComputedStyle(t).backgroundImage,
+      })),
+    })),
+  );
+  expect(barras).toHaveLength(2);
+  for (const b of barras) {
+    expect([b.alto, b.sobra]).toEqual([10, 0]);
+    for (const t of b.tramos) expect([t.height, t.trama]).toEqual([10, 'none']);
+  }
+  expect(barras[0]!.parte).toBeCloseTo(1, 2);
+  const chicos = barras[1]!.tramos;
+  expect(chicos).toHaveLength(3);
+  for (const [k, t] of chicos.entries()) {
+    expect(t.width).toBeGreaterThanOrEqual(2);
+    if (k) expect(t.left - chicos[k - 1]!.right).toBeCloseTo(2, 1);
+  }
+});
+
+for (const minimo of [0, 50, 90, 99.5, 100]) {
+  test(`a 320 px el texto del mínimo ${minimo} cabe en el medidor`, async ({ page }) => {
+    const criterio = { ...JSON.parse(datos[`${BASE}/metricas.json`].cuerpo).criterio, minimoPorcentaje: minimo };
+    await abrir(page, 320, { ...datos, [`${BASE}/metricas.json`]: { estado: 200, cuerpo: JSON.stringify({ criterio }) } });
+    const medidor = (await page.locator('.medidor-delegacion').boundingBox())!;
+    const texto = (await page.locator('.medidor-minimo').boundingBox())!;
+    expect(texto.x).toBeGreaterThanOrEqual(medidor.x);
+    expect(texto.y).toBeGreaterThanOrEqual(medidor.y);
+    expect(texto.x + texto.width).toBeLessThanOrEqual(medidor.x + medidor.width);
   });
 }
 

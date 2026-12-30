@@ -46,7 +46,8 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 | Borde de tarjeta | `#16386a` |
 | Placa elevada | `rgba(26, 38, 66, 0.85)` |
 | Placa opaca (línea) | `#111a31` |
-| Pista (línea y barras de delegación) | `#1f2c4b` |
+| Pista de la línea | `#1f2c4b` |
+| Pista de las barras (trama inclinada) | `#123461` sobre `#0a2146` |
 | Borde de botones e insignias | `#27385e` |
 | Brillo (acento) | `#8cc4ff` |
 | Acento naranja | `#ff8a3d` |
@@ -70,7 +71,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 ## Métricas
 
 - «Costo», «Herramientas» y «Delegación» son tarjetas (placas de vidrio) con un `h3`: una columna por debajo de 720 px, dos iguales desde 720 px y en proporción 1,25 a 1 desde 1200 px.
-- «Delegación» lleva un medidor semicircular (arco de fondo, arco del valor en degradado del azul al naranja, marca del mínimo, porcentaje en el centro y señal verde cuando se cumple), decorativo y con `aria-hidden`; el porcentaje también está en texto.
+- «Delegación» lleva un medidor semicircular (arco de fondo, arco del valor en degradado del azul al naranja, escala cada 5 %, aguja en el porcentaje, marca blanca del mínimo con su texto «mín. N %», porcentaje bajo el eje y arco verde cuando se cumple), decorativo y con `aria-hidden`; el porcentaje y el mínimo también están en texto.
 - La gráfica de costo muestra todos los issues con costo, por número ascendente: el total en `#e3f6ff` con halo azul y relleno tenue, y la parte del Revisor en `#fbbf24` (las especificaciones no tienen punto en ella), con leyenda en texto. Lleva eje en USD y números de issue; su alto y los números visibles dependen de su ancho (container query, 560 px). Marca el issue más caro, con número y costo, y el último. Las donas muestran el costo por agente (con el total en el centro) y el avance (hechas, en proceso y detenidas). Las dos usan el componente `Dona`: segmentos separados con degradado, brillo y borde claro, dentro de un anillo exterior punteado; un solo valor cierra el anillo y, sin valores, queda la pista. Todos estos gráficos son decorativos.
 - La gráfica de costo se recorre con ratón, toque o flechas (recibe el foco; Escape cierra): una línea vertical marca el issue más cercano y un recuadro (`role="status"`) dice su nombre, total y parte del Revisor. Debajo, un desplegable tiene la tabla con todos los issues. Desde 1200 px, la lista de los 15 más recientes va en dos columnas.
 
@@ -117,6 +118,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 - Las barras apiladas se hacen con HTML y CSS, sin animación, y son decorativas (`aria-hidden`): todo dato que muestran está también en texto a la vista.
 - Un tramo por agente, en el orden Planificador, Implementador, Revisor, Otros, con el color del agente. Otros usa `#93a3c4`, el color de En cola (no el texto tenue de la paleta, `#9aabc9`).
-- Entre tramos hay 2 px de separación.
+- Las barras de costo, herramientas y delegación miden 10 px de alto, con brillo y extremo final redondeado, sobre una pista oscura con trama inclinada que ocupa todo el ancho. La trama va solo en la pista.
+- Entre tramos hay 2 px de separación. Un tramo con valor mide 2 px o más; uno de 0 no se dibuja.
 - Empiezan en cero y van en proporción: la barra más larga es la del valor mayor de las que se ven (100 %) y las demás miden su parte de él.
 - Las cifras llevan la fuente de las cifras; el texto usa los colores de texto, nunca el color del agente.

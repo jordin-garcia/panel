@@ -132,6 +132,37 @@ test.each([
   expect(medio('y1', 'y2')).toBeCloseTo(y, 0);
 });
 
+test.each([
+  [0, 20, 60],
+  [63.8, 76.78, 23.69],
+  [100, 100, 60],
+  [150, 100, 60],
+])('la aguja con %s apunta a su ángulo', (porcentaje, x, y) => {
+  const { container } = render(<BloqueDelegacion resultado={ok({ ...EJEMPLO, porcentaje })} />);
+  const d = container.querySelector('.medidor-aguja')!.getAttribute('d')!;
+  const punta = d.split('L')[1]!.trim().split(' ').map(Number);
+  expect(punta[0]).toBeCloseTo(x, 1);
+  expect(punta[1]).toBeCloseTo(y, 1);
+});
+
+test.each([
+  [0, 'mín. 0 %', 'end'],
+  [50, 'mín. 50 %', 'middle'],
+  [90, 'mín. 90 %', 'start'],
+])('la marca del mínimo %s lleva su texto hacia fuera del arco', (minimoPorcentaje, texto, ancla) => {
+  const { container } = render(<BloqueDelegacion resultado={ok({ ...EJEMPLO, minimoPorcentaje })} />);
+  const rotulo = container.querySelector('.medidor-minimo')!;
+  expect(rotulo.textContent).toBe(texto);
+  expect(rotulo.getAttribute('text-anchor')).toBe(ancla);
+});
+
+test('el medidor lleva escala y la barra sin valor no dibuja relleno', () => {
+  const { container } = render(<BloqueDelegacion resultado={ok({ ...EJEMPLO, tareasRiesgoBajo: 0 })} />);
+  expect(container.querySelectorAll('.medidor-escala')).toHaveLength(21);
+  expect(container.querySelectorAll('.barra-delegacion.pista-seg')).toHaveLength(2);
+  expect(container.querySelectorAll('.barra-delegacion-relleno')).toHaveLength(1);
+});
+
 test('cada caso lleva su clase: veredicto, estados y arco', () => {
   const { container, rerender } = render(<BloqueDelegacion resultado={ok(EJEMPLO)} />);
   const veredicto = container.querySelector('.veredicto')!;
