@@ -1,0 +1,34 @@
+{
+  "proyecto": "jordin-garcia/panel",
+  "issue": 88,
+  "tipo": "especificacion",
+  "rol": "planificador",
+  "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/52669035290/attempts/1",
+  "modelo": "opus",
+  "inicio": "2026-12-30T03:13:19.054Z",
+  "fin": "2026-12-30T03:17:56.076Z",
+  "duracionSeg": 277,
+  "resultado": "termino",
+  "estadoResultante": "factory:plan-propuesto",
+  "turnos": 65,
+  "costoEstimadoUsd": 1.841795,
+  "herramientas": {
+    "Read": 58,
+    "Glob": 2,
+    "Grep": 3,
+    "StructuredOutput": 1
+  },
+  "permisosDenegados": [],
+  "datos": {
+    "cupo": {
+      "cincoHoras": 0.13,
+      "sieteDias": 0.25,
+      "reiniciaCincoHoras": "2026-12-30T05:50:00.000Z",
+      "reiniciaSieteDias": "2026-12-31T10:00:00.000Z",
+      "rechazado": false
+    },
+    "modelos": [
+      "claude-opus-5-6"
+    ]
+  }
+}

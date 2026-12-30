@@ -6,7 +6,19 @@
     "costoEstimadoPorTareaUsd": 0.8951,
     "turnosPorTarea": 46.81,
     "pausasPorCupo": 0,
-    "problemasTrasMerge": 0
+    "problemasTrasMerge": 0,
+    "cupo": {
+      "cincoHoras": {
+        "mediciones": 117,
+        "media": 0.2256,
+        "maximo": 0.52
+      },
+      "sieteDias": {
+        "mediciones": 117,
+        "media": 0.1521,
+        "maximo": 0.25
+      }
+    }
   },
   "criterio": {
     "tareasRiesgoBajo": 36,
