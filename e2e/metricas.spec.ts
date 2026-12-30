@@ -64,14 +64,50 @@ test('los números de la gráfica de costo se leen, no se solapan y dependen de 
   expect(cuantos[0]!).toBeLessThan(cuantos[3]!);
 });
 
-test('a 320 px no hay desplazamiento horizontal con las métricas', async ({ page }) => {
-  await abrir(page, 320);
-  const { scroll, cliente } = await page.evaluate(() => ({
-    scroll: document.documentElement.scrollWidth,
-    cliente: document.documentElement.clientWidth,
-  }));
-  expect(scroll).toBeLessThanOrEqual(cliente);
+for (const ancho of [320, 390, 768, 1024, 1440]) {
+  test(`a ${ancho} px no hay desplazamiento horizontal, tampoco con la tabla abierta`, async ({ page }) => {
+    await abrir(page, ancho);
+    const sobra = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(await sobra()).toBeLessThanOrEqual(0);
+    await page.getByText('Ver los 16 issues en una tabla').click();
+    await expect(page.getByRole('table')).toBeVisible();
+    expect(await sobra()).toBeLessThanOrEqual(0);
+  });
+}
+
+for (const ancho of [320, 390]) {
+  test(`a ${ancho} px el recuadro queda dentro de la tarjeta`, async ({ page }) => {
+    await abrir(page, ancho);
+    await page.getByRole('group', { name: /Costo por issue/ }).focus();
+    const recuadro = page.locator('.globo');
+    const tarjeta = (await page.locator('.bloque-costo').boundingBox())!;
+    // Del último al central (#9) y al primero (#1).
+    for (const [pulsaciones, numero] of [[0, 16], [7, 9], [8, 1]] as const) {
+      for (let k = 0; k < pulsaciones; k++) await page.keyboard.press('ArrowLeft');
+      await expect(recuadro).toContainText(`Tarea #${numero}`);
+      const caja = (await recuadro.boundingBox())!;
+      expect(caja.x).toBeGreaterThanOrEqual(tarjeta.x);
+      expect(caja.x + caja.width).toBeLessThanOrEqual(tarjeta.x + tarjeta.width);
+    }
+  });
+}
+
+test.describe('con pantalla táctil', () => {
+  test.use({ hasTouch: true });
+  test('un toque abre el recuadro y no se cierra al levantar el dedo', async ({ page }) => {
+    await abrir(page, 390);
+    await page.locator('.grafico-linea').tap();
+    await expect(page.locator('.globo')).toContainText('Tarea #');
+  });
 });
+
+for (const [ancho, columnas] of [[1200, 2], [1199, 1]] as const) {
+  test(`a ${ancho} px la lista de costo tiene ${columnas} columnas`, async ({ page }) => {
+    await abrir(page, ancho);
+    const equis = await page.locator('.barras-costo .barra-issue').evaluateAll((b) => b.map((e) => e.getBoundingClientRect().x));
+    expect(new Set(equis).size).toBe(columnas);
+  });
+}
 
 test('a 1280 px Costo queda a la izquierda de Herramientas y Delegación', async ({ page }) => {
   const c = await abrir(page, 1280);

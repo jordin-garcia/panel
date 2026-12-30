@@ -1,6 +1,7 @@
+import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { COLORES } from '../logica/colores';
 import { formatearImporte,type CostoIssue } from '../logica/costos';
-import { calcularGrafica, trazo, type Vertice } from '../logica/graficaCosto';
+import { calcularGrafica, indiceCercano, trazo, type Vertice } from '../logica/graficaCosto';
 
 const TOTAL = '#e3f6ff';
 const LEYENDA = [['Total por issue, en USD', TOTAL], ['Parte del Revisor', COLORES.revisar]] as const;
@@ -11,13 +12,44 @@ function Punto({ en, color }: { en: Vertice; color: string }) {
 
 export function GraficaCosto({ issues }: { issues: CostoIssue[] }) {
   const { total, revisor, marcas, numeros } = calcularGrafica(issues);
+  const [elegido, setElegido] = useState<number | null>(null);
+  const svg = useRef<SVGSVGElement>(null);
+  const fin = total.length - 1;
+  // Un refresco puede dejar menos issues que antes.
+  const indice = elegido === null ? null : Math.min(elegido, fin);
+  const marcado = indice === null ? undefined : total[indice];
+  const issue = issues.find((i) => i.numero === marcado?.numero);
+  const apuntar = (e: PointerEvent) => {
+    const { left, width } = svg.current!.getBoundingClientRect();
+    setElegido(indiceCercano(width ? (e.clientX - left) / width : 0, total.length));
+  };
+  const teclear = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') setElegido(null);
+    const paso = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!paso) return;
+    e.preventDefault();
+    setElegido(indice === null ? fin : Math.max(0, Math.min(fin, indice + paso)));
+  };
   const ultimo = total.at(-1);
   if (!ultimo) return null;
   const caro = total.reduce((a, b) => (b.valor > a.valor ? b : a));
   const izquierda = caro.x <= 50;
   return (
     <div className="grafica-costo">
-      <svg className="grafico-linea" aria-hidden="true" focusable="false">
+      {/* El toque enfoca después de elegir: el foco solo elige el último si no hay ninguno. */}
+      <div
+        className="caja-costo"
+        role="group"
+        aria-label="Costo por issue. Con las flechas se recorre; todos los valores están en la tabla de debajo."
+        tabIndex={0}
+        onFocus={() => setElegido((k) => k ?? fin)}
+        onBlur={() => setElegido(null)}
+        onKeyDown={teclear}
+        onPointerDown={apuntar}
+        onPointerMove={apuntar}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setElegido(null)}
+      >
+      <svg ref={svg} className="grafico-linea" aria-hidden="true" focusable="false">
         {marcas.map((m) => (
           <g key={m.texto}>
             <line className="guia-costo" x1="0" x2="100%" y1={`${m.y}%`} y2={`${m.y}%`} />
@@ -44,7 +76,31 @@ export function GraficaCosto({ issues }: { issues: CostoIssue[] }) {
           dx={izquierda ? 8 : -8} textAnchor={izquierda ? 'start' : 'end'}>
           #{caro.numero} · {formatearImporte(caro.valor)}
         </text>
+        {marcado && <line className="mira" x1={`${marcado.x}%`} x2={`${marcado.x}%`} y1="0" y2="100%" />}
       </svg>
+        {/* Siempre presente para que se anuncie; se desplaza en proporción y así no se sale de la caja. */}
+        <div
+          className="globo"
+          role="status"
+          style={marcado && { left: `${marcado.x}%`, transform: `translateX(-${marcado.x}%)` }}
+        >
+          {issue && (
+            <>
+              <div>{issue.nombre}</div>
+              <div>
+                <span className="muestra" aria-hidden="true" style={{ background: TOTAL }} />
+                <strong className="cifras">{formatearImporte(issue.total)} USD</strong> Total
+              </div>
+              {issue.revisor !== null && (
+                <div>
+                  <span className="muestra" aria-hidden="true" style={{ background: COLORES.revisar }} />
+                  <strong className="cifras">{formatearImporte(issue.revisor)} USD</strong> Revisor
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      </div>
       <p className="ley-grafica">
         {LEYENDA.map(([texto, color]) => (
           <span key={texto}>
