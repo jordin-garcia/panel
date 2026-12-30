@@ -18,34 +18,67 @@
   margin: 0;
   padding: 0;
 }
-.leyenda-costo {
+.leyenda-costo,
+.ley-grafica {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
 }
+.grafica-costo { container-type: inline-size; }
+/* Los márgenes dejan sitio a las etiquetas, que no se escalan con la gráfica. */
 .grafico-linea {
   display: block;
-  width: 100%;
-  height: auto;
-  margin: 8px 0;
+  width: calc(100% - 60px);
+  height: 170px;
+  margin: 20px 16px 28px 44px;
   overflow: visible;
+}
+.grafico-linea text {
+  fill: var(--tenue);
+  font-size: 12px;
+}
+.grafico-linea .fino {
+  display: none;
+}
+@container (min-width: 560px) {
+  .grafico-linea {
+    height: 240px;
+  }
+  .grafico-linea .fino {
+    display: inline;
+  }
+}
+.grafico-linea .maximo-costo {
+  fill: var(--texto);
+  font-weight: 600;
+  stroke: #030c20;
+  stroke-width: 3px;
+  paint-order: stroke;
 }
 .guia-costo {
   stroke: rgba(154, 171, 201, 0.18);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
-.linea-costo {
-  stroke: #3b9cff;
+.area-costo {
+  fill: rgba(30, 167, 255, 0.15);
+}
+.halo-total,
+.linea-total,
+.linea-revisor {
+  fill: none;
+  stroke: #e3f6ff;
   stroke-width: 2;
   stroke-linejoin: round;
+  stroke-linecap: round;
   vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 4px #3b9cff);
 }
-.punto-costo {
-  fill: #0b1426;
-  stroke: #7cc0ff;
-  stroke-width: 1.5;
+.halo-total {
+  stroke: rgba(30, 167, 255, 0.45);
+  stroke-width: 7;
+}
+.linea-revisor {
+  stroke: #fbbf24;
 }
 .reparto-costo {
   display: flex;
