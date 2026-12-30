@@ -1,5 +1,5 @@
 :root {
-  --fondo: #030814;
+  --fondo: #01040c;
   --texto: #e6edf9;
   --tenue: #9aabc9;
   --placa: rgba(6, 14, 32, 0.78);
@@ -8,10 +8,9 @@
   --neon: rgba(56, 140, 255, 0.85);
   --rotulo: #9fd0ff;
   --acento: #ff8a3d;
-  --bisel: 12px;
-  --halo: 14px;
   --brillo: #8cc4ff;
-  --sombra-brillo: 0 0 0 1px rgba(140, 196, 255, 0.06) inset, 0 0 12px rgba(47, 125, 255, 0.35);
+  --borde-tarjeta: #16386a;
+  --sombra-brillo: inset 0 1px 0 rgba(130, 200, 255, 0.14), 0 0 26px rgba(0, 70, 160, 0.16);
   --error: #ffb4b4;
   --fuente-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --fuente-cifras: Bahnschrift, "DIN Alternate", "Roboto Condensed", system-ui, sans-serif;
@@ -25,11 +24,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--fondo);
-  background-image:
-    radial-gradient(ellipse 55% 45% at 50% 45%, rgba(47, 125, 255, 0.22), transparent 70%),
-    linear-gradient(rgba(140, 196, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(140, 196, 255, 0.04) 1px, transparent 1px);
-  background-size: 100% 100%, 32px 32px, 32px 32px;
+  background-image: radial-gradient(ellipse 70% 700px at 50% 560px, #07275a 0, rgba(3, 12, 32, 0.6) 60%, transparent 100%);
   color: var(--texto);
   font-family: var(--fuente-texto);
 }
@@ -64,7 +59,7 @@ h3 {
 
 main {
   min-width: 0;
-  max-width: 72rem;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 1rem;
 }
@@ -83,77 +78,11 @@ section,
 .estado-vacio,
 .estado-error {
   position: relative;
-  --color-borde: var(--neon);
-  /* El clip-path corta el borde en los biseles: se redibuja con un degradado por esquina. */
-  background:
-    linear-gradient(135deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) top left / var(--bisel) var(--bisel),
-    linear-gradient(225deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) top right / var(--bisel) var(--bisel),
-    linear-gradient(315deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) bottom right / var(--bisel) var(--bisel),
-    linear-gradient(45deg, transparent 50%, var(--color-borde) 50% calc(50% + 1px), transparent calc(50% + 1px)) bottom left / var(--bisel) var(--bisel),
-    var(--placa);
-  background-repeat: no-repeat;
-  background-origin: border-box;
-  border: 1px solid var(--color-borde);
-  border-radius: 0;
+  background: linear-gradient(160deg, rgba(11, 29, 60, 0.82), rgba(3, 9, 24, 0.92));
+  border: 1px solid var(--borde-tarjeta);
+  border-radius: 10px;
   padding: 1rem;
   box-shadow: var(--sombra-brillo);
-  /* Esquinas biseladas; el polígono sale por los lados para no recortar el brillo. */
-  clip-path: polygon(
-    var(--bisel) calc(-1 * var(--halo)),
-    calc(100% - var(--bisel)) calc(-1 * var(--halo)),
-    calc(100% - var(--bisel)) 0,
-    100% var(--bisel),
-    calc(100% + var(--halo)) var(--bisel),
-    calc(100% + var(--halo)) calc(100% - var(--bisel)),
-    100% calc(100% - var(--bisel)),
-    calc(100% - var(--bisel)) 100%,
-    calc(100% - var(--bisel)) calc(100% + var(--halo)),
-    var(--bisel) calc(100% + var(--halo)),
-    var(--bisel) 100%,
-    0 calc(100% - var(--bisel)),
-    calc(-1 * var(--halo)) calc(100% - var(--bisel)),
-    calc(-1 * var(--halo)) var(--bisel),
-    0 var(--bisel),
-    var(--bisel) 0
-  );
-}
-
-section::before,
-.placa-vidrio::before,
-.estado-carga::before,
-.estado-vacio::before,
-.estado-error::before,
-section::after,
-.placa-vidrio::after,
-.estado-carga::after,
-.estado-vacio::after,
-.estado-error::after {
-  content: '';
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border: 0 solid var(--rotulo);
-  pointer-events: none;
-}
-
-section::before,
-.placa-vidrio::before,
-.estado-carga::before,
-.estado-vacio::before,
-.estado-error::before {
-  top: 6px;
-  left: 6px;
-  border-width: 2px 0 0 2px;
-}
-
-section::after,
-.placa-vidrio::after,
-.estado-carga::after,
-.estado-vacio::after,
-.estado-error::after {
-  right: 6px;
-  bottom: 6px;
-  border-width: 0 2px 2px 0;
 }
 
 h2 {
@@ -225,7 +154,7 @@ button[aria-pressed='true'] {
 }
 
 .estado-error {
-  --color-borde: #ff7b7b;
+  border-color: #ff7b7b;
   box-shadow: 0 0 12px rgba(255, 123, 123, 0.35);
   color: var(--error);
 }

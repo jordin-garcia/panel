@@ -22,7 +22,7 @@ const NARANJA = '#ff8a3d';
 
 export function Orquestador({ modelos, trabajando, enVivo }: Props) {
   return (
-    <div className="placa-vidrio orquestador">
+    <div className="orquestador">
       <svg viewBox="0 0 640 480" width="100%" aria-hidden="true" focusable="false">
         <defs>
           <radialGradient id="orq-esfera" cx="40%" cy="35%" r="70%">

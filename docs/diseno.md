@@ -9,11 +9,11 @@
 
 ## Identidad
 
-El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico. El fondo es casi negro y lleva un detalle: un resplandor azul arriba y una rejilla fina de 32 px. Las secciones y bloques son placas de vidrio: fondo translúcido, borde fino y un brillo interior suave. Los acentos de neón usan el color de cada agente y estación (ver «Color y significado»); los colores de significado no cambian.
+El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico. El fondo es casi negro y lleva un detalle: un resplandor azul centrado a 560 px del borde superior. Las secciones y bloques son placas de vidrio: fondo translúcido en degradado, borde fino y un brillo tenue. La página y la cabecera miden 1440 px como mucho. Los acentos de neón usan el color de cada agente y estación (ver «Color y significado»); los colores de significado no cambian.
 
 ## Estilo HUD
 
-- Las tarjetas son placas biseladas (esquinas cortadas) con borde de neón azul y corchetes en las esquinas.
+- Las tarjetas tienen las esquinas redondeadas (10 px), borde `#16386a`, fondo en degradado y brillo tenue. El estado de error lleva el borde rojo y el vacío, discontinuo. El orquestador y el contenedor de Métricas no llevan tarjeta.
 - Los rótulos son técnicos: mayúsculas, letra pequeña y espaciado ancho, en el color `--rotulo`.
 - El acento naranja `#ff8a3d` marca lo detenido y los iconos de la barra inferior.
 
@@ -22,7 +22,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 - **Orquestador:** núcleo central con anillos, y líneas hacia los cinco agentes; las de los agentes activos llevan luz.
 - **«Agentes»:** tarjeta con los cinco roles y si trabajan.
 - **«Avance»:** dona de hechas, en proceso y detenidas, con el porcentaje de hechas y una leyenda en texto.
-- En escritorio van en tres columnas (Agentes, Orquestador, Avance); desde 720 px el orquestador ocupa toda la fila y por debajo todo se apila.
+- Desde 1200 px van en tres columnas centradas en vertical (Agentes 300 px, Orquestador el resto, Avance 300 px); desde 720 px el orquestador ocupa toda la fila y por debajo todo se apila.
 
 ## Gráficos
 
@@ -31,7 +31,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Barra inferior
 
-- Va al final de la página, tras Métricas, y solo si hay proyecto elegido. Es una lista («Estado del panel») de cinco tarjetas biseladas: «Fuente de datos» (GitHub), «Refresco» (cada 3 minutos), «Zona horaria» (UTC-6), «Proyecto» (el elegido) y «Agentes» (5 roles).
+- Va al final de la página, tras Métricas, y solo si hay proyecto elegido. Es una lista («Estado del panel») de cinco tarjetas: «Fuente de datos» (GitHub), «Refresco» (cada 3 minutos), «Zona horaria» (UTC-6), «Proyecto» (el elegido) y «Agentes» (5 roles).
 - Cada tarjeta lleva un icono decorativo (`aria-hidden`) en un hexágono y dos líneas: rótulo y valor. Los textos son estáticos.
 - Ocupa todo el ancho y las tarjetas saltan de fila (`flex-wrap`): a 320 px hay dos o más filas, sin desplazamiento horizontal. No lleva animaciones.
 
@@ -39,12 +39,15 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 | Uso | Valor |
 | --- | --- |
-| Fondo | `#05080f` |
-| Placa (vidrio) | `rgba(15, 23, 42, 0.72)` |
+| Fondo | `#01040c` |
+| Resplandor del fondo | `#07275a` → `rgba(3, 12, 32, 0.6)` |
+| Placa (vidrio) | `rgba(11, 29, 60, 0.82)` → `rgba(3, 9, 24, 0.92)` |
+| Píldora de la cabecera | `rgba(6, 14, 32, 0.78)` |
+| Borde de tarjeta | `#16386a` |
 | Placa elevada | `rgba(26, 38, 66, 0.85)` |
 | Placa opaca (línea) | `#111a31` |
 | Pista (línea y barras de delegación) | `#1f2c4b` |
-| Borde | `#27385e` |
+| Borde de botones e insignias | `#27385e` |
 | Brillo (acento) | `#8cc4ff` |
 | Acento naranja | `#ff8a3d` |
 | Texto | `#e6edf9` |
@@ -64,7 +67,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Métricas
 
-- «Costo», «Herramientas» y «Delegación» son tarjetas (placas de vidrio) con un `h3`: una columna por debajo de 720 px y dos desde 720 px.
+- «Costo», «Herramientas» y «Delegación» son tarjetas (placas de vidrio) con un `h3`: una columna por debajo de 720 px, dos iguales desde 720 px y en proporción 1,25 a 1 desde 1200 px.
 - «Delegación» lleva un medidor semicircular (arco de fondo, arco del valor en degradado del azul al naranja, marca del mínimo, porcentaje en el centro y señal verde cuando se cumple), decorativo y con `aria-hidden`; el porcentaje también está en texto.
 - La línea de costo es una línea neón con brillo, relleno degradado y un punto por issue. Las donas muestran el costo por agente (con el total en el centro) y el avance (hechas, en proceso y detenidas). Todos estos gráficos son decorativos.
 

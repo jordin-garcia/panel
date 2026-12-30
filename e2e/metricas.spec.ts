@@ -59,6 +59,16 @@ test('a 1280 px Costo queda a la izquierda de Herramientas y Delegación', async
   expect(c.delegacion.y).toBeGreaterThan(c.herramientas.y);
 });
 
+for (const [ancho, proporcion] of [[1280, 1.25], [1199, 1]] as const) {
+  test(`a ${ancho} px las columnas de métricas guardan la proporción ${proporcion} a 1`, async ({ page }) => {
+    await abrir(page, ancho);
+    const [izquierda, derecha] = await page
+      .locator('.metricas')
+      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').map(parseFloat));
+    expect(izquierda! / derecha!).toBeCloseTo(proporcion, 2);
+  });
+}
+
 test('a 700 px Costo, Herramientas y Delegación van apilados en ese orden', async ({ page }) => {
   const c = await abrir(page, 700);
   expect(c.herramientas.y).toBeGreaterThan(c.costo.y);

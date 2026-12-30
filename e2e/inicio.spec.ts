@@ -21,7 +21,7 @@ test('la página de inicio muestra la planta', async ({ page }) => {
   await expect(page.getByText('IA Software Factory')).toHaveCount(1);
   await expect(page.getByText('Actualizado 05/03 a las 01:04 (UTC-6)')).toBeVisible();
   await expect(page.locator('body')).not.toContainText(/Planta de la factory|Guatemala/i, { useInnerText: true });
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(3, 8, 20)');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(1, 4, 12)');
 });
 
 test('el proyecto elegido se distingue en el selector y se puede cambiar', async ({ page }) => {
