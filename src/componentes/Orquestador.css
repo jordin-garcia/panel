@@ -11,9 +11,10 @@
 }
 
 .orq-titulo {
-  fill: #e6efff;
-  font-size: 18px;
-  letter-spacing: 0.15em;
+  fill: #49b8ff;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
 }
 
 .orq-subtitulo {
@@ -21,14 +22,15 @@
   font-size: 13px;
 }
 
-.orq-ia {
-  fill: #ffffff;
-  font-size: 32px;
+.orq-ia,
+.orq-ia-brillo {
+  fill: url(#orq-letras);
+  font-size: 70px;
   font-weight: 700;
 }
 
-.orq-plataforma {
-  stroke-width: 1.5;
+.orq-ia-brillo {
+  fill: #2cb5ff;
 }
 
 .orq-linea {
@@ -67,47 +69,44 @@
   text-transform: uppercase;
 }
 
-.orq-pildora {
-  fill: #0b1226;
-  stroke: #60a5fa;
-  stroke-opacity: 0.6;
+.orq-placa {
+  fill: #04112b;
+  stroke: #1b63b8;
+}
+
+.orq-placa-filo {
+  stroke: #43bfff;
+  stroke-width: 2;
 }
 
 .orq-estado {
   fill: #e6efff;
-  font-size: 14px;
-}
-
-.orq-puntos {
-  fill: #60a5fa;
+  font-size: 15px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
 }
 
 .orquestador {
   overflow: hidden;
 }
 
-.orq-nucleo {
+.orq-gira {
   transform-box: fill-box;
   transform-origin: center;
-  animation: orq-latido 3.5s ease-in-out infinite;
+  animation: orq-giro 140s linear infinite;
 }
 
-.orq-anillo {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: orq-giro 30s linear infinite;
+.orq-late {
+  animation: orq-latido 4s ease-in-out infinite;
 }
 
-.orq-anillo-inverso {
-  animation-direction: reverse;
+.orq-sube {
+  animation: orq-subida 3.6s linear infinite;
 }
 
-.orq-anillo-rapido {
-  animation-duration: 22s;
-}
-
-.orq-anillo-lento {
-  animation-duration: 40s;
+.orq-flu {
+  stroke-dasharray: 6 94;
+  animation: orq-recorrido 5s linear infinite;
 }
 
 .orq-luz {
@@ -119,8 +118,13 @@
 }
 
 @keyframes orq-latido {
-  0%, 100% { transform: scale(1); opacity: 0.85; }
-  50% { transform: scale(1.04); opacity: 1; }
+  50% { opacity: 0.62; }
+}
+
+@keyframes orq-subida {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-120px); opacity: 0; }
 }
 
 @keyframes orq-giro {
@@ -133,11 +137,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orq-nucleo,
-  .orq-anillo,
+  .orq-gira,
+  .orq-late,
+  .orq-sube,
+  .orq-flu,
   .orq-luz {
     animation: none;
   }
+  .orq-flu,
   .orq-luz {
     display: none;
   }
