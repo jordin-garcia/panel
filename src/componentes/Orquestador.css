@@ -53,12 +53,22 @@
   font-size: 13px;
 }
 
+.orq-nombre, .orq-modelo {
+  paint-order: stroke;
+  stroke: var(--fondo);
+  stroke-width: 4px;
+}
+
 @media (max-width: 719px) {
   .orq-nombre {
     font-size: 21px;
   }
   .orq-modelo {
     font-size: 20px;
+  }
+  .orq-al-borde {
+    text-anchor: var(--ancla);
+    transform: translateX(var(--dx));
   }
 }
 

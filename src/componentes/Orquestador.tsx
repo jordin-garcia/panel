@@ -1,4 +1,5 @@
 import './Orquestador.css';
+import type { CSSProperties } from 'react';
 import { AGENTES, type ModeloDeAgente } from '../logica/agentes';
 import { COLORES } from '../logica/colores';
 import { EscenaOrquestador, GEOMETRIA } from './EscenaOrquestador';
@@ -14,15 +15,15 @@ type Props = {
 
 const POSICIONES = new Map<string, { x: number; y: number }>(GEOMETRIA.agentes.map((a) => [a.rol, a]));
 const RAYOS = new Map<string, (typeof GEOMETRIA.rayos)[number]>(GEOMETRIA.rayos.map((r) => [r.rol, r]));
-/** Ancho aproximado de una letra del modelo con el tamaño de móvil, el mayor. */
-const ANCHO_LETRA = 12;
+/** Ancho medio aproximado de una letra del modelo con el tamaño de móvil. */
+const ANCHO_LETRA = 10.5;
 
-/** Centrado bajo el hexágono o, si no cabe, pegado al borde del svg. */
-function anclar(x: number, texto: string): { x: number; textAnchor: 'start' | 'middle' | 'end' } {
+/** Lo que en móvil no cabe centrado va al borde del svg (ver Orquestador.css). */
+function anclar(x: number, texto: string) {
   const mitad = (texto.length * ANCHO_LETRA) / 2;
-  if (x - mitad < 4) return { x: 4, textAnchor: 'start' };
-  if (x + mitad > 696) return { x: 696, textAnchor: 'end' };
-  return { x, textAnchor: 'middle' };
+  const borde = x - mitad < 4 ? (['start', 4] as const) : x + mitad > 696 ? (['end', 696] as const) : null;
+  if (!borde) return {};
+  return { className: 'orq-modelo orq-al-borde', style: { '--ancla': borde[0], '--dx': `${borde[1] - x}px` } as CSSProperties };
 }
 
 export function Orquestador({ modelos, trabajando, enVivo }: Props) {
@@ -65,14 +66,14 @@ export function Orquestador({ modelos, trabajando, enVivo }: Props) {
             <g key={a.rol} data-rol={a.rol} className="orq-nodo">
               <HexagonoVidrio x={p.x} y={p.y} radio={42} color={COLORES[a.estacion]} trazos={GLIFOS[a.rol] ?? []} activo={activo} />
               <text {...nombre} y={ty} className="orq-nombre">{a.nombre}</text>
-              <text {...(aLaDerecha ? nombre : anclar(p.x, texto))} y={ty + 24} className="orq-modelo">{texto}</text>
+              <text {...nombre} y={ty + 24} className="orq-modelo" {...(!aLaDerecha && anclar(p.x, texto))}>{texto}</text>
             </g>
           );
         })}
 
         <path d="M175 742L200 700H500L525 742Z" className="orq-placa" />
         <path d="M215 700H485" className="orq-placa-filo" />
-        <text x="350" y="727" textAnchor="middle" className="orq-estado">{enVivo ? 'Planta en vivo' : 'Planta sin datos en vivo'}</text>
+        <text x="350" y="727" textAnchor="middle" className="orq-estado">{enVivo ? <>Planta <tspan fill="#4ade80">en vivo</tspan></> : 'Planta sin datos en vivo'}</text>
       </svg>
     </div>
   );

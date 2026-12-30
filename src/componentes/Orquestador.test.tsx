@@ -87,11 +87,16 @@ test('«· trabajando» va en el texto del modelo y solo en el agente que trabaj
   expect(c.querySelector('svg')!.textContent!.match(/trabajando/g)).toHaveLength(1);
 });
 
-test('un modelo que no cabe centrado se ancla al borde del svg', () => {
+test('solo un modelo que no cabe centrado en móvil lleva desplazamiento al borde del svg', () => {
   const c = pintar([...ROLES]);
   const anclas = ROLES.map((rol) => {
-    const t = c.querySelector(`.orq-nodo[data-rol="${rol}"] .orq-modelo`)!;
-    return [t.getAttribute('text-anchor'), t.getAttribute('x')];
+    const t = c.querySelector<SVGElement>(`.orq-nodo[data-rol="${rol}"] .orq-modelo`)!;
+    return [t.getAttribute('x'), t.style.getPropertyValue('--dx')];
   });
-  expect(anclas).toEqual([['start', '4'], ['start', '4'], ['start', '394'], ['end', '696'], ['end', '696']]);
+  expect(anclas).toEqual([['95', '-91px'], ['110', '-106px'], ['394', ''], ['590', '106px'], ['605', '91px']]);
+  cleanup();
+  const { container } = render(<Orquestador modelos={{ implementador: { tipo: 'modelo', modelo: 'sonnet' } }} trabajando={new Set(['implementador'])} enVivo />);
+  expect(container.querySelector('[data-rol="implementador"] .orq-al-borde')).toBeNull();
+  expect(container.querySelector('.orq-estado tspan[fill="#4ade80"]')?.textContent).toBe('en vivo');
+  expect(container.querySelector('#orq-b3')!.getAttribute('filterUnits')).toBe('userSpaceOnUse');
 });

@@ -19,7 +19,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Tablero
 
-- **Orquestador:** esfera de puntos enlazados con un hexágono «IA», circuitos, haz y plataforma; de la esfera salen rayos de tres trazos con brillo hacia los cinco agentes, cada uno en un hexágono de vidrio. El rayo de un agente que trabaja va opaco y con luz, y junto a su modelo se lee «· trabajando»; los demás van a 0.28. Un modelo que no cabe centrado se ancla al borde. Por debajo de 720 px las letras de nombres y modelos son mayores. Abajo, una placa dice si la planta está en vivo.
+- **Orquestador:** esfera de puntos enlazados con un hexágono «IA», circuitos, haz y plataforma; de la esfera salen rayos de tres trazos con brillo hacia los cinco agentes, cada uno en un hexágono de vidrio. El rayo de un agente que trabaja va opaco y con luz, y junto a su modelo se lee «· trabajando»; los demás van a 0.28. Por debajo de 720 px las letras de nombres y modelos son mayores, y un modelo que no cabe centrado se ancla al borde. Nombres y modelos llevan un contorno del color del fondo. Abajo, una placa dice si la planta está en vivo, con «en vivo» en verde.
 - **«Agentes»:** tarjeta con los cinco roles, cada uno con su hexágono de vidrio, y si trabajan. La insignia «Activo» es verde.
 - **«Avance»:** dona de hechas, en proceso y detenidas, con el porcentaje de hechas y una leyenda en texto.
 - Desde 1200 px van en tres columnas centradas en vertical (Agentes 300 px, Orquestador el resto, Avance 300 px); desde 720 px el orquestador ocupa toda la fila y por debajo todo se apila.
