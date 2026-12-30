@@ -32,6 +32,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 ## Barra inferior
 
 - Va al final de la página, tras Métricas, y solo si hay proyecto elegido. Es una lista («Estado del panel») de cinco tarjetas: «Fuente de datos» (GitHub), «Refresco» (cada 3 minutos), «Zona horaria» (UTC-6), «Proyecto» (el elegido) y «Agentes» (5 roles).
+- Es una sola pieza: una placa de vidrio con un borde exterior y brillo azul en el borde superior. Las cinco tarjetas van dentro, sin borde, fondo ni brillo propios.
 - Cada tarjeta lleva un icono decorativo (`aria-hidden`) en un hexágono y dos líneas: rótulo y valor. Los textos son estáticos.
 - Ocupa todo el ancho y las tarjetas saltan de fila (`flex-wrap`): a 320 px hay dos o más filas, sin desplazamiento horizontal. No lleva animaciones.
 
@@ -95,9 +96,10 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Línea y adaptación
 
-- Cada estación es una placa: las activas llevan el color de su estación y las vacías se atenúan.
-- La pista lleva un brillo y las ramas son discontinuas.
-- Los núcleos de los agentes tienen volumen y, si trabajan, lo dicen en texto.
+- Cada estación y rama es una placa de vidrio biselada, en horizontal y en vertical: degradado de su color, filo claro arriba y trazos abajo. Con issues brilla más y lleva dos esquinas marcadas; vacía, se atenúa y no las lleva.
+- La pista lleva un brillo y los enlaces a las ramas son discontinuos.
+- En horizontal, las ramas van justo debajo de las fichas de Implementar y Aprobar (y = 285 como mínimo) y el dibujo termina 10 px después de lo último que se ve.
+- Los núcleos de los agentes son hexágonos de vidrio y, si trabajan, llevan halo y anillo y lo dicen en texto.
 - Las especificaciones llevan el borde punteado; las tareas, el borde continuo.
 - El punto de corte está en 720 px: por debajo, la línea se apila en vertical; desde 720 px, va en horizontal.
 
@@ -107,7 +109,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 - **Halo del agente (2 s):** un núcleo que trabaja lleva un halo de su color que late alrededor, en ciclos de 2 s. Anima `transform` y `opacity`.
 - **Luz de la pista (3 s):** mientras trabaja algún agente, una luz recorre la pista en el sentido de la línea (izquierda a derecha en horizontal, arriba abajo en vertical), en ciclos de 3 s. Anima solo `stroke-dashoffset`.
 - **Escena del orquestador:** la esfera gira (140 s), el aura y el borde de la esfera laten (4 s), las partículas suben (3,6 s) y una luz recorre algunos circuitos (5 s); los rayos de los agentes activos llevan una luz que los recorre (1,8 s). Con `prefers-reduced-motion: reduce` no hay animaciones: `document.getAnimations()` queda vacío y los agentes activos se siguen leyendo en texto.
-- **Halo del hexágono de vidrio (4 s):** en el orquestador, en «Agentes» y en las cifras clave, un hexágono activo lleva un halo intenso que late; uno inactivo, un halo tenue y fijo. Anima solo `opacity`; con `prefers-reduced-motion: reduce` queda fijo.
+- **Halo del hexágono de vidrio (4 s):** en el orquestador, en «Agentes», en las cifras clave y en los núcleos de la línea, un hexágono activo lleva un halo intenso que late; uno inactivo, un halo tenue y fijo. Anima solo `opacity`; con `prefers-reduced-motion: reduce` queda fijo.
 - **Desplazamiento de la ficha (600 ms):** cuando un refresco cambia un issue de estación, su ficha se desplaza desde la placa de la estación anterior hasta su nuevo sitio. Anima solo `transform`.
 - **Fundido de la ficha (600 ms):** una ficha que no estaba antes aparece con un fundido. Lo mismo ocurre al entrar o salir de «Especificaciones en curso», sin desplazamiento. Anima solo `opacity`.
 - No se animan el primer dibujo de un proyecto, la sustitución de los datos del índice por los primeros datos reales ni el cambio de proyecto.

@@ -22,14 +22,23 @@ const SEPARACION = 28;
 const MARGEN = 10;
 const Y_PLACAS = 130;
 const ALTO_PLACA = 70;
-const Y_RAMAS = 390;
+const Y_MINIMA_RAMAS = 285;
 const ALTO_RAMA = ALTO_PLACA;
+const HUECO_RAMAS = 10;
+/** Lo que las esquinas marcadas de una placa con issues sobresalen de ella. */
+export const SALIENTE_ESQUINA = 5;
+/** Del texto «+N»: su línea base bajo la primera fila libre y lo que baja de ella. */
+export const BASE_RESTO = 14;
+const BAJO_BASE = 4;
 const RADIO_NUCLEO = 22;
 const Y_NUCLEO = 40;
 
 export const PASO_X_FICHA = 40;
 export const PASO_Y_FICHA = 24;
 export const COLUMNAS_VERTICAL = 4;
+export const COLUMNAS_HORIZONTAL = 3;
+export const HUECO_FICHAS = 8;
+const ALTO_FICHA = PASO_Y_FICHA - 4;
 const MAX_FICHAS = 15;
 const ANCHO_PLACA_V = 180;
 const X_NUCLEO_V = 64;
@@ -74,6 +83,16 @@ function disposicionVertical(fichas: FichasPorId): Disposicion {
   };
 }
 
+/** Hasta dónde llegan, en horizontal, las fichas o el «+N» que cuelgan de una placa en `y`. */
+function finDeFichas(y: number, n: number): number {
+  if (n === 0) return 0;
+  const primera = y + ALTO_PLACA + HUECO_FICHAS;
+  const filas = Math.ceil(Math.min(n, MAX_FICHAS) / COLUMNAS_HORIZONTAL);
+  return n > MAX_FICHAS
+    ? primera + filas * PASO_Y_FICHA + BASE_RESTO + BAJO_BASE
+    : primera + (filas - 1) * PASO_Y_FICHA + ALTO_FICHA;
+}
+
 export function disposicionDeLinea(orientacion: Orientacion, fichas: FichasPorId = {}): Disposicion {
   if (orientacion === 'vertical') return disposicionVertical(fichas);
   const estaciones: Placa[] = ESTACIONES.map((e, i) => ({
@@ -84,10 +103,14 @@ export function disposicionDeLinea(orientacion: Orientacion, fichas: FichasPorId
     alto: ALTO_PLACA,
   }));
   const indiceDe = (id: string) => ESTACIONES.findIndex((e) => e.id === id);
+  const yRamas = Math.max(
+    Y_MINIMA_RAMAS,
+    ...(['implementar', 'aprobar'] as const).map((id) => finDeFichas(Y_PLACAS, fichas[id] ?? 0) + HUECO_RAMAS),
+  );
   const ramas: Placa[] = RAMAS.map((r, i) => ({
     id: r.id,
     x: estaciones[i === 0 ? indiceDe('implementar') : indiceDe('aprobar')]!.x,
-    y: Y_RAMAS,
+    y: yRamas,
     ancho: ANCHO_PLACA,
     alto: ALTO_RAMA,
   }));
@@ -97,9 +120,13 @@ export function disposicionDeLinea(orientacion: Orientacion, fichas: FichasPorId
   });
   const ultima = estaciones[estaciones.length - 1]!;
   const yPista = Y_PLACAS + ALTO_PLACA / 2;
+  const fondos = [...estaciones, ...ramas].map((p) => {
+    const n = fichas[p.id] ?? 0;
+    return Math.max(p.y + p.alto + (n > 0 ? SALIENTE_ESQUINA : 0), finDeFichas(p.y, n));
+  });
   return {
     ancho: ultima.x + ultima.ancho + MARGEN,
-    alto: Y_RAMAS + ALTO_RAMA + 140 + MARGEN,
+    alto: Math.max(...fondos) + MARGEN,
     estaciones,
     ramas,
     nucleos,

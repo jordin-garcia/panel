@@ -35,6 +35,47 @@ test('con un índice la línea muestra contadores y modelos', async ({ page }) =
   await expect(page.getByRole('group', { name: 'Agente Revisor: opus' })).toBeVisible();
 });
 
+const tareas = (cuantas: Record<string, number>) => {
+  const estados = Object.entries(cuantas).flatMap(([estado, n]) => Array<string>(n).fill(`factory:${estado}`));
+  const entradas = estados.map((estadoResultante, i) => ({ issue: i + 1, tipo: 'tarea', rol: 'x', estadoResultante, fin: null }));
+  return { [PROYECTOS]: proyectos, [INDICE]: { estado: 200, cuerpo: JSON.stringify(entradas) } };
+};
+
+test('con 16 en Implementar las fichas y «+1» no se cruzan con la rama', async ({ page }) => {
+  await simularRed(page, tareas({ implementar: 16, bloqueada: 1 }));
+  await page.goto('./');
+  const resto = await page.getByText('+1', { exact: true }).boundingBox();
+  const rama = await page.getByRole('group', { name: /^Rama Bloqueada/ }).locator('polygon').first().boundingBox();
+  expect(resto!.y + resto!.height).toBeLessThan(rama!.y);
+});
+
+for (const estado of ['hecha', 'bloqueada']) {
+  test(`con 18 en ${estado} el dibujo termina unos 10 px después de lo último`, async ({ page }) => {
+    await simularRed(page, tareas({ [estado]: 18 }));
+    await page.goto('./');
+    await expect(page.getByText('+3', { exact: true })).toBeVisible();
+    const sobra = await page.getByRole('group', { name: 'Línea de la factory' }).evaluate((svg: SVGSVGElement) => {
+      const cajas = [...svg.querySelectorAll<SVGGraphicsElement>('g[role="group"] :is(polygon, rect, text, path)')];
+      return svg.viewBox.baseVal.height - Math.max(...cajas.map((c) => c.getBBox().y + c.getBBox().height));
+    });
+    expect(sobra).toBeGreaterThanOrEqual(9);
+    expect(sobra).toBeLessThanOrEqual(12);
+  });
+}
+
+test('la barra inferior tiene un solo borde exterior', async ({ page }) => {
+  await simularRed(page, tareas({}));
+  await page.goto('./');
+  const barra = page.getByRole('list', { name: 'Estado del panel' });
+  await expect(barra).toHaveCSS('border-top-width', '1px');
+  const tarjetas = barra.getByRole('listitem');
+  await expect(tarjetas).toHaveCount(5);
+  for (const t of await tarjetas.all()) {
+    await expect(t).toHaveCSS('border-top-width', '0px');
+    await expect(t).toHaveCSS('box-shadow', 'none');
+  }
+});
+
 test('se ve entera la versión del modelo que respondió', async ({ page }) => {
   await simularRed(page, {
     [PROYECTOS]: proyectos,

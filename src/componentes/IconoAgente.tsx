@@ -12,14 +12,3 @@ export function hexagono(x: number, y: number, r: number): string {
     return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`;
   }).join(' ');
 }
-
-/** Icono plano del rol, centrado en el origen (caja de unos 20 × 20). */
-export function GlifoAgente({ rol, color }: { rol: string; color: string }) {
-  return (
-    <g fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-      {(GLIFOS[rol] ?? []).map((d) => (
-        <path key={d} d={d} />
-      ))}
-    </g>
-  );
-}

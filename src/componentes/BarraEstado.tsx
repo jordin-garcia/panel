@@ -18,9 +18,9 @@ export function BarraEstado({ proyecto }: { proyecto: string }) {
     ['Agentes', '5 roles'],
   ];
   return (
-    <ul className="barra-estado" aria-label="Estado del panel">
+    <ul className="placa-vidrio barra-estado" aria-label="Estado del panel">
       {tarjetas.map(([rotulo, valor], i) => (
-        <li key={rotulo} className="placa-vidrio barra-tarjeta">
+        <li key={rotulo} className="barra-tarjeta">
           <svg width="32" height="32" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">
             <polygon points={hexagono(0, 0, 18)} fill="#0b1226" stroke="#ff8a3d" strokeWidth={2} />
             <g fill="none" stroke="#ff8a3d" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">

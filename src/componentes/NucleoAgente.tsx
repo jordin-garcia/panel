@@ -1,5 +1,6 @@
 import type { ModeloDeAgente } from '../logica/agentes';
-import { GlifoAgente, hexagono } from './IconoAgente';
+import { HexagonoVidrio } from './HexagonoVidrio';
+import { GLIFOS, hexagono } from './IconoAgente';
 
 type Props = {
   x: number;
@@ -35,18 +36,7 @@ export function NucleoAgente({ x, y, radio, rol, color, nombre, modelo, trabajan
       {trabajando && (
         <polygon points={hexagono(x, y, radio + 6)} fill={color} className="halo" data-testid="halo" />
       )}
-      <defs>
-        <radialGradient id={`brillo-nucleo-${rol}`} cx="35%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#ffffff" stopOpacity={0.7} />
-          <stop offset="0.35" stopColor={color} />
-          <stop offset="1" stopColor={color} stopOpacity={0.55} />
-        </radialGradient>
-      </defs>
-      <polygon points={hexagono(x, y, radio)} fill={`url(#brillo-nucleo-${rol})`} />
-      <polygon points={hexagono(x, y, radio)} fill="none" stroke={color} strokeWidth={1.5} strokeOpacity={0.6} />
-      <g transform={`translate(${x} ${y}) scale(${radio / 20})`}>
-        <GlifoAgente rol={rol} color="#ffffff" />
-      </g>
+      <HexagonoVidrio x={x} y={y} radio={radio} color={color} trazos={GLIFOS[rol] ?? []} activo={trabajando} />
       {trabajando && (
         <polygon
           points={hexagono(x, y, radio + 3)}

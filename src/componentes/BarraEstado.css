@@ -1,10 +1,13 @@
-.barra-estado {
+.barra-estado.placa-vidrio {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin: 1rem 0 0;
-  padding: 0;
+  margin: 1.25rem 0 0;
+  padding: 0.5rem;
   list-style: none;
+  box-shadow:
+    0 -1px 0 #2a9dff,
+    0 -6px 24px rgba(30, 140, 255, 0.18);
 }
 
 .barra-tarjeta {
