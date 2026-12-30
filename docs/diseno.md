@@ -27,7 +27,8 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 ## Gráficos
 
 - **Gráfica de costo**, **donas**, **medidor semicircular de Delegación**, **barras de Herramientas**, y las **placas y núcleos hexagonales** de la Línea.
-- Todos son decorativos (`aria-hidden`): cada dato que muestran está también en texto a la vista.
+- Las donas, el medidor, las barras y las placas y núcleos de la Línea son decorativos (`aria-hidden`): sus datos están en texto a la vista.
+- La gráfica de costo se recorre con ratón, toque y teclado. Su dibujo sigue con `aria-hidden`, y los issues que no salen en la lista de los 15 más recientes están en el recuadro y en la tabla desplegable.
 
 ## Barra inferior
 
@@ -73,7 +74,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 - «Costo», «Herramientas» y «Delegación» son tarjetas (placas de vidrio) con un `h3`: una columna por debajo de 720 px, dos iguales desde 720 px y en proporción 1,25 a 1 desde 1200 px.
 - «Delegación» lleva un medidor semicircular de hasta 520 px de ancho (arco de fondo `#4a2a1c` con naranja al 25 %, arco del valor en degradado del azul al naranja con halo azul, escala cada 5 %, aguja en el porcentaje, marca blanca del mínimo con su texto «mín. N %», porcentaje bajo el eje y arco verde cuando se cumple), decorativo y con `aria-hidden`; el porcentaje y el mínimo también están en texto.
-- La gráfica de costo muestra todos los issues con costo, por número ascendente: el total en `#e3f6ff` con halo azul y relleno tenue, y la parte del Revisor en `#fbbf24` (las especificaciones no tienen punto en ella), con leyenda en texto. Lleva eje en USD y números de issue; su alto y los números visibles dependen de su ancho (container query, 560 px). Marca el issue más caro, con número y costo, y el último. Las donas muestran el costo por agente (con el total en el centro) y el avance (hechas, en proceso y detenidas). Las dos usan el componente `Dona`: segmentos separados con degradado, brillo y borde claro, dentro de un anillo exterior punteado; un solo valor cierra el anillo y, sin valores, queda la pista. Todos estos gráficos son decorativos.
+- La gráfica de costo muestra todos los issues con costo, por número ascendente: el total en `#e3f6ff` con halo azul y relleno tenue, y la parte del Revisor en `#fbbf24` (las especificaciones no tienen punto en ella), con leyenda en texto. Lleva eje en USD y números de issue; su alto y los números visibles dependen de su ancho (container query, 560 px). Marca el issue más caro, con número y costo, y el último. Las donas muestran el costo por agente (con el total en el centro) y el avance (hechas, en proceso y detenidas). Las dos usan el componente `Dona`: segmentos separados con degradado, brillo y borde claro, dentro de un anillo exterior punteado; un solo valor cierra el anillo y, sin valores, queda la pista. Las donas son decorativas.
 - La gráfica de costo se recorre con ratón, toque o flechas (recibe el foco; Escape cierra): una línea vertical marca el issue más cercano y un recuadro (`role="status"`) dice su nombre, total y parte del Revisor. Debajo, un desplegable tiene la tabla con todos los issues. Desde 1200 px, la lista de los 15 más recientes va en dos columnas.
 
 ## Color y significado
@@ -96,7 +97,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Línea y adaptación
 
-- Cada estación y rama es una placa de vidrio biselada, en horizontal y en vertical: degradado de su color, filo claro arriba y trazos abajo. Con issues brilla más y lleva dos esquinas marcadas; vacía, se atenúa y no las lleva.
+- Cada estación y rama es una placa de vidrio con la esquina superior derecha cortada, en horizontal y en vertical: degradado de su color, filo claro arriba y trazos abajo. Con issues brilla más y lleva dos esquinas marcadas; vacía, se atenúa y no las lleva.
 - La pista lleva un brillo y los enlaces a las ramas son discontinuos.
 - En horizontal, las ramas van justo debajo de las fichas de Implementar y Aprobar (y = 285 como mínimo) y el dibujo termina 10 px después de lo último que se ve.
 - Los núcleos de los agentes son hexágonos de vidrio y, si trabajan, llevan halo y anillo y lo dicen en texto.

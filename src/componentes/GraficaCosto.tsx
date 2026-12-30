@@ -1,6 +1,6 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { COLORES } from '../logica/colores';
-import { formatearImporte,type CostoIssue } from '../logica/costos';
+import { formatearImporte, type CostoIssue } from '../logica/costos';
 import { calcularGrafica, indiceCercano, trazo, type Vertice } from '../logica/graficaCosto';
 
 const TOTAL = '#e3f6ff';
@@ -26,7 +26,8 @@ export function GraficaCosto({ issues }: { issues: CostoIssue[] }) {
   const teclear = (e: KeyboardEvent) => {
     if (e.key === 'Escape') setElegido(null);
     const paso = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-    if (!paso) return;
+    // Con modificador, la flecha es un atajo del navegador (Alt + izquierda vuelve atrás).
+    if (!paso || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     setElegido(indice === null ? fin : Math.max(0, Math.min(fin, indice + paso)));
   };

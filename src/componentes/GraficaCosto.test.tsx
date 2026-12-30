@@ -38,6 +38,22 @@ test('con el foco sale el último; las flechas no rebasan los extremos y Escape 
   expect(recuadro()).toBe('');
 });
 
+test('las flechas con Alt, Ctrl o Cmd se dejan al navegador; solas mueven y se anulan', () => {
+  render(<GraficaCosto issues={[issue(3), issue(2), issue(1)]} />);
+  fireEvent.focus(caja());
+  // fireEvent devuelve false si el evento quedó anulado.
+  expect(tecla('ArrowLeft')).toBe(false);
+  expect(recuadro()).toContain('Tarea #2');
+  for (const modificador of ['altKey', 'ctrlKey', 'metaKey']) {
+    for (const key of ['ArrowLeft', 'ArrowRight']) {
+      expect(fireEvent.keyDown(caja(), { key, [modificador]: true }), `${modificador} ${key}`).toBe(true);
+      expect(recuadro(), `${modificador} ${key}`).toContain('Tarea #2');
+    }
+  }
+  expect(tecla('ArrowRight')).toBe(false);
+  expect(recuadro()).toContain('Tarea #3');
+});
+
 test('ratón y toque marcan el más cercano; el toque no se cierra al levantar el dedo', () => {
   const { container } = render(<GraficaCosto issues={[issue(3), issue(2, null), issue(1)]} />);
   container.querySelector('.grafico-linea')!.getBoundingClientRect = () => ({ left: 100, width: 200 }) as DOMRect;
