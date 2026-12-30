@@ -13,7 +13,24 @@ function pintar(trabajando: string[] = [], enVivo = false) {
   return container;
 }
 
-test('el svg es decorativo y trae el núcleo, cinco nodos, cinco líneas y la plataforma', () => {
+test('la escena trae esfera, «IA», circuitos, partículas y plataforma, igual en cada montaje', () => {
+  const c = pintar();
+  expect(c.querySelector('svg')!.getAttribute('viewBox')).toBe('0 -78 700 832');
+  expect(c.querySelectorAll('.orq-gira .orq-vertice')).toHaveLength(230);
+  expect(c.querySelector('.orq-ia')!.textContent).toBe('IA');
+  expect(c.querySelectorAll('.orq-circuito')).toHaveLength(22);
+  expect(c.querySelectorAll('.orq-sube')).toHaveLength(46);
+  expect(c.querySelectorAll('ellipse.orq-plataforma')).toHaveLength(7);
+  const escena = c.querySelector('.orq-escena')!;
+  for (const l of c.querySelectorAll('.orq-linea')) {
+    expect(l.compareDocumentPosition(escena)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  }
+  const dibujo = c.innerHTML;
+  cleanup();
+  expect(pintar().innerHTML).toBe(dibujo);
+});
+
+test('el svg es decorativo y trae cinco nodos y cinco líneas', () => {
   const c = pintar();
   const svg = c.querySelector('svg')!;
   expect(svg.getAttribute('aria-hidden')).toBe('true');
@@ -26,8 +43,6 @@ test('el svg es decorativo y trae el núcleo, cinco nodos, cinco líneas y la pl
   }
   expect(c.querySelectorAll('.orq-nodo')).toHaveLength(5);
   expect(c.querySelectorAll('.orq-linea')).toHaveLength(5);
-  expect(c.querySelectorAll('.orq-anillo').length).toBeGreaterThanOrEqual(2);
-  expect(c.querySelectorAll('ellipse.orq-plataforma').length).toBeGreaterThanOrEqual(2);
   expect(svg.textContent).toContain('sin ejecuciones');
 });
 
@@ -40,7 +55,7 @@ test('con trabajando = revisor solo su nodo y su línea van encendidos', () => {
   }
 });
 
-test('la píldora distingue planta en vivo y sin datos en vivo', () => {
+test('la placa inferior distingue planta en vivo y sin datos en vivo', () => {
   expect(pintar([], true).textContent).toContain('Planta en vivo');
   cleanup();
   expect(pintar([], false).textContent).toContain('Planta sin datos en vivo');
@@ -55,20 +70,11 @@ test('las líneas apagadas se ven: sin filtro y el filtro no depende de la caja 
   expect(c.querySelector('#orq-brillo')!.getAttribute('filterUnits')).toBe('userSpaceOnUse');
 });
 
-test('las etiquetas de los nodos de arriba quedan a un lado, fuera de la línea', () => {
+test('los textos van debajo del hexágono y los del Revisor a su derecha', () => {
   const c = pintar();
-  for (const rol of ['implementador', 'revisor']) {
-    const t = c.querySelector(`.orq-nodo[data-rol="${rol}"] .orq-nombre`)!;
-    expect(t.getAttribute('text-anchor')).toBe(rol === 'implementador' ? 'end' : 'start');
-  }
-});
-
-test('los tres puntos quedan dentro de la píldora', () => {
-  const c = pintar();
-  const r = c.querySelector('.orq-pildora')!;
-  const fin = Number(r.getAttribute('x')) + Number(r.getAttribute('width'));
-  for (const p of c.querySelectorAll('.orq-puntos')) {
-    expect(Number(p.getAttribute('cx')) + 3).toBeLessThan(fin);
+  for (const a of AGENTES) {
+    const t = c.querySelector(`.orq-nodo[data-rol="${a.rol}"] .orq-nombre`)!;
+    expect(t.getAttribute('text-anchor')).toBe(a.rol === 'revisor' ? 'start' : 'middle');
   }
 });
 

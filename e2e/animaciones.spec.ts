@@ -62,8 +62,8 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
-  // 3 previas + latido del núcleo + 3 anillos + 1 luz (Revisor) + 2 hexágonos (Revisor y procesador)
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(10);
+  // 3 previas + escena (1 giro, 2 latidos, 10 circuitos, 46 partículas) + 1 luz (Revisor) + 2 hexágonos
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(65);
   const laten = await page.evaluate(() =>
     [...document.querySelectorAll('.tarjeta-agentes li')].map(
       (li) => li.querySelector('.hexagono-halo')!.getAnimations().length,
@@ -75,7 +75,7 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   for (const halo of await halos.all()) await expect(halo).toHaveCSS('opacity', '0.3');
 });
 
-test('el orquestador anima núcleo, anillos y solo la línea del agente que trabaja', async ({ page }) => {
+test('el orquestador anima la escena y solo la línea del agente que trabaja', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await simularRed(page, datos);
   await page.goto('./');
@@ -89,7 +89,6 @@ test('el orquestador anima núcleo, anillos y solo la línea del agente que trab
       const luz = document.querySelector(`.orquestador line.orq-luz[data-luz="${rol}"]`);
       lineas[rol] = (luz?.getAnimations().length ?? 0) + l.getAnimations().length;
     }
-    const anillos = [...document.querySelectorAll('.orquestador .orq-anillo')].map((a) => a.getAnimations().length);
     const permitidas = new Set(['transform', 'opacity', 'strokeDashoffset', 'offset', 'easing', 'composite', 'computedOffset']);
     const props = new Set<string>();
     for (const a of document.querySelector('.orquestador')!.querySelectorAll('*')) {
@@ -99,11 +98,10 @@ test('el orquestador anima núcleo, anillos y solo la línea del agente que trab
         }
       }
     }
-    return { nucleo: n('.orquestador .orq-nucleo'), anillos, lineas, props: [...props] };
+    const escena = ['.orq-gira', '.orq-late', '.orq-sube', '.orq-flu'].map((s) => n(`.orquestador ${s}`));
+    return { escena, lineas, props: [...props] };
   });
-  expect(r.nucleo).toBeGreaterThanOrEqual(1);
-  expect(r.anillos).toHaveLength(3);
-  for (const a of r.anillos) expect(a).toBeGreaterThanOrEqual(1);
+  expect(r.escena).toEqual([1, 1, 1, 1]);
   expect(r.lineas.revisor).toBe(1);
   for (const rol of ['planificador', 'implementador', 'verificador', 'puerta']) expect(r.lineas[rol]).toBe(0);
   expect(r.props).toEqual([]);
