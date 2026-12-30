@@ -56,6 +56,28 @@ for (const [nombre, selector] of tarjetas) {
   });
 }
 
+test('la insignia «Activo» es verde y «En espera» no cambia', async ({ page }) => {
+  await abrir(page);
+  const activo = page.locator('.tarjeta-agentes .insignia-activo');
+  await expect(activo).toHaveCSS('color', 'rgb(191, 245, 210)');
+  await expect(activo).toHaveCSS('border-top-color', 'rgb(74, 222, 128)');
+  await expect(activo).not.toHaveCSS('box-shadow', 'none');
+  const espera = page.locator('.tarjeta-agentes .insignia:not(.insignia-activo)').first();
+  await expect(espera).toHaveCSS('color', 'rgb(154, 171, 201)');
+  await expect(espera).toHaveCSS('box-shadow', 'none');
+});
+
+test('el halo de los hexágonos no se recorta ni provoca desplazamiento horizontal', async ({ page }) => {
+  for (const ancho of [320, 720, 1280]) {
+    await abrir(page, ancho);
+    const svgs = page.locator('.tarjeta-agentes li svg, .cifra-clave-hexagono');
+    await expect(svgs).toHaveCount(8);
+    for (const svg of await svgs.all()) await expect(svg).toHaveCSS('overflow', 'visible');
+    const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(sobra).toBeLessThanOrEqual(0);
+  }
+});
+
 test('el orquestador no lleva tarjeta', async ({ page }) => {
   await abrir(page);
   const orquestador = page.locator('.orquestador');

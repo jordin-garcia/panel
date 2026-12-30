@@ -26,4 +26,8 @@ test('lista los 5 agentes en orden con su modelo y su estado', () => {
   });
   expect(screen.getAllByText('Activo')).toHaveLength(1);
   expect(screen.getAllByText('En espera')).toHaveLength(4);
+  filas.forEach((fila, i) => {
+    expect(fila.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    expect(fila.querySelector('.hexagono-halo-activo') !== null).toBe(AGENTES[i]!.rol === 'revisor');
+  });
 });

@@ -12,11 +12,36 @@
 }
 
 .cifra-clave {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  row-gap: 0.25rem;
   min-width: 0;
   padding: 0.75rem;
+}
+
+.cifra-clave > span {
+  grid-column: 1;
+}
+
+/* La etiqueta usa todo el ancho: junto al hexágono se partirían palabras a 900 px. */
+.cifra-clave > .cifra-clave-etiqueta {
+  grid-column: 1 / -1;
+}
+
+.cifra-clave-hexagono {
+  display: none;
+  grid-column: 2;
+  grid-row: 2 / span 2;
+  align-self: center;
+  margin-left: 0.5rem;
+  overflow: visible;
+}
+
+@media (min-width: 720px) {
+  .cifra-clave-hexagono {
+    display: block;
+  }
 }
 
 .cifra-clave-etiqueta,

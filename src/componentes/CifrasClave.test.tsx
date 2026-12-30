@@ -28,4 +28,14 @@ describe('CifrasClave', () => {
     expect(region.querySelectorAll('h1,h2,h3,h4').length).toBe(0);
     for (const svg of container.querySelectorAll('svg')) expect(svg.getAttribute('aria-hidden')).toBe('true');
   });
+
+  it.each([
+    [['revisor'], [false, false, true]],
+    [[], [false, false, false]],
+  ])('lleva un hexágono en las tres primeras y con %j activa solo el procesador', (roles, activos) => {
+    const { container } = render(<CifrasClave nombre="Alfa" estados={[]} entradas={[]} trabajando={new Set(roles)} />);
+    const placas = [...container.querySelectorAll('.cifra-clave')];
+    expect(placas.map((p) => p.querySelector('svg[aria-hidden="true"]') !== null)).toEqual([true, true, true, false]);
+    expect(placas.slice(0, 3).map((p) => p.querySelector('.hexagono-halo-activo') !== null)).toEqual(activos);
+  });
 });

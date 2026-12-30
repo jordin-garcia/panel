@@ -40,6 +40,42 @@ test('a 800 px hay dos columnas', async ({ page }) => {
   expect(c[2]!.y).toBeGreaterThan(c[0]!.y + 10);
 });
 
+for (const [ancho, visibles] of [
+  [719, 0],
+  [720, 3],
+] as const) {
+  test(`a ${ancho} px se ven ${visibles} hexágonos en las cifras`, async ({ page }) => {
+    await simularRed(page, datos);
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto('./');
+    await posiciones(page);
+    await expect(page.locator('.cifra-clave svg')).toHaveCount(3);
+    await expect(page.locator('.cifra-clave svg').filter({ visible: true })).toHaveCount(visibles);
+  });
+}
+
+for (const ancho of [900, 1280]) {
+  test(`a ${ancho} px no se parte ninguna palabra de las etiquetas`, async ({ page }) => {
+    await simularRed(page, datos);
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto('./');
+    await posiciones(page);
+    const partidas = await page.locator('.cifra-clave-etiqueta').evaluateAll((etiquetas) =>
+      etiquetas.flatMap((e) =>
+        [...e.textContent!.matchAll(/\S+/g)]
+          .filter((m) => {
+            const rango = document.createRange();
+            rango.setStart(e.firstChild!, m.index);
+            rango.setEnd(e.firstChild!, m.index + m[0].length);
+            return rango.getClientRects().length > 1;
+          })
+          .map((m) => m[0]),
+      ),
+    );
+    expect(partidas).toEqual([]);
+  });
+}
+
 test('a 320 px no hay desplazamiento horizontal', async ({ page }) => {
   await simularRed(page, datos);
   await page.setViewportSize({ width: 320, height: 800 });

@@ -1,0 +1,19 @@
+.hexagono-halo {
+  opacity: 0.3;
+}
+
+.hexagono-halo-activo {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hexagono-halo-activo {
+    animation: latido-hexagono 4s ease-in-out infinite;
+  }
+}
+
+@keyframes latido-hexagono {
+  50% {
+    opacity: 0.62;
+  }
+}
