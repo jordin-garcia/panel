@@ -6284,5 +6284,42 @@
         "claude-sonnet-5-6"
       ]
     }
+  },
+  {
+    "proyecto": "jordin-garcia/panel",
+    "issue": 91,
+    "tipo": "tarea",
+    "rol": "revisor",
+    "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/52675997011/attempts/1",
+    "modelo": "opus",
+    "inicio": "2026-12-30T04:05:37.029Z",
+    "fin": "2026-12-30T04:06:24.040Z",
+    "duracionSeg": 47,
+    "resultado": "termino",
+    "estadoResultante": "factory:esperando-aprobacion",
+    "turnos": 29,
+    "costoEstimadoUsd": 0.7065618,
+    "herramientas": {
+      "Read": 18,
+      "Glob": 3,
+      "Grep": 6,
+      "StructuredOutput": 1
+    },
+    "permisosDenegados": [],
+    "datos": {
+      "veredicto": "aprobado",
+      "ronda": 1,
+      "revisorExterno": null,
+      "cupo": {
+        "cincoHoras": 0.34,
+        "sieteDias": 0.27,
+        "reiniciaCincoHoras": "2026-12-30T05:50:00.000Z",
+        "reiniciaSieteDias": "2026-12-31T10:00:00.000Z",
+        "rechazado": false
+      },
+      "modelos": [
+        "claude-opus-5-6"
+      ]
+    }
   }
 ]
