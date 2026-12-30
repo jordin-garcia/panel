@@ -54,13 +54,14 @@
     display: block;
   }
 
-  /* La cifra conserva el ancho de su palabra más larga y la curva se encoge en lo que sobra. */
+  /* La cifra y su detalle conservan el ancho de su palabra más larga y la curva se encoge en lo que sobra. */
   .cifra-clave:has(.cifra-clave-curva) {
     grid-template-columns: minmax(min-content, 1fr) minmax(0, 108px);
     column-gap: 0.5rem;
   }
 
-  .cifra-clave:has(.cifra-clave-curva) > .cifra-clave-valor {
+  .cifra-clave:has(.cifra-clave-curva) > .cifra-clave-valor,
+  .cifra-clave:has(.cifra-clave-curva) > .cifra-clave-detalle {
     overflow-wrap: normal;
   }
 }

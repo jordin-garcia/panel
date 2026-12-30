@@ -76,53 +76,63 @@ for (const ancho of [900, 1280]) {
   });
 }
 
-const conCurva = {
+const conCostos = (costos: number[]) => ({
   ...datos,
   [INDICE]: {
     estado: 200,
     cuerpo: JSON.stringify(
-      [1, 2, 3].map((issue) => ({
-        issue,
+      costos.map((costoEstimadoUsd, i) => ({
+        issue: i + 1,
         tipo: 'tarea',
         rol: 'revisor',
         modelo: 'opus',
         estadoResultante: 'factory:en-revision',
         fin: null,
-        costoEstimadoUsd: 1234.56,
+        costoEstimadoUsd,
       })),
     ),
   },
-};
+});
 
-for (const [ancho, visibles] of [
-  [719, 0],
-  [720, 1],
-  [900, 1],
-  [1280, 1],
+// Un total ancho encoge la curva; uno corto la deja crecer y estrecha el detalle.
+for (const [costos, total] of [
+  [[1234.56, 1234.56, 1234.56], '3703,68 USD'],
+  [[1, 1, 2], '4,00 USD'],
 ] as const) {
-  test(`a ${ancho} px hay ${visibles} curvas visibles y la cifra no parte palabras`, async ({ page }) => {
-    await simularRed(page, conCurva);
-    await page.setViewportSize({ width: ancho, height: 800 });
-    await page.goto('./');
-    await posiciones(page);
-    const valor = page.locator('.cifra-clave-valor').last();
-    await expect(valor).toHaveText('3703,68 USD');
-    await expect(page.locator('.cifra-clave-curva').filter({ visible: true })).toHaveCount(visibles);
-    if (ancho < 720) return;
-    const lineas = await valor.evaluate((e) =>
-      [...e.textContent!.matchAll(/\S+/g)].map((m) => {
-        const rango = document.createRange();
-        rango.setStart(e.firstChild!, m.index);
-        rango.setEnd(e.firstChild!, m.index + m[0].length);
-        return rango.getClientRects().length;
-      }),
-    );
-    expect(lineas).toEqual([1, 1]);
-    const curva = (await page.locator('.cifra-clave-curva').boundingBox())!;
-    const placa = (await page.locator('.cifra-clave').last().boundingBox())!;
-    expect(curva.width).toBeGreaterThan(20);
-    expect(curva.x + curva.width).toBeLessThanOrEqual(placa.x + placa.width);
-  });
+  for (const [ancho, visibles] of [
+    [719, 0],
+    [720, 1],
+    [900, 1],
+    [1280, 1],
+  ] as const) {
+    test(`a ${ancho} px y ${total} hay ${visibles} curvas visibles y no se parten palabras`, async ({ page }) => {
+      await simularRed(page, conCostos([...costos]));
+      await page.setViewportSize({ width: ancho, height: 800 });
+      await page.goto('./');
+      await posiciones(page);
+      const tarjeta = page.locator('.cifra-clave').last();
+      await expect(tarjeta.locator('.cifra-clave-valor')).toHaveText(total);
+      await expect(page.locator('.cifra-clave-curva').filter({ visible: true })).toHaveCount(visibles);
+      if (ancho < 720) return;
+      const partidas = await tarjeta.locator(':scope > span').evaluateAll((textos) =>
+        textos.flatMap((e) =>
+          [...e.textContent!.matchAll(/\S+/g)]
+            .filter((m) => {
+              const rango = document.createRange();
+              rango.setStart(e.firstChild!, m.index);
+              rango.setEnd(e.firstChild!, m.index + m[0].length);
+              return rango.getClientRects().length > 1;
+            })
+            .map((m) => m[0]),
+        ),
+      );
+      expect(partidas).toEqual([]);
+      const curva = (await page.locator('.cifra-clave-curva').boundingBox())!;
+      const placa = (await tarjeta.boundingBox())!;
+      expect(curva.width).toBeGreaterThan(20);
+      expect(curva.x + curva.width).toBeLessThanOrEqual(placa.x + placa.width);
+    });
+  }
 }
 
 test('a 320 px no hay desplazamiento horizontal', async ({ page }) => {
