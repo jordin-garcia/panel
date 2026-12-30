@@ -1,0 +1,36 @@
+{
+  "proyecto": "jordin-garcia/panel",
+  "issue": 92,
+  "tipo": "tarea",
+  "rol": "revisor",
+  "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/52678643510/attempts/1",
+  "modelo": "opus",
+  "inicio": "2026-12-30T04:25:16.466Z",
+  "fin": "2026-12-30T04:25:46.870Z",
+  "duracionSeg": 30,
+  "resultado": "termino",
+  "estadoResultante": "factory:esperando-aprobacion",
+  "turnos": 12,
+  "costoEstimadoUsd": 0.3934898,
+  "herramientas": {
+    "Read": 9,
+    "Grep": 1,
+    "StructuredOutput": 1
+  },
+  "permisosDenegados": [],
+  "datos": {
+    "veredicto": "aprobado",
+    "ronda": 1,
+    "revisorExterno": null,
+    "cupo": {
+      "cincoHoras": 0.39,
+      "sieteDias": 0.27,
+      "reiniciaCincoHoras": "2026-12-30T05:50:00.000Z",
+      "reiniciaSieteDias": "2026-12-31T10:00:00.000Z",
+      "rechazado": false
+    },
+    "modelos": [
+      "claude-opus-5-6"
+    ]
+  }
+}
