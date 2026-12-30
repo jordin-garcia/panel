@@ -299,7 +299,7 @@
   flex: none;
   display: block;
   margin: 0 auto;
-  width: 280px;
+  width: 520px;
   max-width: 100%;
   height: auto;
 }
@@ -310,8 +310,12 @@
 .medidor-fondo {
   stroke: #4a2a1c;
 }
+.medidor-falta {
+  stroke: #ff8a3d;
+  stroke-opacity: 0.25;
+}
 .medidor-valor {
-  filter: drop-shadow(0 0 4px rgba(255, 138, 61, 0.45));
+  filter: drop-shadow(0 0 4px rgba(47, 176, 255, 0.7));
 }
 .medidor-inicio {
   stop-color: #12a0ff;
@@ -336,7 +340,16 @@
 }
 .medidor-minimo {
   fill: #c3d5ee;
-  font-size: 8px;
+  font-size: 8.8px;
+  letter-spacing: -0.03em; /* para que «mín. 99,5 %» quepa a 320 px */
+}
+/* El texto se escala con el svg: a más ancho, menos unidades (unos 13 px como máximo del medidor). */
+.delegacion-cabecera { container-type: inline-size; }
+@container (min-width: 330px) {
+  .medidor-minimo { font-size: 7px; }
+}
+@container (min-width: 440px) {
+  .medidor-minimo { font-size: 5.4px; }
 }
 .medidor-aguja {
   fill: #ff8a3d;

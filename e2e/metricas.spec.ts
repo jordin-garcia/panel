@@ -113,6 +113,10 @@ test('a 390 px las barras miden 10 px sobre una pista entera y los tramos peque�
   const uso = (rol: string, Read: number, Bash = 0) => ({ ...entradas[0]!, rol, herramientas: { Read, Bash } });
   const pocas = [uso('planificador', 11, 633), uso('implementador', 3), uso('revisor', 5)];
   await abrir(page, 390, { ...datos, [`${BASE}/indice.json`]: { estado: 200, cuerpo: JSON.stringify(pocas) } });
+  const todas = await page.locator('.pista-seg').evaluateAll((pistas) =>
+    pistas.map((p) => `${p.getBoundingClientRect().height} ${p.parentElement!.clientWidth - p.getBoundingClientRect().width}`),
+  );
+  expect(new Set(todas)).toEqual(new Set(['10 0']));
   const barras = await page.locator('.bloque-herramientas .pista-seg').evaluateAll((pistas) =>
     pistas.map((p) => ({
       alto: p.getBoundingClientRect().height,
@@ -147,6 +151,21 @@ for (const minimo of [0, 50, 90, 99.5, 100]) {
     expect(texto.x).toBeGreaterThanOrEqual(medidor.x);
     expect(texto.y).toBeGreaterThanOrEqual(medidor.y);
     expect(texto.x + texto.width).toBeLessThanOrEqual(medidor.x + medidor.width);
+  });
+}
+
+for (const [ancho, medidorMin, letraMin, letraMax] of [[320, 0, 10, 16], [390, 0, 10, 16], [1440, 400, 12.5, 13.5]] as const) {
+  test(`a ${ancho} px el medidor y su mínimo tienen un tamaño legible`, async ({ page }) => {
+    await abrir(page, ancho);
+    const medidor = (await page.locator('.medidor-delegacion').boundingBox())!;
+    expect(medidor.width).toBeGreaterThanOrEqual(medidorMin);
+    // El texto se escala con el svg: píxeles en pantalla = tamaño × ancho / 216 del viewBox.
+    const letra = await page.locator('.medidor-minimo').evaluate((t) => parseFloat(getComputedStyle(t).fontSize));
+    expect((letra * medidor.width) / 216).toBeGreaterThanOrEqual(letraMin);
+    expect((letra * medidor.width) / 216).toBeLessThanOrEqual(letraMax);
+    await expect(page.locator('.medidor-valor')).toHaveCSS('filter', /47, 176, 255/);
+    await expect(page.locator('.medidor-falta')).toHaveCSS('stroke', 'rgb(255, 138, 61)');
+    await expect(page.locator('.medidor-falta')).toHaveCSS('stroke-opacity', '0.25');
   });
 }
 

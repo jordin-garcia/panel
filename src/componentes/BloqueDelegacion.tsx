@@ -42,6 +42,7 @@ function Medidor({ valor, minimo, cumplida }: { valor: number; minimo: number; c
         </linearGradient>
       </defs>
       <path className="medidor-fondo" d={arco(48)} fill="none" strokeWidth="8.5" />
+      <path className="medidor-falta" d={arco(48)} fill="none" strokeWidth="7.5" />
       <path
         className={`medidor-valor${cumplida ? ' cumplida' : ''}`}
         d={arco(48)}
