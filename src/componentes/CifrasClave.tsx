@@ -1,6 +1,8 @@
 import './CifrasClave.css';
 import { AGENTES } from '../logica/agentes';
 import { calcularCifrasClave } from '../logica/cifrasClave';
+import { calcularCostos } from '../logica/costos';
+import { CurvaCosto } from './CurvaCosto';
 import { HexagonoVidrio } from './HexagonoVidrio';
 import type { Entrada } from '../logica/indice';
 import type { EstadoDeIssue } from '../logica/issues';
@@ -43,6 +45,8 @@ export function CifrasClave({ nombre, estados, entradas, trabajando }: Props) {
                 />
               </svg>
             )}
+            {/* La cuarta cifra es el costo. */}
+            {i === 3 && <CurvaCosto issues={calcularCostos(entradas).issues} />}
           </div>
         );
       })}

@@ -14,6 +14,18 @@ export function trazo(vertices: Vertice[]): string {
   return vertices.map((v, k) => `${k ? 'L' : 'M'}${v.x} ${v.y}`).join('');
 }
 
+// Costo acumulado en una caja de 104 de ancho: el cero en y = 50 y el total en y = 6.
+export function calcularCurva(issues: CostoIssue[]): Vertice[] | null {
+  if (issues.length < 2) return null;
+  const datos = [...issues].sort((a, b) => a.numero - b.numero);
+  const total = datos.reduce((s, i) => s + i.total, 0) || 1;
+  let suma = 0;
+  return datos.map((i, k) => {
+    suma += i.total;
+    return { numero: i.numero, valor: suma, x: (k * 104) / (datos.length - 1), y: 50 - (suma / total) * 44 };
+  });
+}
+
 export function calcularGrafica(issues: CostoIssue[]) {
   const datos = [...issues].sort((a, b) => a.numero - b.numero);
   const max = Math.max(0, ...datos.map((i) => i.total)) || 1;

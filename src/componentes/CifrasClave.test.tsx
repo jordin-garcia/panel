@@ -30,6 +30,54 @@ describe('CifrasClave', () => {
   });
 
   it.each([
+    [[], false],
+    [[1], false],
+    [[1, 1], false],
+    [[1, 2], true],
+  ])('con ejecuciones de los issues %j dibuja la curva: %s', (numeros, hay) => {
+    const entradas = numeros.map((issue) => ({
+      issue,
+      tipo: 'tarea' as const,
+      rol: 'revisor',
+      modelo: null,
+      fin: null,
+      estadoResultante: 'factory:hecha',
+      costoEstimadoUsd: 0,
+      herramientas: {},
+    }));
+    const { container } = render(<CifrasClave nombre="Alfa" estados={[]} entradas={entradas} trabajando={new Set()} />);
+    const curva = container.querySelector('.cifra-clave:last-child svg.cifra-clave-curva');
+    expect(curva !== null).toBe(hay);
+    if (curva) {
+      expect(curva.getAttribute('aria-hidden')).toBe('true');
+      expect(curva.innerHTML).not.toContain('NaN');
+    }
+  });
+
+  it('da ids distintos a los degradados y filtros de dos curvas', () => {
+    const entradas = [1, 2].map((issue) => ({
+      issue,
+      tipo: 'tarea' as const,
+      rol: 'revisor',
+      modelo: null,
+      fin: null,
+      estadoResultante: 'factory:hecha',
+      costoEstimadoUsd: 1,
+      herramientas: {},
+    }));
+    const props = { estados: [], entradas, trabajando: new Set<string>() };
+    const { container } = render(
+      <>
+        <CifrasClave nombre="Alfa" {...props} />
+        <CifrasClave nombre="Beta" {...props} />
+      </>,
+    );
+    const ids = [...container.querySelectorAll('.cifra-clave-curva [id]')].map((e) => e.id);
+    expect(ids).toHaveLength(4);
+    expect(new Set(ids).size).toBe(4);
+  });
+
+  it.each([
     [['revisor'], [false, false, true]],
     [[], [false, false, false]],
   ])('lleva un hexágono en las tres primeras y con %j activa solo el procesador', (roles, activos) => {
