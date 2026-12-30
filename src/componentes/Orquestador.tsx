@@ -2,7 +2,8 @@ import './Orquestador.css';
 import { AGENTES, type ModeloDeAgente } from '../logica/agentes';
 import { COLORES } from '../logica/colores';
 import { EscenaOrquestador, GEOMETRIA } from './EscenaOrquestador';
-import { GlifoAgente, hexagono } from './IconoAgente';
+import { HexagonoVidrio } from './HexagonoVidrio';
+import { GLIFOS } from './IconoAgente';
 import { acortarModelo, textoDeModelo } from './NucleoAgente';
 
 type Props = {
@@ -11,84 +12,60 @@ type Props = {
   enVivo: boolean;
 };
 
-const NUCLEO = { x: 350, y: 300 };
 const POSICIONES = new Map<string, { x: number; y: number }>(GEOMETRIA.agentes.map((a) => [a.rol, a]));
-const NARANJA = '#ff8a3d';
+const RAYOS = new Map<string, (typeof GEOMETRIA.rayos)[number]>(GEOMETRIA.rayos.map((r) => [r.rol, r]));
+/** Ancho aproximado de una letra del modelo con el tamaño de móvil, el mayor. */
+const ANCHO_LETRA = 12;
+
+/** Centrado bajo el hexágono o, si no cabe, pegado al borde del svg. */
+function anclar(x: number, texto: string): { x: number; textAnchor: 'start' | 'middle' | 'end' } {
+  const mitad = (texto.length * ANCHO_LETRA) / 2;
+  if (x - mitad < 4) return { x: 4, textAnchor: 'start' };
+  if (x + mitad > 696) return { x: 696, textAnchor: 'end' };
+  return { x, textAnchor: 'middle' };
+}
 
 export function Orquestador({ modelos, trabajando, enVivo }: Props) {
   return (
     <div className="orquestador">
       <svg viewBox="0 -78 700 832" width="100%" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="orq-brillo" filterUnits="userSpaceOnUse" x="0" y="-78" width="700" height="832">
-            <feGaussianBlur stdDeviation="3" result="difuso" />
-            <feMerge>
-              <feMergeNode in="difuso" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-        </defs>
-
         <path d="M60 -48H172M528 -48H640" className="orq-regla" />
         <text x="350" y="-41" textAnchor="middle" className="orq-titulo">ORQUESTADOR DE AGENTES</text>
         <text x="350" y="-18" textAnchor="middle" className="orq-subtitulo">
           Planifica · Implementa · Revisa · Aprueba · Verifica
         </text>
 
-        {AGENTES.map((a, i) => {
-          const p = POSICIONES.get(a.rol)!;
+        <EscenaOrquestador />
+
+        {AGENTES.map((a) => {
+          const { principal, naranja, azul } = RAYOS.get(a.rol)!;
           const activo = trabajando.has(a.rol);
           return (
-            <g key={a.rol}>
-              <line
-                x1={NUCLEO.x} y1={NUCLEO.y} x2={p.x} y2={p.y}
-                data-rol={a.rol}
-                className={activo ? 'orq-linea orq-activo' : 'orq-linea'}
-                filter={activo ? 'url(#orq-brillo)' : undefined}
-              />
-              {activo && (
-                <line
-                  x1={NUCLEO.x} y1={NUCLEO.y} x2={p.x} y2={p.y}
-                  data-luz={a.rol} pathLength={100} className="orq-luz"
-                />
-              )}
-              {i % 2 === 1 && (
-                <line
-                  x1={NUCLEO.x + (p.x - NUCLEO.x) * 0.45} y1={NUCLEO.y + (p.y - NUCLEO.y) * 0.45}
-                  x2={NUCLEO.x + (p.x - NUCLEO.x) * 0.7} y2={NUCLEO.y + (p.y - NUCLEO.y) * 0.7}
-                  stroke={NARANJA} strokeWidth={3} className="orq-tramo"
-                />
-              )}
-              <circle
-                cx={NUCLEO.x + (p.x - NUCLEO.x) * 0.55} cy={NUCLEO.y + (p.y - NUCLEO.y) * 0.55}
-                r={3} className="orq-punto"
-              />
+            <g key={a.rol} data-rol={a.rol} className={activo ? 'orq-rayo orq-activo' : 'orq-rayo'} fill="none">
+              <path d={principal} stroke="#ff7a2a" strokeWidth={5} opacity={0.75} filter="url(#orq-b3)" />
+              <path d={principal} stroke="#ffc08f" strokeWidth={1.6} />
+              <path d={naranja} stroke="#ff8a3d" strokeWidth={0.9} opacity={0.75} />
+              <path d={azul} stroke="#49bdff" strokeWidth={1} opacity={0.8} />
+              {activo && <path d={principal} pathLength={100} className="orq-luz" />}
             </g>
           );
         })}
 
-        <EscenaOrquestador />
-
         {AGENTES.map((a) => {
           const p = POSICIONES.get(a.rol)!;
-          const color = COLORES[a.estacion];
           const activo = trabajando.has(a.rol);
-          const modelo = modelos[a.rol] ?? { tipo: 'sin-ejecuciones' as const };
+          const modelo = acortarModelo(textoDeModelo(modelos[a.rol] ?? { tipo: 'sin-ejecuciones' }));
+          const texto = activo ? `${modelo} · trabajando` : modelo;
           const aLaDerecha = a.rol === 'revisor';
-          const tx = aLaDerecha ? p.x + 42 : p.x;
-          const ty = aLaDerecha ? p.y - 2 : p.y + 50;
-          const ancla = aLaDerecha ? 'start' : 'middle';
+          const nombre = aLaDerecha
+            ? { x: p.x + 44, textAnchor: 'start' as const }
+            : { x: p.x, textAnchor: 'middle' as const };
+          const ty = aLaDerecha ? p.y - 6 : p.y + 62;
           return (
-            <g key={a.rol} data-rol={a.rol} className={activo ? 'orq-nodo orq-activo' : 'orq-nodo'}>
-              <polygon
-                points={hexagono(p.x, p.y, 32)} fill="#0b1226" stroke={color} strokeWidth={3}
-                className="orq-hex" filter="url(#orq-brillo)"
-              />
-              <g transform={`translate(${p.x} ${p.y})`}>
-                <GlifoAgente rol={a.rol} color={color} />
-              </g>
-              <text x={tx} y={ty} textAnchor={ancla} className="orq-nombre">{a.nombre}</text>
-              <text x={tx} y={ty + 15} textAnchor={ancla} className="orq-modelo">{acortarModelo(textoDeModelo(modelo))}</text>
+            <g key={a.rol} data-rol={a.rol} className="orq-nodo">
+              <HexagonoVidrio x={p.x} y={p.y} radio={42} color={COLORES[a.estacion]} trazos={GLIFOS[a.rol] ?? []} activo={activo} />
+              <text {...nombre} y={ty} className="orq-nombre">{a.nombre}</text>
+              <text {...(aLaDerecha ? nombre : anclar(p.x, texto))} y={ty + 24} className="orq-modelo">{texto}</text>
             </g>
           );
         })}

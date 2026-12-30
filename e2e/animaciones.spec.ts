@@ -62,8 +62,8 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
-  // 3 previas + escena (1 giro, 2 latidos, 10 circuitos, 46 partículas) + 1 luz (Revisor) + 2 hexágonos
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(65);
+  // 3 previas + escena (1 giro, 2 latidos, 10 circuitos, 46 partículas) + 1 luz (Revisor) + 3 hexágonos
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(66);
   const laten = await page.evaluate(() =>
     [...document.querySelectorAll('.tarjeta-agentes li')].map(
       (li) => li.querySelector('.hexagono-halo')!.getAnimations().length,
@@ -75,19 +75,17 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   for (const halo of await halos.all()) await expect(halo).toHaveCSS('opacity', '0.3');
 });
 
-test('el orquestador anima la escena y solo la línea del agente que trabaja', async ({ page }) => {
+test('el orquestador anima la escena y solo el rayo del agente que trabaja', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
   const r = await page.evaluate(() => {
     const n = (s: string) => document.querySelector(s)?.getAnimations().length ?? 0;
-    const lineas: Record<string, number> = {};
-    for (const l of document.querySelectorAll('.orquestador [data-rol]')) {
-      if (l.tagName !== 'line') continue;
-      const rol = l.getAttribute('data-rol')!;
-      const luz = document.querySelector(`.orquestador line.orq-luz[data-luz="${rol}"]`);
-      lineas[rol] = (luz?.getAnimations().length ?? 0) + l.getAnimations().length;
+    const rayos: Record<string, [number, string]> = {};
+    for (const g of document.querySelectorAll('.orquestador .orq-rayo')) {
+      const animaciones = [...g.querySelectorAll('path')].flatMap((p) => p.getAnimations()).length;
+      rayos[g.getAttribute('data-rol')!] = [animaciones, getComputedStyle(g).opacity];
     }
     const permitidas = new Set(['transform', 'opacity', 'strokeDashoffset', 'offset', 'easing', 'composite', 'computedOffset']);
     const props = new Set<string>();
@@ -99,11 +97,11 @@ test('el orquestador anima la escena y solo la línea del agente que trabaja', a
       }
     }
     const escena = ['.orq-gira', '.orq-late', '.orq-sube', '.orq-flu'].map((s) => n(`.orquestador ${s}`));
-    return { escena, lineas, props: [...props] };
+    return { escena, rayos, props: [...props] };
   });
   expect(r.escena).toEqual([1, 1, 1, 1]);
-  expect(r.lineas.revisor).toBe(1);
-  for (const rol of ['planificador', 'implementador', 'verificador', 'puerta']) expect(r.lineas[rol]).toBe(0);
+  expect(r.rayos.revisor).toEqual([1, '1']);
+  for (const rol of ['planificador', 'implementador', 'verificador', 'puerta']) expect(r.rayos[rol]).toEqual([0, '0.28']);
   expect(r.props).toEqual([]);
 });
 
@@ -113,7 +111,7 @@ test('con movimiento reducido el orquestador sigue visible y estático', async (
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
   await expect(page.locator('.orquestador svg')).toBeVisible();
-  await expect(page.locator('.orquestador line.orq-activo')).toHaveCount(1);
+  await expect(page.locator('.orquestador .orq-rayo.orq-activo')).toHaveCount(1);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 

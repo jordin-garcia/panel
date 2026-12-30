@@ -19,7 +19,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Tablero
 
-- **Orquestador:** esfera de puntos enlazados con un hexágono «IA», circuitos, haz y plataforma; las líneas hacia los cinco agentes van detrás y las de los activos llevan luz. Abajo, una placa dice si la planta está en vivo.
+- **Orquestador:** esfera de puntos enlazados con un hexágono «IA», circuitos, haz y plataforma; de la esfera salen rayos de tres trazos con brillo hacia los cinco agentes, cada uno en un hexágono de vidrio. El rayo de un agente que trabaja va opaco y con luz, y junto a su modelo se lee «· trabajando»; los demás van a 0.28. Un modelo que no cabe centrado se ancla al borde. Por debajo de 720 px las letras de nombres y modelos son mayores. Abajo, una placa dice si la planta está en vivo.
 - **«Agentes»:** tarjeta con los cinco roles, cada uno con su hexágono de vidrio, y si trabajan. La insignia «Activo» es verde.
 - **«Avance»:** dona de hechas, en proceso y detenidas, con el porcentaje de hechas y una leyenda en texto.
 - Desde 1200 px van en tres columnas centradas en vertical (Agentes 300 px, Orquestador el resto, Avance 300 px); desde 720 px el orquestador ocupa toda la fila y por debajo todo se apila.
@@ -103,8 +103,8 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 - **Latido del punto de «En vivo» (2 s):** el punto de la señal de la cabecera late en ciclos de 2 s mientras los datos son en vivo. Anima `transform` y `opacity`. Con `prefers-reduced-motion: reduce` queda fijo, sin animación, y el texto de la señal se sigue leyendo.
 - **Halo del agente (2 s):** un núcleo que trabaja lleva un halo de su color que late alrededor, en ciclos de 2 s. Anima `transform` y `opacity`.
 - **Luz de la pista (3 s):** mientras trabaja algún agente, una luz recorre la pista en el sentido de la línea (izquierda a derecha en horizontal, arriba abajo en vertical), en ciclos de 3 s. Anima solo `stroke-dashoffset`.
-- **Escena del orquestador:** la esfera gira (140 s), el aura y el borde de la esfera laten (4 s), las partículas suben (3,6 s) y una luz recorre algunos circuitos (5 s); las líneas de los agentes activos llevan una luz que las recorre. Con `prefers-reduced-motion: reduce` no hay animaciones: `document.getAnimations()` queda vacío y los agentes activos se siguen leyendo en texto.
-- **Halo del hexágono de vidrio (4 s):** en «Agentes» y en las cifras clave, un hexágono activo lleva un halo intenso que late; uno inactivo, un halo tenue y fijo. Anima solo `opacity`; con `prefers-reduced-motion: reduce` queda fijo.
+- **Escena del orquestador:** la esfera gira (140 s), el aura y el borde de la esfera laten (4 s), las partículas suben (3,6 s) y una luz recorre algunos circuitos (5 s); los rayos de los agentes activos llevan una luz que los recorre (1,8 s). Con `prefers-reduced-motion: reduce` no hay animaciones: `document.getAnimations()` queda vacío y los agentes activos se siguen leyendo en texto.
+- **Halo del hexágono de vidrio (4 s):** en el orquestador, en «Agentes» y en las cifras clave, un hexágono activo lleva un halo intenso que late; uno inactivo, un halo tenue y fijo. Anima solo `opacity`; con `prefers-reduced-motion: reduce` queda fijo.
 - **Desplazamiento de la ficha (600 ms):** cuando un refresco cambia un issue de estación, su ficha se desplaza desde la placa de la estación anterior hasta su nuevo sitio. Anima solo `transform`.
 - **Fundido de la ficha (600 ms):** una ficha que no estaba antes aparece con un fundido. Lo mismo ocurre al entrar o salir de «Especificaciones en curso», sin desplazamiento. Anima solo `opacity`.
 - No se animan el primer dibujo de un proyecto, la sustitución de los datos del índice por los primeros datos reales ni el cambio de proyecto.
