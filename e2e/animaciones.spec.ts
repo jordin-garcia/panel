@@ -70,6 +70,9 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
     ),
   );
   expect(laten).toEqual([0, 0, 1, 0, 0]);
+  const halos = page.locator('.tarjeta-agentes .hexagono-halo:not(.hexagono-halo-activo)');
+  await expect(halos).toHaveCount(4);
+  for (const halo of await halos.all()) await expect(halo).toHaveCSS('opacity', '0.3');
 });
 
 test('el orquestador anima núcleo, anillos y solo la línea del agente que trabaja', async ({ page }) => {

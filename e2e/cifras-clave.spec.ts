@@ -76,7 +76,7 @@ for (const ancho of [900, 1280]) {
   });
 }
 
-test('a 320 px no hay desplazamiento horizontal',async ({ page }) => {
+test('a 320 px no hay desplazamiento horizontal', async ({ page }) => {
   await simularRed(page, datos);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('./');

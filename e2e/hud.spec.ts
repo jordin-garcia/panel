@@ -67,7 +67,18 @@ test('la insignia «Activo» es verde y «En espera» no cambia', async ({ page 
   await expect(espera).toHaveCSS('box-shadow', 'none');
 });
 
-test('el orquestador no lleva tarjeta',async ({ page }) => {
+test('el halo de los hexágonos no se recorta ni provoca desplazamiento horizontal', async ({ page }) => {
+  for (const ancho of [320, 720, 1280]) {
+    await abrir(page, ancho);
+    const svgs = page.locator('.tarjeta-agentes li svg, .cifra-clave-hexagono');
+    await expect(svgs).toHaveCount(8);
+    for (const svg of await svgs.all()) await expect(svg).toHaveCSS('overflow', 'visible');
+    const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(sobra).toBeLessThanOrEqual(0);
+  }
+});
+
+test('el orquestador no lleva tarjeta', async ({ page }) => {
   await abrir(page);
   const orquestador = page.locator('.orquestador');
   await expect(orquestador).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');

@@ -68,6 +68,11 @@
   gap: 0.5rem;
 }
 
+/* El halo del hexágono se sale del svg y se difumina fuera. */
+.tarjeta-agentes li svg {
+  overflow: visible;
+}
+
 .agente-datos {
   display: flex;
   flex: 1;
