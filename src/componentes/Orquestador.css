@@ -33,40 +33,43 @@
   fill: #2cb5ff;
 }
 
-.orq-linea {
-  stroke: #38bdf8;
-  stroke-width: 2;
-  opacity: 0.4;
+.orq-rayo {
+  opacity: 0.28;
 }
 
-.orq-linea.orq-activo {
-  stroke-width: 3;
-  opacity: 1;
-}
-
-.orq-punto {
-  fill: #bfdbfe;
-}
-
-.orq-nodo .orq-hex {
-  opacity: 0.55;
-}
-
-.orq-nodo.orq-activo .orq-hex {
+.orq-rayo.orq-activo {
   opacity: 1;
 }
 
 .orq-nombre {
   fill: #e6efff;
-  font-size: 13px;
+  font-size: 15px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .orq-modelo {
   fill: #9fb4d9;
-  font-size: 11px;
-  text-transform: uppercase;
+  font-size: 13px;
+}
+
+.orq-nombre, .orq-modelo {
+  paint-order: stroke;
+  stroke: var(--fondo);
+  stroke-width: 4px;
+}
+
+@media (max-width: 719px) {
+  .orq-nombre {
+    font-size: 21px;
+  }
+  .orq-modelo {
+    font-size: 20px;
+  }
+  .orq-al-borde {
+    text-anchor: var(--ancla);
+    transform: translateX(var(--dx));
+  }
 }
 
 .orq-placa {
@@ -111,10 +114,9 @@
 
 .orq-luz {
   stroke: #ffffff;
-  stroke-width: 4;
-  stroke-linecap: round;
-  stroke-dasharray: 6 94;
-  animation: orq-recorrido 2.5s linear infinite;
+  stroke-width: 3.5;
+  stroke-dasharray: 10 90;
+  animation: orq-recorrido 1.8s linear infinite;
 }
 
 @keyframes orq-latido {
