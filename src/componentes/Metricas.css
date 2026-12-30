@@ -80,6 +80,71 @@
 .linea-revisor {
   stroke: #fbbf24;
 }
+/* pan-y: al deslizar el dedo en vertical se sigue desplazando la página. */
+.caja-costo {
+  position: relative;
+  touch-action: pan-y pinch-zoom;
+}
+.caja-costo:focus-visible,
+.tabla-costo summary:focus-visible,
+.tabla-costo div:focus-visible {
+  outline: 3px solid var(--brillo);
+}
+.mira {
+  stroke: #8fdcff;
+}
+.globo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: 100%;
+  padding: 6px 10px;
+  pointer-events: none;
+  background: #071a3a;
+  border: 1px solid #27385e;
+  border-radius: 8px;
+  font-size: 0.85rem;
+}
+.globo:empty {
+  padding: 0;
+  border: 0;
+}
+.tabla-costo {
+  margin: 8px 0 12px;
+  font-size: 0.875rem;
+}
+.tabla-costo summary {
+  cursor: pointer;
+  color: var(--brillo);
+}
+.tabla-costo div {
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid #16386a;
+  border-radius: 8px;
+}
+.tabla-costo table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.tabla-costo th,
+.tabla-costo td {
+  padding: 6px 8px;
+  text-align: right;
+  font-weight: 400;
+}
+.tabla-costo th:first-child {
+  text-align: left;
+}
+@media (min-width: 1200px) {
+  .metricas ul.barras-costo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+  }
+}
 .reparto-costo {
   display: flex;
   flex-direction: column;

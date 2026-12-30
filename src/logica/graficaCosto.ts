@@ -14,6 +14,11 @@ export function trazo(vertices: Vertice[]): string {
   return vertices.map((v, k) => `${k ? 'L' : 'M'}${v.x} ${v.y}`).join('');
 }
 
+// Índice del issue más cercano a una fracción del ancho de la gráfica.
+export function indiceCercano(fraccion: number, total: number): number {
+  return Math.max(0, Math.min(total - 1, Math.round(fraccion * (total - 1))));
+}
+
 // Costo acumulado en una caja de 104 de ancho: el cero en y = 50 y el total en y = 6.
 export function calcularCurva(issues: CostoIssue[]): Vertice[] | null {
   if (issues.length < 2) return null;

@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { BloqueCosto } from './BloqueCosto';
 import { Metricas } from './Metricas';
@@ -16,6 +16,21 @@ const e = (issue: number, rol: string, costo: number | null, tipo: Entrada['tipo
   costoEstimadoUsd: costo,
   herramientas: {},
 });
+const lista = () => within(document.querySelector<HTMLElement>('.barras-costo')!);
+
+test('la tabla lleva todos los issues, del más reciente al más antiguo, con «—» en las especificaciones', () => {
+  const entradas = Array.from({ length: 16 }, (_, i) => e(i + 1, 'revisor', 1, i ? 'tarea' : 'especificacion'));
+  const { container } = render(<BloqueCosto entradas={entradas} />);
+  expect(screen.getByText('Ver los 16 issues en una tabla').tagName).toBe('SUMMARY');
+  const filas = [...container.querySelectorAll('.tabla-costo tbody tr')].map((f) =>
+    [...f.children].map((c) => c.textContent),
+  );
+  expect(filas).toHaveLength(16);
+  expect(filas[0]).toEqual(['Tarea #16', '1,00', '1,00']);
+  expect(filas[15]).toEqual(['Especificación #1', '1,00', '—']);
+  expect(container.querySelectorAll('.barra-issue')).toHaveLength(15);
+  expect(screen.getByRole('region', { name: 'Tabla de costo por issue' }).tabIndex).toBe(0);
+});
 
 test('muestra nombre, total y reparto del issue', () => {
   render(
@@ -24,7 +39,7 @@ test('muestra nombre, total y reparto del issue', () => {
     />,
   );
   expect(screen.getByRole('heading', { level: 3, name: 'Costo' })).toBeTruthy();
-  expect(screen.getByText('Tarea #23')).toBeTruthy();
+  expect(lista().getByText('Tarea #23')).toBeTruthy();
   expect(screen.getAllByText('1,92 USD').length).toBeGreaterThan(0);
   expect(screen.getByText('Implementador 0,72 · Revisor 1,20')).toBeTruthy();
   expect(screen.getByText('1,92 USD en 3 ejecuciones')).toBeTruthy();
@@ -34,8 +49,8 @@ test('con 16 issues se ven 15 barras', () => {
   const entradas = Array.from({ length: 16 }, (_, i) => e(i + 1, 'revisor', 1));
   const { container } = render(<BloqueCosto entradas={entradas} />);
   expect(container.querySelectorAll('.barra-issue')).toHaveLength(15);
-  expect(screen.queryByText('Tarea #1')).toBeNull();
-  expect(screen.getByText('Tarea #2')).toBeTruthy();
+  expect(lista().queryByText('Tarea #1')).toBeNull();
+  expect(lista().getByText('Tarea #2')).toBeTruthy();
   expect(screen.getByText('Se muestran los 15 más recientes de 16.')).toBeTruthy();
   expect(screen.getByText('16,00 USD en 16 ejecuciones')).toBeTruthy();
 });

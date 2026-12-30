@@ -3,6 +3,7 @@ import type { Entrada } from '../logica/indice';
 import { BarraApilada } from './BarraApilada';
 import { Dona } from './Dona';
 import { GraficaCosto } from './GraficaCosto';
+import { TablaCosto } from './TablaCosto';
 
 function DonaCosto({ grupos, total }: { grupos: CostoGrupo[]; total: number }) {
   return (
@@ -28,6 +29,7 @@ export function BloqueCosto({ entradas }: { entradas: Entrada[] }) {
             {formatearImporte(costos.total)} USD en {costos.ejecuciones} ejecuciones
           </p>
           <GraficaCosto issues={costos.issues} />
+          <TablaCosto issues={costos.issues} />
           <div className="reparto-costo">
             <DonaCosto grupos={costos.grupos} total={costos.total} />
             <ul className="leyenda-costo">

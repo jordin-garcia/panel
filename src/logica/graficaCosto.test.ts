@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
-import { calcularCurva, calcularGrafica } from './graficaCosto';
+import { calcularCurva, calcularGrafica, indiceCercano } from './graficaCosto';
+
+test.each([[-1, 3, 0], [0.3, 3, 1], [2, 3, 2], [0.9, 1, 0]])('el más cercano a %s entre %s es %s', (f, n, k) => {
+  expect(indiceCercano(f, n)).toBe(k);
+});
 
 const issues = (n: number, total: number) =>
   Array.from({ length: n }, (_, k) => ({ numero: n - k, total, revisor: 0, nombre: '', grupos: [] }));
