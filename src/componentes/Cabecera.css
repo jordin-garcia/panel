@@ -38,32 +38,30 @@
   filter: drop-shadow(0 0 6px rgba(56, 140, 255, 0.9));
 }
 
-.cabecera .rotulo {
+.cabecera h1 {
   margin: 0;
   color: var(--rotulo);
-  font-size: 0.8125rem;
+  font-size: clamp(1.25rem, 5vw, 2rem);
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.cabecera h1 {
-  margin: 0.125rem 0 0;
-  font-size: 1.5rem;
+  /* Parte entre palabras: con `anywhere` su ancho mínimo sería una letra. */
+  overflow-wrap: break-word;
 }
 
 @media (min-width: 720px) {
+  /* El título ocupa lo que deje la señal y, si no cabe en una línea, se parte en dos. */
+  .cabecera-marca {
+    flex: 1 1 0;
+    min-width: min-content;
+  }
+
   /* Píldora del ancho de su texto, a la derecha; si falta sitio, encoge y parte el texto. */
   .cabecera .senal {
     flex: 1 1 14rem;
     max-width: max-content;
     margin-left: auto;
-  }
-}
-
-@media (min-width: 1000px) {
-  .cabecera h1 {
-    font-size: 2rem;
   }
 }
 

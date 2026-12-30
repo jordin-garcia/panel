@@ -1,4 +1,4 @@
-const ZONA = '(hora de Guatemala)';
+const ZONA = '(UTC-6)';
 const SEIS_HORAS_MS = 6 * 60 * 60 * 1000;
 
 function dos(n: number): string {

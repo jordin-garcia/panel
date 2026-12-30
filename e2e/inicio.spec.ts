@@ -15,10 +15,12 @@ test('la página de inicio muestra la planta', async ({ page }) => {
     },
   });
   await page.goto('./');
-  await expect(page).toHaveTitle('Planta de la factory');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Planta de la factory');
+  await expect(page).toHaveTitle('IA Software Factory');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('IA Software Factory');
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeVisible();
+  await expect(page.getByText('IA Software Factory')).toHaveCount(1);
+  await expect(page.getByText('Actualizado 05/03 a las 01:04 (UTC-6)')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText(/Planta de la factory|Guatemala/i, { useInnerText: true });
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(3, 8, 20)');
 });
 

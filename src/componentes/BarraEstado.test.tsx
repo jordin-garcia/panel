@@ -9,7 +9,7 @@ test('muestra las cinco tarjetas con sus dos líneas y el proyecto elegido', () 
   const pares = [
     ['Fuente de datos', 'GitHub'],
     ['Refresco', 'Cada 3 minutos'],
-    ['Zona horaria', 'Hora de Guatemala'],
+    ['Zona horaria', 'UTC-6'],
     ['Proyecto', 'Alfa'],
     ['Agentes', '5 roles'],
   ];

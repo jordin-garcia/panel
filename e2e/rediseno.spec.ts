@@ -39,7 +39,7 @@ async function abrir(page: Page, ancho: number) {
 test('un único h1 y los encabezados no saltan de nivel', async ({ page }) => {
   await abrir(page, 1280);
   await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole('heading', { level: 1, name: 'Planta de la factory' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'IA Software Factory' })).toBeVisible();
   const niveles = await page.evaluate(() =>
     Array.from(document.querySelectorAll('h1, h2, h3, h4, h5, h6')).map((h) => Number(h.tagName[1])),
   );

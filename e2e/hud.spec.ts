@@ -74,11 +74,16 @@ test('el fondo es oscuro, con degradado radial y rejilla, sin imágenes', async 
   expect(fondo.imagen).not.toContain('url(');
 });
 
-test('la cabecera muestra marca hexagonal, rótulo, h1, señal a la derecha y línea de neón', async ({ page }) => {
+test('la cabecera muestra marca hexagonal, h1, señal a la derecha y línea de neón', async ({ page }) => {
   await abrir(page);
   await expect(page.locator('header svg.marca')).toHaveAttribute('aria-hidden', 'true');
-  await expect(page.locator('header').getByText('IA Software Factory')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Planta de la factory' })).toBeVisible();
+  const titulo = page.getByRole('heading', { level: 1, name: 'IA Software Factory' });
+  await expect(titulo).toBeVisible();
+  await expect(titulo).toHaveCSS('text-transform', 'uppercase');
+  await expect(titulo).toHaveCSS('font-weight', '600');
+  await expect(titulo).toHaveCSS('color', 'rgb(159, 208, 255)');
+  await expect(titulo).toHaveCSS('font-size', '32px');
+  await expect(titulo).toHaveCSS('letter-spacing', '3.84px');
   const cajas = await page.evaluate(() => {
     const h1 = document.querySelector('header h1')!.getBoundingClientRect();
     const senal = document.querySelector('header .senal')!.getBoundingClientRect();

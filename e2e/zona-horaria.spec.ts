@@ -3,7 +3,7 @@ import { simularRed } from './red';
 
 test.use({ timezoneId: 'Pacific/Auckland' });
 
-test('la fecha sale en la hora de Guatemala con otra zona horaria del navegador', async ({ page }) => {
+test('la fecha sale en UTC-6 con otra zona horaria del navegador', async ({ page }) => {
   await simularRed(page, {
     'https://raw.githubusercontent.com/jordin-garcia/software-factory/main/proyectos.json': {
       estado: 200,
@@ -17,11 +17,11 @@ test('la fecha sale en la hora de Guatemala con otra zona horaria del navegador'
     },
   });
   await page.goto('./');
-  await expect(page.getByText('Actualizado 05/03 a las 01:04 (hora de Guatemala)')).toBeVisible();
+  await expect(page.getByText('Actualizado 05/03 a las 01:04 (UTC-6)')).toBeVisible();
 });
 
-test('la hora de lectura en vivo sale en la hora de Guatemala con otra zona horaria', async ({ page }) => {
-  await page.clock.install({ time: new Date('2026-03-05T07:04:00Z') });
+test('la hora de lectura en vivo sale en UTC-6 con otra zona horaria', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-03-06T02:20:00Z') });
   await simularRed(page, {
     'https://raw.githubusercontent.com/jordin-garcia/software-factory/main/proyectos.json': {
       estado: 200,
@@ -33,5 +33,5 @@ test('la hora de lectura en vivo sale en la hora de Guatemala con otra zona hora
     },
   });
   await page.goto('./');
-  await expect(page.getByText('En vivo · leído a las 01:04 (hora de Guatemala)')).toBeVisible();
+  await expect(page.getByText('En vivo · leído a las 20:20 (UTC-6)')).toBeVisible();
 });

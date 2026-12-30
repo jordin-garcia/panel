@@ -11,10 +11,7 @@ export function Cabecera({ senal, avisos }: { senal: Senal | null; avisos: strin
           <path d="M10 21 L10 14 L14 17 L14 11 L18 14 L18 21 Z" fill="var(--brillo)" opacity="0.85" />
           <rect x="20" y="10" width="3" height="11" rx="1" fill="var(--brillo)" />
         </svg>
-        <div>
-          <p className="rotulo">IA Software Factory</p>
-          <h1>Planta de la factory</h1>
-        </div>
+        <h1>IA Software Factory</h1>
       </div>
       {senal && (
         <p className="senal cifras">
