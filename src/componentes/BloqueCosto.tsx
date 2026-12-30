@@ -1,6 +1,7 @@
 import { calcularCostos, formatearImporte, type CostoGrupo, type CostoIssue } from '../logica/costos';
 import type { Entrada } from '../logica/indice';
 import { BarraApilada } from './BarraApilada';
+import { Dona } from './Dona';
 
 const AN = 300;
 const AL = 100;
@@ -42,34 +43,12 @@ function GraficoLinea({ issues }: { issues: CostoIssue[] }) {
 }
 
 function DonaCosto({ grupos, total }: { grupos: CostoGrupo[]; total: number }) {
-  const suma = grupos.reduce((a, g) => a + g.total, 0);
-  const partes = grupos.map((g) => (suma > 0 ? (g.total / suma) * 100 : 0));
   return (
-    <svg className="dona-costo" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-      {grupos.map((g, k) => {
-        const parte = partes[k]!;
-        const desfase = -partes.slice(0, k).reduce((a, b) => a + b, 0);
-        return (
-          <circle
-            key={g.nombre}
-            className="dona-segmento"
-            cx="60"
-            cy="60"
-            r="45"
-            fill="none"
-            stroke={g.color}
-            strokeWidth="14"
-            pathLength="100"
-            strokeDasharray={`${parte} ${100 - parte}`}
-            strokeDashoffset={desfase}
-            transform="rotate(-90 60 60)"
-          />
-        );
-      })}
-      <text className="dona-total" x="60" y="60" textAnchor="middle" dominantBaseline="middle">
+    <Dona className="dona-costo" segmentos={grupos.map((g) => ({ clave: g.nombre, valor: g.total, color: g.color }))}>
+      <text className="dona-total" x="100" y="100" textAnchor="middle" dominantBaseline="middle">
         {formatearImporte(total)} USD
       </text>
-    </svg>
+    </Dona>
   );
 }
 

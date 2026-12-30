@@ -99,7 +99,7 @@ test('dona: un segmento por grupo con su color y el total en el centro', () => {
     el.style.background = c;
     return el.style.background;
   };
-  expect(segs.map((s) => normalizar(s.getAttribute('stroke')!))).toEqual(colores);
+  expect(segs.map((s) => normalizar(s.querySelector('path')!.getAttribute('fill')!))).toEqual(colores);
   expect(svg.querySelector('text')!.textContent).toBe('4,00 USD');
   expect(container.querySelector('.reparto-costo .leyenda-costo')).toBeTruthy();
 });
