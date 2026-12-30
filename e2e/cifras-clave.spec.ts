@@ -135,7 +135,26 @@ for (const [costos, total] of [
   }
 }
 
-test('a 320 px no hay desplazamiento horizontal', async ({ page }) => {
+for (const ancho of [900, 960, 1024, 1280]) {
+  test(`a ${ancho} px «37,31 USD» ocupa una sola línea`, async ({ page }) => {
+    await simularRed(page, conCostos([12, 12, 13.31]));
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await page.goto('./');
+    await posiciones(page);
+    const valor = page.locator('.cifra-clave-valor').last();
+    await expect(valor).toHaveText('37,31 USD');
+    const lineas = await valor.evaluate((e) => {
+      const rango = document.createRange();
+      rango.selectNodeContents(e);
+      return rango.getClientRects().length;
+    });
+    expect(lineas).toBe(1);
+    const curva = (await page.locator('.cifra-clave-curva').boundingBox())!;
+    expect(curva.width).toBeGreaterThanOrEqual(24);
+  });
+}
+
+test('a 320 px no hay desplazamiento horizontal',async ({ page }) => {
   await simularRed(page, datos);
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('./');

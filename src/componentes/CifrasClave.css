@@ -54,15 +54,31 @@
     display: block;
   }
 
-  /* La cifra y su detalle conservan el ancho de su palabra más larga y la curva se encoge en lo que sobra. */
+  /* La cifra va en una línea si cabe dejando 24 px a la curva; si no, se parte solo entre palabras. */
   .cifra-clave:has(.cifra-clave-curva) {
-    grid-template-columns: minmax(min-content, 1fr) minmax(0, 108px);
+    grid-template-columns: minmax(min-content, max-content) minmax(24px, 1fr);
     column-gap: 0.5rem;
+  }
+
+  .cifra-clave-curva {
+    justify-self: end;
+    max-width: 108px;
   }
 
   .cifra-clave:has(.cifra-clave-curva) > .cifra-clave-valor,
   .cifra-clave:has(.cifra-clave-curva) > .cifra-clave-detalle {
     overflow-wrap: normal;
+  }
+}
+
+/* Cuatro columnas estrechas: junto a la curva no cabe el importe, que usa todo el ancho; la curva baja junto al detalle. */
+@media (min-width: 900px) and (max-width: 1279.98px) {
+  .cifra-clave:has(.cifra-clave-curva) > .cifra-clave-valor {
+    grid-column: 1 / -1;
+  }
+
+  .cifra-clave > .cifra-clave-curva {
+    grid-row: 3;
   }
 }
 
