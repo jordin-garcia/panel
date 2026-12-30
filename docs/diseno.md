@@ -20,7 +20,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 ## Tablero
 
 - **Orquestador:** núcleo central con anillos, y líneas hacia los cinco agentes; las de los agentes activos llevan luz.
-- **«Agentes»:** tarjeta con los cinco roles y si trabajan.
+- **«Agentes»:** tarjeta con los cinco roles, cada uno con su hexágono de vidrio, y si trabajan. La insignia «Activo» es verde.
 - **«Avance»:** dona de hechas, en proceso y detenidas, con el porcentaje de hechas y una leyenda en texto.
 - Desde 1200 px van en tres columnas centradas en vertical (Agentes 300 px, Orquestador el resto, Avance 300 px); desde 720 px el orquestador ocupa toda la fila y por debajo todo se apila.
 
@@ -64,6 +64,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 ## Cifras clave
 
 - Cuatro cifras en placas, con la fuente de las cifras: cuatro columnas desde 900 px y dos por debajo.
+- Desde 720 px las tres primeras llevan un hexágono de vidrio decorativo: controles, marca de verificación y procesador. Solo el procesador se activa, si trabaja algún agente.
 
 ## Métricas
 
@@ -103,6 +104,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 - **Halo del agente (2 s):** un núcleo que trabaja lleva un halo de su color que late alrededor, en ciclos de 2 s. Anima `transform` y `opacity`.
 - **Luz de la pista (3 s):** mientras trabaja algún agente, una luz recorre la pista en el sentido de la línea (izquierda a derecha en horizontal, arriba abajo en vertical), en ciclos de 3 s. Anima solo `stroke-dashoffset`.
 - **Latido del núcleo y giro de anillos (orquestador):** el núcleo del orquestador late y sus anillos giran; las líneas de los agentes activos llevan una luz que las recorre. Con `prefers-reduced-motion: reduce` no hay animaciones: `document.getAnimations()` queda vacío y los agentes activos se siguen leyendo en texto.
+- **Halo del hexágono de vidrio (4 s):** en «Agentes» y en las cifras clave, un hexágono activo lleva un halo intenso que late; uno inactivo, un halo tenue y fijo. Anima solo `opacity`; con `prefers-reduced-motion: reduce` queda fijo.
 - **Desplazamiento de la ficha (600 ms):** cuando un refresco cambia un issue de estación, su ficha se desplaza desde la placa de la estación anterior hasta su nuevo sitio. Anima solo `transform`.
 - **Fundido de la ficha (600 ms):** una ficha que no estaba antes aparece con un fundido. Lo mismo ocurre al entrar o salir de «Especificaciones en curso», sin desplazamiento. Anima solo `opacity`.
 - No se animan el primer dibujo de un proyecto, la sustitución de los datos del índice por los primeros datos reales ni el cambio de proyecto.

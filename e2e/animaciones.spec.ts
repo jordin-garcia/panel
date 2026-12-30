@@ -62,8 +62,14 @@ test('con movimiento normal el halo y la luz de la pista se animan', async ({ pa
   await simularRed(page, datos);
   await page.goto('./');
   await expect(page.getByText('trabajando', { exact: true })).toBeVisible();
-  // 3 previas + latido del núcleo + 3 anillos + 1 luz (Revisor)
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(8);
+  // 3 previas + latido del núcleo + 3 anillos + 1 luz (Revisor) + 2 hexágonos (Revisor y procesador)
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(10);
+  const laten = await page.evaluate(() =>
+    [...document.querySelectorAll('.tarjeta-agentes li')].map(
+      (li) => li.querySelector('.hexagono-halo')!.getAnimations().length,
+    ),
+  );
+  expect(laten).toEqual([0, 0, 1, 0, 0]);
 });
 
 test('el orquestador anima núcleo, anillos y solo la línea del agente que trabaja', async ({ page }) => {
