@@ -13,7 +13,7 @@ export function BarraEstado({ proyecto }: { proyecto: string }) {
   const tarjetas = [
     ['Fuente de datos', 'GitHub'],
     ['Refresco', 'Cada 3 minutos'],
-    ['Zona horaria', 'Hora de Guatemala'],
+    ['Zona horaria', 'UTC-6'],
     ['Proyecto', proyecto],
     ['Agentes', '5 roles'],
   ];

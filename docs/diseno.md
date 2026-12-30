@@ -31,7 +31,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Barra inferior
 
-- Va al final de la página, tras Métricas, y solo si hay proyecto elegido. Es una lista («Estado del panel») de cinco tarjetas biseladas: «Fuente de datos» (GitHub), «Refresco» (cada 3 minutos), «Zona horaria» (hora de Guatemala), «Proyecto» (el elegido) y «Agentes» (5 roles).
+- Va al final de la página, tras Métricas, y solo si hay proyecto elegido. Es una lista («Estado del panel») de cinco tarjetas biseladas: «Fuente de datos» (GitHub), «Refresco» (cada 3 minutos), «Zona horaria» (UTC-6), «Proyecto» (el elegido) y «Agentes» (5 roles).
 - Cada tarjeta lleva un icono decorativo (`aria-hidden`) en un hexágono y dos líneas: rótulo y valor. Los textos son estáticos.
 - Ocupa todo el ancho y las tarjetas saltan de fila (`flex-wrap`): a 320 px hay dos o más filas, sin desplazamiento horizontal. No lleva animaciones.
 
@@ -53,7 +53,9 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Cabecera
 
-- Marca SVG decorativa (`aria-hidden`), el rótulo «IA Software Factory» sobre el único `h1` «Planta de la factory» y la señal de estado.
+- Marca SVG decorativa (`aria-hidden`), el único `h1` «IA Software Factory» y la señal de estado. El `h1` va en mayúsculas por CSS, con peso 600, espaciado 0.12em, color `--rotulo` y tamaño `clamp(1.25rem, 5vw, 2rem)`; puede partirse en dos líneas.
+- Desde 720 px la señal va a la derecha del `h1`, en su fila; si no cabe, baja debajo.
+- Las horas nombran la zona como «(UTC-6)».
 - La señal es una píldora con un punto: «En vivo · leído a las…» con el punto en el color de brillo, o «Actualizado…» con el punto tenue y fijo.
 
 ## Cifras clave
