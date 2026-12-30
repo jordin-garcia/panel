@@ -1,0 +1,33 @@
+{
+  "proyecto": "jordin-garcia/panel",
+  "issue": 114,
+  "tipo": "tarea",
+  "rol": "implementador",
+  "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/52696619798/attempts/1",
+  "modelo": "sonnet",
+  "inicio": "2026-12-30T06:42:24.512Z",
+  "fin": "2026-12-30T06:43:42.921Z",
+  "duracionSeg": 78,
+  "resultado": "termino",
+  "estadoResultante": "factory:en-revision",
+  "turnos": 15,
+  "costoEstimadoUsd": 0.134274,
+  "herramientas": {
+    "Bash": 6,
+    "Edit": 7,
+    "StructuredOutput": 1
+  },
+  "permisosDenegados": [],
+  "datos": {
+    "cupo": {
+      "cincoHoras": 0.18,
+      "sieteDias": 0.32,
+      "reiniciaCincoHoras": "2026-12-30T10:50:00.000Z",
+      "reiniciaSieteDias": "2026-12-31T10:00:00.000Z",
+      "rechazado": false
+    },
+    "modelos": [
+      "claude-sonnet-5-6"
+    ]
+  }
+}
