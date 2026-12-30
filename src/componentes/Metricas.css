@@ -56,13 +56,13 @@
 }
 .dona-costo {
   flex: none;
-  width: 160px;
+  width: 180px;
   max-width: 100%;
   height: auto;
 }
 .dona-total {
   fill: var(--texto);
-  font-size: 11px;
+  font-size: 16px;
   font-weight: 600;
 }
 @media (min-width: 720px) {
