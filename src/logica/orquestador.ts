@@ -1,6 +1,6 @@
 import { AGENTES } from './agentes';
 
-// Medidas y colores de docs/referencia-graficos/orquestador.js (viewBox «0 -78 700 832»).
+// Medidas y colores de la maqueta aprobada en #88 (viewBox «0 -78 700 832»).
 const X = 350;
 const Y = 300;
 const RADIO = 138;
