@@ -6766,5 +6766,28 @@
         "claude-opus-5-6"
       ]
     }
+  },
+  {
+    "proyecto": "jordin-garcia/panel",
+    "issue": 94,
+    "tipo": "tarea",
+    "rol": "puerta",
+    "modelo": null,
+    "inicio": "2026-12-30T04:50:06.639Z",
+    "fin": "2026-12-30T04:50:18.663Z",
+    "urlEjecucion": "https://github.com/jordin-garcia/panel/actions/runs/52681942762/attempts/1",
+    "duracionSeg": 12,
+    "resultado": "termino",
+    "estadoResultante": "factory:cambios-pedidos",
+    "turnos": 0,
+    "costoEstimadoUsd": null,
+    "herramientas": {},
+    "permisosDenegados": [],
+    "datos": {
+      "riesgo": "bajo",
+      "via": null,
+      "cambiosPedidosPor": "jordin-garcia",
+      "cupo": null
+    }
   }
 ]
