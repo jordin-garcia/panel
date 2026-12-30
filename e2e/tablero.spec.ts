@@ -21,13 +21,14 @@ async function abrir(page: Page, ancho: number) {
   return { a: await caja('.tarjeta-agentes'), o: await caja('.orquestador'), v: await caja('.tarjeta-avance') };
 }
 
-test('a 1280 px Agentes, orquestador y Avance van en una fila con el orquestador al doble', async ({ page }) => {
+test('a 1280 px hay una fila centrada en vertical con los laterales de 300 px', async ({ page }) => {
   const { a, o, v } = await abrir(page, 1280);
-  expect(Math.abs(a.y - o.y)).toBeLessThan(2);
-  expect(Math.abs(v.y - o.y)).toBeLessThan(2);
+  const centro = (c: { y: number; height: number }) => c.y + c.height / 2;
+  expect(Math.abs(centro(a) - centro(o))).toBeLessThanOrEqual(2);
+  expect(Math.abs(centro(v) - centro(o))).toBeLessThanOrEqual(2);
   expect(a.x).toBeLessThan(o.x);
   expect(o.x).toBeLessThan(v.x);
-  for (const lateral of [a, v]) expect(Math.abs(o.width / lateral.width - 2)).toBeLessThan(0.3);
+  for (const lateral of [a, v]) expect(lateral.width).toBeCloseTo(300, 0);
 });
 
 test('a 900 px el orquestador ocupa todo el ancho con Agentes y Avance debajo, lado a lado', async ({ page }) => {

@@ -40,21 +40,30 @@ const tarjetas = [
 ];
 
 for (const [nombre, selector] of tarjetas) {
-  test(`la tarjeta ${nombre} es biselada con borde y brillo azul`, async ({ page }) => {
+  test(`la tarjeta ${nombre} es redondeada, con borde, degradado, brillo y sin corchetes`, async ({ page }) => {
     await abrir(page);
-    const estilo = await page.locator(selector).first().evaluate((el) => {
-      const e = getComputedStyle(el);
-      return { clip: e.clipPath, ancho: e.borderTopWidth, borde: e.borderTopColor, sombra: e.boxShadow };
-    });
-    expect(estilo.clip).toContain('polygon');
-    expect(estilo.ancho).toBe('1px');
-    const [r, g, b] = estilo.borde.match(/\d+(\.\d+)?/g)!.map(Number);
-    expect(b).toBeGreaterThan(r);
-    expect(b).toBeGreaterThan(200);
-    expect(g).toBeGreaterThan(r);
-    expect(estilo.sombra).not.toBe('none');
+    const tarjeta = page.locator(selector).first();
+    await expect(tarjeta).toHaveCSS('border-radius', '10px');
+    await expect(tarjeta).toHaveCSS('border-top-width', '1px');
+    await expect(tarjeta).toHaveCSS('border-top-color', 'rgb(22, 56, 106)');
+    await expect(tarjeta).toHaveCSS('clip-path', 'none');
+    await expect(tarjeta).toHaveCSS('background-image', /^linear-gradient\(160deg/);
+    await expect(tarjeta).not.toHaveCSS('box-shadow', 'none');
+    const corchetes = await tarjeta.evaluate((el) =>
+      ['::before', '::after'].map((p) => getComputedStyle(el, p).content),
+    );
+    expect(corchetes).toEqual(['none', 'none']);
   });
 }
+
+test('el orquestador no lleva tarjeta', async ({ page }) => {
+  await abrir(page);
+  const orquestador = page.locator('.orquestador');
+  await expect(orquestador).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(orquestador).toHaveCSS('background-image', 'none');
+  await expect(orquestador).toHaveCSS('border-top-width', '0px');
+  await expect(orquestador).toHaveCSS('box-shadow', 'none');
+});
 
 test('el título Costo va en mayúsculas sin cambiar su nombre accesible', async ({ page }) => {
   await abrir(page);
@@ -62,15 +71,15 @@ test('el título Costo va en mayúsculas sin cambiar su nombre accesible', async
   await expect(titulo).toHaveCSS('text-transform', 'uppercase');
 });
 
-test('el fondo es oscuro, con degradado radial y rejilla, sin imágenes', async ({ page }) => {
+test('el fondo es oscuro, con un resplandor radial, sin rejilla ni imágenes', async ({ page }) => {
   await abrir(page);
   const fondo = await page.evaluate(() => {
     const e = getComputedStyle(document.body);
     return { color: e.backgroundColor, imagen: e.backgroundImage };
   });
-  expect(fondo.color).toBe('rgb(3, 8, 20)');
+  expect(fondo.color).toBe('rgb(1, 4, 12)');
   expect(fondo.imagen).toContain('radial-gradient');
-  expect(fondo.imagen).toContain('linear-gradient');
+  expect(fondo.imagen).not.toContain('linear-gradient');
   expect(fondo.imagen).not.toContain('url(');
 });
 
@@ -115,12 +124,6 @@ test('a 320 px la señal baja debajo del h1', async ({ page }) => {
     senal: document.querySelector('header .senal')!.getBoundingClientRect().top,
   }));
   expect(c.senal).toBeGreaterThanOrEqual(c.h1);
-});
-
-test('las esquinas biseladas llevan borde diagonal de neón', async ({ page }) => {
-  await abrir(page);
-  const fondo = await page.locator('.bloque-costo').evaluate((el) => getComputedStyle(el).backgroundImage);
-  expect(fondo.match(/linear-gradient/g)?.length).toBe(4);
 });
 
 test('la señal es una píldora compacta alineada a la derecha', async ({ page }) => {

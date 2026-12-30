@@ -22,7 +22,8 @@
 
 @media (min-width: 1200px) {
   .tablero {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr) minmax(0, 300px);
+    align-items: center;
   }
 
   .tablero > .orquestador {
