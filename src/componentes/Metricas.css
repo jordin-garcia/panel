@@ -183,18 +183,28 @@
   justify-content: space-between;
   gap: 8px;
 }
+/* La trama es solo de la pista: los tramos van encima, con su color. */
+.pista-seg {
+  height: 10px;
+  margin: 5px 0;
+  border-radius: 0 5px 5px 0;
+  background: repeating-linear-gradient(112deg, #123461 0 1px, #0a2146 1px 7px);
+}
 .barra-apilada {
   display: flex;
   gap: 2px;
   height: 10px;
-  margin: 4px 0;
-  background: transparent;
-  border-radius: 5px;
-  overflow: hidden;
+  filter: drop-shadow(0 0 4px rgba(60, 160, 255, 0.6));
 }
 .barra-tramo {
   flex-basis: 0;
-  min-width: 0;
+  min-width: 2px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 30, 0.22);
+}
+.barra-tramo:last-child {
+  border-radius: 0 4px 4px 0;
 }
 .barra-reparto {
   margin: 0;
@@ -289,7 +299,7 @@
   flex: none;
   display: block;
   margin: 0 auto;
-  width: 260px;
+  width: 520px;
   max-width: 100%;
   height: auto;
 }
@@ -298,56 +308,80 @@
   filter: drop-shadow(0 0 5px rgba(74, 222, 128, 0.7));
 }
 .medidor-fondo {
-  stroke: #1f2c4b;
+  stroke: #4a2a1c;
+}
+.medidor-falta {
+  stroke: #ff8a3d;
+  stroke-opacity: 0.25;
 }
 .medidor-valor {
-  filter: drop-shadow(0 0 4px rgba(255, 138, 61, 0.45));
+  filter: drop-shadow(0 0 4px rgba(47, 176, 255, 0.7));
 }
 .medidor-inicio {
-  stop-color: var(--brillo);
+  stop-color: #12a0ff;
+}
+.medidor-medio {
+  stop-color: #5fd0ff;
 }
 .medidor-fin {
   stop-color: #ff8a3d;
 }
+.medidor-filete {
+  stroke: rgba(255, 255, 255, 0.5);
+}
+.medidor-escala {
+  stroke: rgba(59, 143, 224, 0.5);
+}
+.medidor-escala.mayor {
+  stroke: #3b8fe0;
+}
 .medidor-marca {
-  stroke: var(--texto);
+  stroke: #fff;
+}
+.medidor-minimo {
+  fill: #c3d5ee;
+  font-size: 8.8px;
+  letter-spacing: -0.03em; /* para que «mín. 99,5 %» quepa a 320 px */
+}
+/* El texto se escala con el svg: a más ancho, menos unidades (unos 13 px como máximo del medidor). */
+.delegacion-cabecera { container-type: inline-size; }
+@container (min-width: 330px) {
+  .medidor-minimo { font-size: 7px; }
+}
+@container (min-width: 440px) {
+  .medidor-minimo { font-size: 5.4px; }
+}
+.medidor-aguja {
+  fill: #ff8a3d;
+}
+.medidor-eje {
+  fill: #04122c;
+  stroke: #ff8a3d;
 }
 .medidor-texto {
   fill: var(--texto);
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
 }
 .bloque-herramientas .barra-nombre {
   text-transform: uppercase;
   font-size: 0.72rem;
   letter-spacing: 0.14em;
 }
-.bloque-herramientas .barra-apilada {
-  height: 5px;
-  border-radius: 3px;
-  overflow: visible;
-  filter: drop-shadow(0 0 4px rgba(120, 180, 255, 0.55));
-}
-.bloque-herramientas .barra-tramo:first-child {
-  border-radius: 3px 0 0 3px;
-}
-.bloque-herramientas .barra-tramo:last-child {
-  border-radius: 0 3px 3px 0;
-}
 .barra-delegacion {
   position: relative;
-  height: 10px;
-  margin: 4px 0;
-  background: #1f2c4b;
-  border-radius: 5px;
 }
 .barra-delegacion-relleno {
   height: 100%;
-  background: var(--tenue);
-  border-radius: 5px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(90deg, #1467d8, #7fe0ff);
+  box-shadow:
+    0 0 8px rgba(60, 160, 255, 0.55),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35);
 }
 .barra-delegacion-relleno.cumplida {
-  background: #4ade80;
+  background: linear-gradient(90deg, #15803d, #4ade80);
 }
 .barra-delegacion-marca {
   position: absolute;
