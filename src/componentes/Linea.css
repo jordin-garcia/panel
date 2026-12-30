@@ -39,7 +39,7 @@
 }
 .linea .resto {
   font-size: 13px;
-  fill: #93a3c4;
+  fill: var(--texto);
 }
 .linea a {
   outline: none;

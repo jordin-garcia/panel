@@ -63,6 +63,13 @@ for (const estado of ['hecha', 'bloqueada']) {
   });
 }
 
+test('en vertical «+N» usa el color del texto, que contrasta con el vidrio', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await simularRed(page, tareas({ hecha: 43 }));
+  await page.goto('./');
+  await expect(page.getByText('+28', { exact: true })).toHaveCSS('fill', 'rgb(230, 237, 249)');
+});
+
 test('la barra inferior tiene un solo borde exterior', async ({ page }) => {
   await simularRed(page, tareas({}));
   await page.goto('./');
@@ -71,7 +78,7 @@ test('la barra inferior tiene un solo borde exterior', async ({ page }) => {
   const tarjetas = barra.getByRole('listitem');
   await expect(tarjetas).toHaveCount(5);
   for (const t of await tarjetas.all()) {
-    await expect(t).toHaveCSS('border-top-width', '0px');
+    await expect(t).toHaveCSS('border-width', '0px');
     await expect(t).toHaveCSS('box-shadow', 'none');
   }
 });
