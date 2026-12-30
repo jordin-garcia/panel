@@ -40,6 +40,13 @@ test('especificación, sin costo ignorado y rol desconocido en Otros', () => {
   ]);
 });
 
+test('cada issue lleva su número y la parte del Revisor', () => {
+  const c = calcularCostos([
+    e(5, 'planificador', 1, {}, 'especificacion'), e(7, 'implementador', 2), e(8, 'revisor', 3),
+  ]);
+  expect(c.issues.map((i) => [i.numero, i.revisor])).toEqual([[8, 3], [7, 0], [5, null]]);
+});
+
 test('16 issues: 15 visibles, el más bajo falta, total incluye todos', () => {
   const c = calcularCostos(Array.from({ length: 16 }, (_, k) => e(k + 1, 'revisor', 1)));
   expect(c.visibles).toHaveLength(15);

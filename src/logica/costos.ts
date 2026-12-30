@@ -11,7 +11,8 @@ const GRUPOS = [
 const MAX_VISIBLES = 15;
 
 export type CostoGrupo = { nombre: string; color: string; total: number };
-export type CostoIssue = { nombre: string; total: number; grupos: CostoGrupo[] };
+// `revisor` es null en una especificación, que no pasa por él.
+export type CostoIssue = { numero: number; revisor: number | null; nombre: string; total: number; grupos: CostoGrupo[] };
 export type Costos = {
   total: number;
   ejecuciones: number;
@@ -60,6 +61,8 @@ export function calcularCostos(entradas: Entrada[]): Costos {
   const issues = [...porIssue.values()]
     .sort((a, b) => b.n - a.n)
     .map((i) => ({
+      numero: i.n,
+      revisor: i.tipo === 'tarea' ? i.sumas[indiceGrupo('revisor')]! : null,
       nombre: `${i.tipo === 'tarea' ? 'Tarea' : 'Especificación'} #${i.n}`,
       total: i.sumas.reduce((a, b) => a + b, 0),
       grupos: grupos(i.sumas, i.con),

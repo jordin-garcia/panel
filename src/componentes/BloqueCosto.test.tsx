@@ -67,20 +67,37 @@ test('los tramos llenan la barra aunque el importe sea menor de 1 USD', () => {
   expect(g[1]! / g[0]!).toBeCloseTo(3);
 });
 
-test('gráfico de línea: un punto por issue en orden ascendente y aria-hidden', () => {
-  const { container } = render(
-    <BloqueCosto entradas={[e(30, 'revisor', 3), e(10, 'revisor', 1), e(20, 'revisor', 2)]} />,
+const vertices = (c: Element, linea: string) =>
+  [...c.querySelector(linea)!.getAttribute('d')!.matchAll(/[ML]([\d.]+) ([\d.]+)/g)].map(
+    (m) => [Number(m[1]), Number(m[2])] as const,
   );
-  const svg = container.querySelector('svg.grafico-linea')!;
-  expect(svg.getAttribute('aria-hidden')).toBe('true');
-  const puntos = [...svg.querySelectorAll('circle')];
-  expect(puntos).toHaveLength(3);
-  expect(puntos.map((p) => p.getAttribute('data-issue'))).toEqual(['Tarea #10', 'Tarea #20', 'Tarea #30']);
-  const xs = puntos.map((p) => Number(p.getAttribute('cx')));
-  expect(xs[0]!).toBeLessThan(xs[1]!);
-  expect(xs[1]!).toBeLessThan(xs[2]!);
-  const ys = puntos.map((p) => Number(p.getAttribute('cy')));
-  expect(ys[0]!).toBeGreaterThan(ys[2]!);
+
+test('gráfica: todos los issues en orden ascendente, con leyenda y aria-hidden', () => {
+  const entradas = Array.from({ length: 16 }, (_, i) => e(16 - i, 'revisor', 16 - i));
+  const { container } = render(<BloqueCosto entradas={entradas} />);
+  expect(container.querySelector('svg.grafico-linea')!.getAttribute('aria-hidden')).toBe('true');
+  const total = vertices(container, '.linea-total');
+  expect(total).toHaveLength(16);
+  total.slice(1).forEach(([x, y], k) => {
+    expect(x).toBeGreaterThan(total[k]![0]);
+    expect(y).toBeLessThan(total[k]![1]);
+  });
+  expect(screen.getByText('Total por issue, en USD')).toBeTruthy();
+  expect(screen.getByText('Parte del Revisor')).toBeTruthy();
+  expect(container.querySelector('.maximo-costo')!.textContent).toBe('#16 · 16,00');
+});
+
+test('Revisor: 0 en una tarea sin él y sin punto en una especificación', () => {
+  const entradas = [e(1, 'revisor', 2), e(2, 'planificador', 1, 'especificacion'), e(3, 'implementador', 1)];
+  const { container } = render(<BloqueCosto entradas={entradas} />);
+  const [primero, ultimo, ...resto] = vertices(container, '.linea-revisor');
+  expect([primero![0], ultimo, resto]).toEqual([0, [100, 100], []]); // la tarea sin Revisor vale 0
+});
+
+test.each([[[0, 0]], [[0]], [[2]]])('con costos %j no hay NaN y una línea de un valor es un punto', (costos) => {
+  const { container } = render(<BloqueCosto entradas={costos.map((c, i) => e(i + 1, 'revisor', c))} />);
+  expect(container.innerHTML).not.toContain('NaN');
+  if (costos.length === 1) expect(container.querySelector('circle[fill="#fbbf24"]')).toBeTruthy();
 });
 
 test('dona: un segmento por grupo con su color y el total en el centro', () => {

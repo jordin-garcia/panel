@@ -26,7 +26,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 ## Gráficos
 
-- **Línea de costo**, **donas**, **medidor semicircular de Delegación**, **barras de Herramientas**, y las **placas y núcleos hexagonales** de la Línea.
+- **Gráfica de costo**, **donas**, **medidor semicircular de Delegación**, **barras de Herramientas**, y las **placas y núcleos hexagonales** de la Línea.
 - Todos son decorativos (`aria-hidden`): cada dato que muestran está también en texto a la vista.
 
 ## Barra inferior
@@ -70,7 +70,7 @@ El panel lleva la identidad «IA Software Factory»: un tema oscuro tecnológico
 
 - «Costo», «Herramientas» y «Delegación» son tarjetas (placas de vidrio) con un `h3`: una columna por debajo de 720 px, dos iguales desde 720 px y en proporción 1,25 a 1 desde 1200 px.
 - «Delegación» lleva un medidor semicircular (arco de fondo, arco del valor en degradado del azul al naranja, marca del mínimo, porcentaje en el centro y señal verde cuando se cumple), decorativo y con `aria-hidden`; el porcentaje también está en texto.
-- La línea de costo es una línea neón con brillo, relleno degradado y un punto por issue. Las donas muestran el costo por agente (con el total en el centro) y el avance (hechas, en proceso y detenidas). Las dos usan el componente `Dona`: segmentos separados con degradado, brillo y borde claro, dentro de un anillo exterior punteado; un solo valor cierra el anillo y, sin valores, queda la pista. Todos estos gráficos son decorativos.
+- La gráfica de costo muestra todos los issues con costo, por número ascendente: el total en `#e3f6ff` con halo azul y relleno tenue, y la parte del Revisor en `#fbbf24` (las especificaciones no tienen punto en ella), con leyenda en texto. Lleva eje en USD y números de issue; su alto y los números visibles dependen de su ancho (container query, 560 px). Marca el issue más caro, con número y costo, y el último. Las donas muestran el costo por agente (con el total en el centro) y el avance (hechas, en proceso y detenidas). Las dos usan el componente `Dona`: segmentos separados con degradado, brillo y borde claro, dentro de un anillo exterior punteado; un solo valor cierra el anillo y, sin valores, queda la pista. Todos estos gráficos son decorativos.
 
 ## Color y significado
 

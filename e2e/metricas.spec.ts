@@ -43,6 +43,27 @@ async function abrir(page: Page, ancho: number) {
   return { costo: await h3('Costo'), herramientas: await h3('Herramientas'), delegacion: await h3('Delegación') };
 }
 
+test('los números de la gráfica de costo se leen, no se solapan y dependen de su ancho', async ({ page }) => {
+  const cuantos: number[] = [];
+  for (const ancho of [390, 768, 1024, 1440]) {
+    await abrir(page, ancho);
+    const textos = await page.locator('.grafico-linea text:visible').evaluateAll((todos) =>
+      todos.map((t) => ({ caja: t.getBoundingClientRect().toJSON(), texto: t.textContent!, letra: parseFloat(getComputedStyle(t).fontSize) })),
+    );
+    for (const [k, a] of textos.entries()) {
+      expect(a.letra).toBeGreaterThanOrEqual(10);
+      for (const b of textos.slice(k + 1)) {
+        const [p, q] = [a.caja, b.caja];
+        const solapan = p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
+        expect(solapan, `${ancho} px: ${a.texto} y ${b.texto}`).toBe(false);
+      }
+    }
+    expect(textos.filter((t) => /^\d/.test(t.texto)).length).toBeGreaterThanOrEqual(3);
+    cuantos.push(textos.length);
+  }
+  expect(cuantos[0]!).toBeLessThan(cuantos[3]!);
+});
+
 test('a 320 px no hay desplazamiento horizontal con las métricas', async ({ page }) => {
   await abrir(page, 320);
   const { scroll, cliente } = await page.evaluate(() => ({
